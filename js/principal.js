@@ -2,8 +2,10 @@
 
 import { criarCena } from './cena.js';
 import { criarControles } from './controles.js';
-import { avancar, criarCervo } from './movimento.js';
+import { criarObstaculos } from './obstaculos.js';
+import { criarPartida } from './partida.js';
 import { criarPista } from './pista.js';
+import { criarPlacar } from './placar.js';
 
 // ?semente=123 repete a mesma pista (para conferir um defeito); sem isso, cada partida sorteia a sua.
 function escolherSemente() {
@@ -12,19 +14,30 @@ function escolherSemente() {
 }
 
 function iniciar() {
-    const pista = criarPista(escolherSemente());
-    const cervo = criarCervo();
     const controles = criarControles();
-    const cena = criarCena(document.querySelector('#jogo'), pista);
+    const cena = criarCena(document.querySelector('#jogo'));
+    const placar = criarPlacar(document, novaPartida);
+    let partida;
 
+    function novaPartida() {
+        const semente = escolherSemente();
+        const [pista, obstaculos] = [criarPista(semente), criarObstaculos(semente)];
+        partida = criarPartida(pista, obstaculos);
+        cena.comecar(pista, obstaculos);
+    }
+
+    novaPartida();
     cena.ajustarTamanho();
     window.addEventListener('resize', cena.ajustarTamanho);
 
     let anterior;
     cena.renderizador.setAnimationLoop(agora => {
-        avancar(cervo, pista, controles.ler(), (agora - (anterior ?? agora)) / 1000);
+        const comandos = controles.ler();
+        if (partida.capturado && comandos.recomecar) novaPartida();
+        partida.avancar(comandos, (agora - (anterior ?? agora)) / 1000);
         anterior = agora;
-        cena.desenhar(cervo);
+        cena.desenhar(partida.cervo);
+        placar.atualizar(partida);
     });
 }
 

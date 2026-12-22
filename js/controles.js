@@ -6,18 +6,24 @@ const ACOES = {
     ArrowRight: 'direita',
     ArrowUp: 'pulo',
     Space: 'pulo',
+    Enter: 'recomecar',
+    NumpadEnter: 'recomecar',
 };
 
 export function criarControles(alvo = window) {
     const apertadas = new Set();
     let pular = false;
+    let recomecar = false;
 
     alvo.addEventListener('keydown', evento => {
         const acao = ACOES[evento.code];
         if (!acao || evento.ctrlKey || evento.altKey || evento.metaKey) return;
+        // Num botão focado, Enter e espaço são do navegador: acionam o botão.
+        if (acao !== 'esquerda' && acao !== 'direita' && evento.target instanceof HTMLButtonElement) return;
         evento.preventDefault();         // seta e espaço não rolam a página
         // Segurar a tecla não repete o pulo.
         if (acao === 'pulo' && !evento.repeat) pular = true;
+        if (acao === 'recomecar' && !evento.repeat) recomecar = true;
         apertadas.add(acao);
     });
     alvo.addEventListener('keyup', evento => apertadas.delete(ACOES[evento.code]));
@@ -25,16 +31,19 @@ export function criarControles(alvo = window) {
     alvo.addEventListener('blur', () => {
         apertadas.clear();
         pular = false;
+        recomecar = false;
     });
 
     return {
-        // direcao: -1 esquerda, 0, 1 direita. pular: verdadeiro uma vez por toque.
+        // direcao: -1 esquerda, 0, 1 direita. pular e recomecar: verdadeiros uma vez por toque.
         ler() {
             const comandos = {
                 direcao: Number(apertadas.has('direita')) - Number(apertadas.has('esquerda')),
                 pular,
+                recomecar,
             };
             pular = false;
+            recomecar = false;
             return comandos;
         },
     };

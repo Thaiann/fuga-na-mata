@@ -3,13 +3,15 @@
 import { MEIA_LARGURA } from './pista.js';
 
 export const INICIO = 20;                // o cervo larga um pouco à frente do começo da pista
-export const VELOCIDADE_TRILHA = 22;     // m/s
-export const VELOCIDADE_FORA = 11;
+export const VELOCIDADE_INICIAL = 18;    // m/s
+export const VELOCIDADE_MAXIMA = 38;
+export const FATOR_FORA = 0.5;           // parte da velocidade que sobra fora da trilha
 export const VELOCIDADE_LATERAL = 9;
 export const LIMITE_LATERAL = 10;        // o mato fechado não deixa passar daqui
 // A curva nunca puxa mais que esta parte da velocidade lateral: sempre dá para vencer a curva.
 export const PUXAO_MAXIMO = 0.6;
 
+const DISTANCIA_ACELERAR = 1640;         // com este número, o cervo chega a ~30 m/s em 1 minuto
 const ACELERACAO = 9;
 const FREADA = 20;                       // ao entrar no mato
 const FORCA_CURVA = 0.6;
@@ -18,8 +20,12 @@ const RESPOSTA_AR = 3;
 const GRAVIDADE = 30;
 const IMPULSO_PULO = 10.5;               // ~1,8 m de altura e 0,7 s no ar
 const MEMORIA_PULO = 0.12;               // o pulo pedido pouco antes de pousar ainda vale
-const SUBPASSO = 1 / 120;
-const DT_MAXIMO = 0.1;                   // aba parada não vira um salto na pista
+export const SUBPASSO = 1 / 120;
+export const DT_MAXIMO = 0.1;            // aba parada não vira um salto na pista
+
+// Velocidade que o cervo busca na trilha: quanto mais longe chegou, mais rápido corre.
+export const velocidadeDaTrilha = s =>
+    VELOCIDADE_MAXIMA - (VELOCIDADE_MAXIMA - VELOCIDADE_INICIAL) * Math.exp(-Math.max(0, s - INICIO) / DISTANCIA_ACELERAR);
 
 export function criarCervo() {
     return {
@@ -32,6 +38,7 @@ export function criarCervo() {
         noAr: false,
         foraDaTrilha: false,
         esperaPulo: 0,
+        tonto: 0,                        // segundos de tontura que faltam; quem conta é a partida
     };
 }
 
@@ -53,7 +60,7 @@ export function avancar(cervo, pista, comandos, dt) {
 
 function subpasso(cervo, pista, direcao, dt) {
     // Para a frente
-    const alvo = cervo.foraDaTrilha ? VELOCIDADE_FORA : VELOCIDADE_TRILHA;
+    const alvo = velocidadeDaTrilha(cervo.s) * (cervo.foraDaTrilha ? FATOR_FORA : 1);
     cervo.velocidade = cervo.velocidade > alvo
         ? Math.max(alvo, cervo.velocidade - FREADA * dt)
         : Math.min(alvo, cervo.velocidade + ACELERACAO * dt);

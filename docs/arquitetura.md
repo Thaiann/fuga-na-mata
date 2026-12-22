@@ -2,20 +2,27 @@
 
 Arquivo novo entra aqui, com uma linha.
 
-- `index.html`: página do jogo: a área do desenho, a ajuda das teclas e o aviso de quando o 3D não abre.
+- `index.html`: página do jogo: a área do desenho, o placar, a ajuda das teclas, o aviso de captura e o aviso de quando o 3D não abre.
 - `css/jogo.css`: estilos da página.
-- `js/`: o jogo. A lógica (pista e movimento) não conhece o desenho; a cena lê as duas e não as altera.
-  - `js/principal.js`: cria a partida e roda um quadro por vez. `?semente=123` no endereço repete a mesma pista.
+- `js/`: o jogo. A lógica (pista, movimento, obstáculos e partida) não conhece o desenho; a cena e o placar só a leem.
+  - `js/principal.js`: cria cada partida (e a próxima, no "jogar de novo") e roda um quadro por vez. `?semente=123` no endereço repete a mesma pista.
   - `js/pista.js`: pista sorteada sem fim (centro da trilha, curvas e morros).
-  - `js/movimento.js`: corrida, desvio, puxão da curva, lentidão fora da trilha e pulo. Os números de ajuste ficam no topo.
-  - `js/controles.js`: teclas viram comandos (`direcao` e `pular`); o toque do celular entra aqui no futuro.
-  - `js/cena.js`: desenho em 3D: céu, luz, chão em pedaços e câmera.
-  - `js/cervo-provisorio.js`: cervo de formas simples, até a etapa 4.
+  - `js/movimento.js`: corrida, velocidade crescente, desvio, puxão da curva, lentidão fora da trilha e pulo. Os números de ajuste ficam no topo.
+  - `js/obstaculos.js`: sorteio das fileiras de galhos, laguinhos e pedras, sempre com passagem.
+  - `js/partida.js`: regras: tempo, batida, tontura, distância da onça e captura. Os números de ajuste ficam no topo.
+  - `js/controles.js`: teclas viram comandos (`direcao`, `pular` e `recomecar`); o toque do celular entra aqui no futuro.
+  - `js/cena.js`: desenho em 3D: céu, luz, chão em pedaços, obstáculos e câmera.
+  - `js/placar.js`: o que fica por cima do desenho: tempo, medidor da onça e aviso de captura.
+  - `js/cervo-provisorio.js`: cervo de formas simples (e as estrelinhas da tontura), até a etapa 4.
+  - `js/obstaculos-provisorios.js`: obstáculos de formas simples, até a etapa 6.
 - `bibliotecas/three/`: Three.js 0.188 (`build/` do pacote oficial do npm, sem mudanças) e o `LICENSE` dele, que precisa ficar junto.
 - `testes.html`: mini executor de testes, sem dependências. Carrega os arquivos de `testes/` que estão na lista `ARQUIVOS`.
 - `testes/`: um arquivo de testes por assunto.
   - `testes/pista.js`, `testes/movimento.js` e `testes/controles.js`: a lógica.
+  - `testes/obstaculos.js`: sorteio e passagem, com um jogador simulado que corre dezenas de pistas sem bater.
+  - `testes/partida.js`: regras da partida e o placar.
   - `testes/testador-etapa-2.js`: casos difíceis achados pelo testador (pulo no mato, pista de 40 km, reação atrasada).
-  - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão (a aparência é da prova visual).
+  - `testes/testador-etapa-3a.js`: escapar das pedras de qualquer ponto da trilha com 250 ms de reação, e 50 km com quadros irregulares.
+  - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão nem obstáculos entre partidas (a aparência é da prova visual).
 - `ferramentas/`: scripts de apoio.
   - `ferramentas/rodar-testes.ps1`: abre o `testes.html` no Chrome sem janela e mostra o resultado (0 = ok, 1 = falhou, 2 = não deu para rodar).

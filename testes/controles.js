@@ -33,12 +33,34 @@ export default function registrar({ teste, igual }) {
         }
     });
 
+    teste('controles: Enter recomeça uma vez por toque', () => {
+        for (const code of ['Enter', 'NumpadEnter']) {
+            const { tecla, controles } = montar();
+            tecla('keydown', code);
+            tecla('keydown', code, { repeat: true });
+            igual([controles.ler().recomecar, controles.ler().recomecar], [true, false], code);
+        }
+    });
+
+    teste('controles: num botão focado, Enter e espaço acionam o botão, não o jogo', () => {
+        const alvo = document.createElement('div');
+        const jogo = criarControles(alvo);
+        const botao = alvo.appendChild(document.createElement('button'));
+        for (const code of ['Space', 'Enter']) {
+            const evento = new KeyboardEvent('keydown', { code, cancelable: true, bubbles: true });
+            botao.dispatchEvent(evento);
+            igual(evento.defaultPrevented, false, code);
+        }
+        igual(jogo.ler(), { direcao: 0, pular: false, recomecar: false });
+    });
+
     teste('controles: trocar de janela solta as teclas', () => {
         const { alvo, tecla, controles } = montar();
         tecla('keydown', 'ArrowRight');
         tecla('keydown', 'Space');
+        tecla('keydown', 'Enter');
         alvo.dispatchEvent(new Event('blur'));
-        igual(controles.ler(), { direcao: 0, pular: false });
+        igual(controles.ler(), { direcao: 0, pular: false, recomecar: false });
     });
 
     teste('controles: só as teclas do jogo são tomadas do navegador', () => {

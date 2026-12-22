@@ -1,6 +1,6 @@
 // Testes escritos pelo subagente testador na etapa 2: casos-limite da pista e do movimento.
 
-import { avancar, criarCervo, LIMITE_LATERAL, VELOCIDADE_TRILHA } from '../js/movimento.js';
+import { avancar, criarCervo, LIMITE_LATERAL, velocidadeDaTrilha } from '../js/movimento.js';
 import { criarPista, INCLINACAO_MAXIMA, MEIA_LARGURA, RAIO_MINIMO, RUMO_MAXIMO } from '../js/pista.js';
 
 const SEMENTES = [0, 1, 2 ** 31, 2 ** 32 - 1, 4225124878, 3894350619];
@@ -21,10 +21,11 @@ export default function registrar({ teste, igual }) {
                 avancar(cervo, reta, { direcao: 1, pular: noChao > atraso }, QUADRO);
                 igual(cervo.lateral, LIMITE_LATERAL, 'saiu do mato:');
             }
-            return Number(((cervo.s - inicio) / 10).toFixed(1));
+            // Parte da velocidade que ele teria na trilha, no começo do trecho (a menor do trecho).
+            return Number(((cervo.s - inicio) / 10 / velocidadeDaTrilha(inicio)).toFixed(2));
         });
-        igual(medias.every(media => media < VELOCIDADE_TRILHA * 0.8), true,
-            `média de 10 s no mato, pulando com 0, 50 e 100 ms de atraso: ${medias.join(', ')} m/s (na trilha ${VELOCIDADE_TRILHA}):`);
+        igual(medias.every(media => media < 0.8), true,
+            `média de 10 s no mato, pulando com 0, 50 e 100 ms de atraso, como parte da velocidade na trilha: ${medias.join(', ')}:`);
     });
 
     teste('testador: limites e continuidade da pista em 40 km, com descarte', () => {

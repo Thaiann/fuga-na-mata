@@ -1,12 +1,14 @@
 // Testes do movimento do cervo.
 
 import {
-    avancar, criarCervo, INICIO, LIMITE_LATERAL, puxaoDaCurva, VELOCIDADE_FORA, VELOCIDADE_LATERAL, VELOCIDADE_TRILHA,
+    avancar, criarCervo, FATOR_FORA, INICIO, LIMITE_LATERAL, puxaoDaCurva, VELOCIDADE_LATERAL, velocidadeDaTrilha,
 } from '../js/movimento.js';
 import { criarPista, MEIA_LARGURA } from '../js/pista.js';
 
 const reta = (curva = 0) => ({ ponto: () => ({ curva }) });
 const QUADRO = 1 / 60;
+// A velocidade buscada sobe com a distância: o cervo a segue com um passo de atraso.
+const naVelocidade = (cervo, fator = 1) => Math.abs(cervo.velocidade - velocidadeDaTrilha(cervo.s) * fator) < 0.05;
 
 function correr(cervo, pista, segundos, comandos = {}, quadro = QUADRO) {
     for (let i = 0; i < Math.round(segundos / quadro); i++) {
@@ -30,7 +32,7 @@ function alturaDoPulo(quadro) {
 export default function registrar({ teste, igual }) {
     teste('movimento: o cervo acelera até a velocidade da trilha', () => {
         const cervo = correr(criarCervo(), reta(), 4);
-        igual([cervo.velocidade, cervo.lateral, cervo.s > INICIO + 50], [VELOCIDADE_TRILHA, 0, true]);
+        igual([naVelocidade(cervo), cervo.lateral, cervo.s > INICIO + 50], [true, 0, true]);
     });
 
     teste('movimento: desvia para os dois lados', () => {
@@ -50,10 +52,10 @@ export default function registrar({ teste, igual }) {
     teste('movimento: fora da trilha fica mais lento, e volta a correr na trilha', () => {
         const cervo = correr(criarCervo(), reta(), 4);
         correr(cervo, reta(), 3, { direcao: 1 });
-        igual([cervo.lateral, cervo.velocidade, cervo.foraDaTrilha], [LIMITE_LATERAL, VELOCIDADE_FORA, true]);
+        igual([cervo.lateral, naVelocidade(cervo, FATOR_FORA), cervo.foraDaTrilha], [LIMITE_LATERAL, true, true]);
         correr(cervo, reta(), 1, { direcao: -1 });
         correr(cervo, reta(), 3);
-        igual([cervo.velocidade, cervo.foraDaTrilha], [VELOCIDADE_TRILHA, false]);
+        igual([naVelocidade(cervo), cervo.foraDaTrilha], [true, false]);
     });
 
     teste('movimento: o pulo sobe, pousa e é quase igual em 30, 60 e 144 quadros por segundo', () => {

@@ -45,12 +45,19 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 3: regras do jogo.** Obstáculos, velocidade, batida, distância da onça, captura e recorde, com formas simples.
-  - Pronto quando: dá para jogar do início à captura com formas simples, e o recorde fica salvo.
+- [x] **Etapa 3A: jogar até ser capturado.** Entregou a partida completa com formas simples, da largada à captura e ao "jogar de novo". Pedido: obstáculos parados (galho, laguinho e pedra), velocidade crescente, batida, tontura, distância da onça, captura, placar e jogar de novo, com formas simples.
+  - Pronto quando: dá para jogar do início à captura e recomeçar; toda pista sorteada nos testes tem passagem até na velocidade máxima; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).
   - Testador: entra.
   - `/code-review`: sim.
+  - Prova visual: sim.
+- [ ] **Etapa 3B: onça, bichos e recorde.** Onça provisória na parte de baixo da tela quando está perto, animais cruzando a trilha e o melhor tempo salvo no navegador.
+  - Pronto quando: a onça aparece e some conforme a distância; os animais cruzam sem fechar a passagem; o recorde continua salvo ao reabrir o jogo; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / M (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
   - Prova visual: sim.
 - [ ] **Etapa 4: cervo e onça.** Modelos e animações criados em código.
   - Pronto quando: os dois têm modelo próprio e animação de correr, pular e ficar tonto.

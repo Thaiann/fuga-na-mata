@@ -1,16 +1,19 @@
-// Desenho em 3D: céu, luz, trilha, chão, câmera e cervo. Lê a pista e o cervo, nunca os altera.
+// Desenho em 3D: céu, luz, trilha, chão, obstáculos, câmera e cervo. Lê a partida, nunca muda as regras dela.
 
 import {
     BufferAttribute, BufferGeometry, Color, DirectionalLight, Fog, HemisphereLight, Mesh,
     MeshLambertMaterial, PerspectiveCamera, Scene, WebGLRenderer,
 } from '../bibliotecas/three/three.module.js';
 import { criarCervoProvisorio } from './cervo-provisorio.js';
+import { criarFabricaDeObstaculos } from './obstaculos-provisorios.js';
 import { MEIA_LARGURA, PASSO } from './pista.js';
 
 // O terreno vai bem além da névoa: com a trilha virada, a borda dele fica mais perto da câmera.
 // Com estes números, a borda mais próxima aparece a 201 m numa tela 21:9 (240 m em 16:9).
 const VISAO = 512;                       // até onde a pista é desenhada
 const NEVOA = [90, 200];                 // começo e fim
+const VISAO_OBSTACULOS = NEVOA[1] + 40;  // surgem já escondidos pela névoa
+const ATRAS_OBSTACULOS = 12;             // logo atrás da câmera
 const PASSOS_POR_PEDACO = 32;
 const PEDACO = PASSOS_POR_PEDACO * PASSO;
 const ATRAS = 120;                       // o que é mantido atrás do cervo
@@ -81,7 +84,7 @@ function criarPedaco(pista, numero, material) {
     return malha;
 }
 
-export function criarCena(canvas, pista) {
+export function criarCena(canvas) {
     const renderizador = new WebGLRenderer({ canvas, antialias: true });
     const cena = new Scene();
     cena.background = cor(CEU);
@@ -97,6 +100,38 @@ export function criarCena(canvas, pista) {
 
     const materialChao = new MeshLambertMaterial({ vertexColors: true });
     const pedacos = new Map();
+    const criarObstaculo = criarFabricaDeObstaculos();
+    const obstaculosDesenhados = new Map();
+    let pista;
+    let obstaculos;
+
+    // Troca de pista: a cena (e o WebGL) continua a mesma de uma partida para outra.
+    function comecar(novaPista, novosObstaculos) {
+        for (const malha of pedacos.values()) {
+            cena.remove(malha);
+            malha.geometry.dispose();
+        }
+        cena.remove(...obstaculosDesenhados.values());
+        pedacos.clear();
+        obstaculosDesenhados.clear();
+        [pista, obstaculos] = [novaPista, novosObstaculos];
+    }
+
+    function atualizarObstaculos(s) {
+        const visiveis = obstaculos.entre(s - ATRAS_OBSTACULOS, s + VISAO_OBSTACULOS);
+        const ids = new Set(visiveis.map(({ id }) => id));
+        for (const [id, grupo] of obstaculosDesenhados) {
+            if (ids.has(id)) continue;
+            cena.remove(grupo);
+            obstaculosDesenhados.delete(id);
+        }
+        for (const obstaculo of visiveis) {
+            if (obstaculosDesenhados.has(obstaculo.id)) continue;
+            const grupo = criarObstaculo(obstaculo, pista.ponto(obstaculo.s));
+            obstaculosDesenhados.set(obstaculo.id, grupo);
+            cena.add(grupo);
+        }
+    }
 
     function atualizarChao(s) {
         const primeiro = Math.max(0, Math.floor((s - ATRAS) / PEDACO));
@@ -145,11 +180,13 @@ export function criarCena(canvas, pista) {
     function desenhar(cervo) {
         const chao = pista.ponto(cervo.s);
         atualizarChao(cervo.s);
+        atualizarObstaculos(cervo.s);
         cervoDesenhado.atualizar(cervo, chao);
         atualizarCamera(cervo, chao);
         renderizador.render(cena, camera);
         pista.descartarAntesDe(cervo.s - ATRAS - PEDACO);
+        obstaculos.descartarAntesDe(cervo.s - ATRAS_OBSTACULOS);
     }
 
-    return { ajustarTamanho, desenhar, renderizador };
+    return { ajustarTamanho, comecar, desenhar, renderizador };
 }

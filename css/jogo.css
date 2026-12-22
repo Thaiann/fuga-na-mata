@@ -17,7 +17,7 @@ body {
 }
 
 /* Fundo escuro: o texto se lê sobre o céu, a trilha ou o mato. */
-.titulo, .ajuda {
+.titulo, .ajuda, .placar {
     position: fixed;
     box-sizing: border-box;
     margin: 0;
@@ -31,6 +31,92 @@ body {
     top: 12px;
     left: 12px;
     font-size: 1.25rem;
+}
+
+.placar {
+    top: 12px;
+    right: 12px;
+    width: 160px;
+}
+
+.placar p {
+    margin: 0;
+}
+
+.tempo {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.tempo, #metros, #tempo-final {
+    font-variant-numeric: tabular-nums;
+}
+
+.medidor {
+    height: 10px;
+    margin: 6px 0 4px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: rgb(255 255 255 / 25%);
+}
+
+.barra {
+    height: 100%;
+    background: #7be06a;
+    transition: width 0.2s;
+}
+
+.perigo .barra {
+    background: #ff6b5e;
+}
+
+.captura {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 24px 32px;
+    border-radius: 16px;
+    text-align: center;
+    background: rgb(0 0 0 / 80%);
+    transform: translate(-50%, -50%);
+}
+
+.captura[hidden] {
+    display: none;
+}
+
+.captura h2 {
+    margin: 0;
+    font-size: 1.75rem;
+}
+
+.captura p {
+    margin: 12px 0 20px;
+    font-size: 1.25rem;
+}
+
+.captura button {
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 700;
+    color: #2b1a05;
+    background: #ffc94d;
+    cursor: pointer;
+}
+
+.captura button:hover {
+    background: #ffd87a;
+}
+
+.captura button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
 }
 
 .ajuda {

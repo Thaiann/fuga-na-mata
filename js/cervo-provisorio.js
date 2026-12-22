@@ -1,7 +1,7 @@
 // Cervo provisório, de formas simples, olhando para -z. O modelo de verdade vem na etapa 4.
 
 import {
-    BoxGeometry, CircleGeometry, ConeGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial,
+    BoxGeometry, CircleGeometry, ConeGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, OctahedronGeometry,
 } from '../bibliotecas/three/three.module.js';
 
 const PASSADA = 0.75;                    // radianos de perna por metro corrido
@@ -41,6 +41,17 @@ export function criarCervoProvisorio() {
         return { quadril, dianteira: z < 0, atraso: x > 0 ? 0.5 : 0 };
     });
 
+    // Estrelinhas que giram sobre a cabeça enquanto o cervo está tonto.
+    const estrelas = new Group();
+    estrelas.position.set(0, 2.95, -0.85);
+    estrelas.visible = false;
+    const [geometriaEstrela, brilho] = [new OctahedronGeometry(0.16), new MeshBasicMaterial({ color: 0xffe14d })];
+    for (let i = 0; i < 5; i++) {
+        const angulo = i / 5 * Math.PI * 2;
+        peca(geometriaEstrela, brilho, Math.cos(angulo) * 0.75, 0, Math.sin(angulo) * 0.75, estrelas);
+    }
+    corpo.add(estrelas);
+
     // A sombra fica no chão e mostra a altura do pulo.
     const sombra = new Mesh(
         new CircleGeometry(0.95, 20).rotateX(-Math.PI / 2),
@@ -66,7 +77,9 @@ export function criarCervoProvisorio() {
         const fase = cervo.s * PASSADA;
         const galope = cervo.noAr ? 0 : Math.abs(Math.sin(fase)) * 0.14;
         corpo.position.y = cervo.altura + galope;
-        corpo.rotation.set(inclinacao + cervo.velocidadeVertical * 0.03, -(ponto.rumo + desvio), 0);
+        corpo.rotation.set(inclinacao + cervo.velocidadeVertical * 0.03, -(ponto.rumo + desvio), Math.sin(cervo.tonto * 14) * 0.22);
+        estrelas.visible = cervo.tonto > 0;
+        estrelas.rotation.y = cervo.tonto * 7;
         for (const { quadril, dianteira, atraso } of pernas) {
             quadril.rotation.x = cervo.noAr
                 ? (dianteira ? 0.9 : -0.9)

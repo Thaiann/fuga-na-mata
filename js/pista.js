@@ -15,7 +15,7 @@ const RAMPA = 24;                   // trecho em que a curva entra e sai aos pou
 const ALTURA_MAXIMA = 20;
 
 // Gerador de números com semente (mulberry32): a mesma semente dá sempre a mesma pista.
-function criarSorteio(semente) {
+export function criarSorteio(semente) {
     let estado = semente >>> 0;
     return (minimo, maximo) => {
         estado = (estado + 0x6d2b79f5) >>> 0;
