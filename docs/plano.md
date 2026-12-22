@@ -19,23 +19,75 @@ O que o usuário já pediu:
 - **Tecnologia:** a mais adequada e atual para esse tipo de jogo; a escolha é do Claude, com pesquisa antes.
 - **Plataforma:** navegador primeiro. Celular no futuro, com o jogo completo; vale prever isso desde o começo.
 
-## Falta decidir (na etapa 1)
+## Decidido na etapa 1
 
-Sugestões do Claude, ainda sem o ok do usuário:
-
-- **Biblioteca 3D:** Three.js (gratuita, de código aberto, com o arquivo dentro do projeto) ou WebGL/WebGPU sem biblioteca. Ela é código de terceiros, mas não traz arte nem som. Decidir depois da pesquisa.
-- **Como a onça aparece com a câmera atrás do cervo:** surgir na parte de baixo da tela quando estiver perto, com um medidor de distância.
-- **Quando acontece a captura:** depois de alguns erros seguidos; correr bem abre distância de novo.
-- **Som dinâmico:** a música acelera quando a onça chega perto; grilos à noite.
-- **Recorde:** guardar o melhor tempo no navegador.
+Biblioteca 3D, onça na tela, captura, som, recorde, movimento, pista e teclas: em `docs/decisoes.md`.
 
 ## Etapas
 
 Etapa nova só entra aqui com o ok do usuário.
 
-- [ ] **Etapa 1: definir o plano com o usuário.** Pesquisa curta da tecnologia 3D, resposta a cada item de "Falta decidir" e lista das próximas etapas neste arquivo.
-  - Pronto quando: todos os itens de "Falta decidir" têm resposta registrada em `docs/decisoes.md`, e as próximas etapas estão aqui, cada uma com pronto quando, teto, tamanho, testador e prova visual, com o ok do usuário.
+- [x] **Etapa 1: definir o plano com o usuário.** Entregou a escolha do Three.js, as 7 decisões do jogo e as etapas 2 a 9. Pedido: pesquisa curta da tecnologia 3D, resposta a cada decisão em aberto e lista das próximas etapas neste arquivo.
+  - Pronto quando: todas as decisões em aberto têm resposta registrada em `docs/decisoes.md`, e as próximas etapas estão aqui, cada uma com pronto quando, teto, tamanho, testador e prova visual, com o ok do usuário.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: P (trabalho) / P (uso do plano).
   - Testador: não entra.
   - Prova visual: não.
+- [ ] **Etapa 2: trilha e movimento.** Three.js no projeto (com o `LICENSE`), câmera atrás do cervo, trilha com curvas e morros, controles separados do resto do código.
+  - Pronto quando: um cervo provisório corre, desvia e pula numa trilha com curvas e morros.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 3: regras do jogo.** Obstáculos, velocidade, batida, distância da onça, captura e recorde, com formas simples.
+  - Pronto quando: dá para jogar do início à captura com formas simples, e o recorde fica salvo.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: entra.
+  - `/code-review`: sim.
+  - Prova visual: sim.
+- [ ] **Etapa 4: cervo e onça.** Modelos e animações criados em código.
+  - Pronto quando: os dois têm modelo próprio e animação de correr, pular e ficar tonto.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 5: abertura e telas.** Susto inicial em tom de comédia e as telas do jogo.
+  - Pronto quando: funcionam o susto inicial, o início, a pausa, a captura e o "jogar de novo".
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 6: floresta.** Cenário dos lados da trilha e obstáculos com a arte final.
+  - Pronto quando: árvores, mato, bichos e obstáculos finais aparecem sem travar.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 7: dia e noite.** Céu e luz variando durante a partida.
+  - Pronto quando: o céu e a luz mudam aos poucos, e os obstáculos continuam visíveis à noite.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / P (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 8: som.** Música e efeitos criados em código.
+  - Pronto quando: música, floresta e efeitos reagem ao jogo, com botão de mudo.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim (botão de mudo).
+- [ ] **Etapa 9: acabamento.** Ajuste da dificuldade, desempenho e README.
+  - Pronto quando: a dificuldade foi ajustada com o usuário, o jogo roda fluido no PC dele e o README tem prints.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+
+Depois da etapa 9: versão para celular, com etapas a definir com o usuário.

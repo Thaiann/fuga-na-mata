@@ -1,3 +1,27 @@
 # Decisões
 
 Decisão nova entra aqui com o porquê.
+
+## Tecnologia (etapa 1, 22/12/2026)
+
+- **Three.js 0.188, no modo WebGL (`WebGLRenderer`), com os arquivos dentro do projeto.** Licença MIT: gratuita, e permite vender o jogo, desde que o aviso de direitos autorais e o texto da licença fiquem junto da biblioteca (arquivo `LICENSE` ao lado dela). É código de terceiros, mas não traz arte nem som.
+  - Por que não Babylon.js: serve, mas costuma ser bem maior, e o jogo não usa o que ele traz a mais.
+  - Por que não sem biblioteca: teríamos que criar o motor 3D antes do jogo.
+  - Por que não o `WebGPURenderer`: o manual do Three.js ainda o chama de experimental e recomenda o `WebGLRenderer` para quem só precisa de WebGL 2. Há também um teste de usuário (maio de 2026, versão 0.183) em que ele gastou cerca do dobro de processador com milhares de objetos separados. A falta de WebGPU em alguns aparelhos não é motivo: ele volta sozinho para WebGL 2.
+  - Contra a escolha: o `WebGLRenderer` continua mantido, mas não deve ganhar grandes novidades. Trocar depois exige refazer os efeitos visuais escritos à mão (shaders).
+  - Fontes: https://threejs.org/manual/pages/webgpurenderer.html e https://discourse.threejs.org/t/91904 (lidas); https://blog.logrocket.com/three-js-vs-babylon-js/ (tamanho do Babylon.js, só pelo resumo da busca e com versões antigas).
+
+## Jogo (etapa 1, 22/12/2026)
+
+- **Onça na tela:** aparece na parte de baixo quando está perto, e um medidor mostra a distância. Porquê: a câmera fica atrás do cervo, então a onça não é vista quando está longe.
+- **Captura:** três batidas em pouco tempo. Correr sem bater recupera a distância, mas cada vez mais devagar. O final é cômico, sem violência. Porquê: um erro só não acaba com o jogo, e a partida sempre fica mais difícil.
+- **Som dinâmico:** a música acelera com a onça perto; grilos à noite. Porquê: o som avisa do perigo e acompanha o cenário.
+- **Recorde:** o melhor tempo fica salvo no navegador. Porquê: dá um motivo para jogar de novo, sem precisar de servidor.
+- **Movimento:** livre para os lados, não em faixas fixas. Sair da trilha deixa o cervo mais lento. Porquê: é o jeito do Top Gear.
+- **Pista:** curvas e morros sorteados a cada partida, sempre com passagem possível. A curva puxa o cervo para fora. Porquê: cada partida é diferente e nunca impossível.
+- **Teclas:** setas para os lados movem; espaço ou seta para cima pula; P pausa.
+
+## Ordem das etapas (etapa 1, 22/12/2026)
+
+- **As regras vêm antes da arte:** o jogo fica jogável com formas simples na etapa 3. Porquê: testar cedo se é divertido, quando ainda é barato mudar.
+- **Celular só depois da etapa 9,** mas os controles já nascem separados do resto do código na etapa 2. Porquê: o toque entra depois sem refazer o jogo.
