@@ -1,0 +1,13 @@
+# Automações do Claude Code
+
+Do projeto (`.claude/` na raiz): nenhuma ainda. Hook ou subagente novo do projeto entra aqui, com o que faz.
+
+Da configuração global (`~/.claude/`), que este projeto usa pelas convenções:
+- Testes: `ferramentas/rodar-testes.ps1` abre o `testes.html` no Chrome sem janela: pelo WAMP (http://localhost/fuga-na-mata/testes.html) ou, se existe `ferramentas/servir.ps1` (projeto com PHP), por um servidor próprio do PHP atual, que ele liga e encerra. Código 0 = ok, 1 = falhou, 2 = não deu para rodar. Só um arquivo de `testes/`: `ferramentas/rodar-testes.ps1 -So <nome>`; arquivo novo de testes entra na lista `ARQUIVOS` do `testes.html`. Se um dia houver checagem de tipos, ela fica em `ferramentas/checar-tipos.ps1`, com os mesmos códigos.
+- Hook `Stop` global: se há mudança não commitada em código (`js/`, `css/`, `testes/`, `ferramentas/`, ou `.js`, `.mjs`, `.cjs`, `.ts`, `.css`, `.html`, `.php`, `.json`, `.webmanifest` e `.ps1` em qualquer pasta, menos `docs/` e `.claude/`; fora dessas pastas, imagem e `.md` não contam), roda os scripts acima antes de o Claude encerrar a resposta (pula se o último teste verde já é do código de agora); se falharem, devolve os erros (no máximo 2 vezes seguidas por etapa; depois só avisa).
+- Hook `PostToolUse` global: depois de cada gravação, checa a sintaxe de `.js` (`node --check`) e `.php` (`php -l`), com o `node` e o `php` de `C:\ferramentas\` (sem eles, os do PATH; sem nenhum, pula).
+- Hook `SessionStart` global: põe no contexto o resumo do `PROGRESSO.md` (com a seção "Etapa em andamento" inteira, as notas da etapa) e avisa se a sessão abriu numa subpasta em vez da raiz.
+- Hook `UserPromptSubmit` global (`aviso-contexto.ps1`): quando o contexto da sessão passa de 60% (número gravado pela statusLine), avisa a sessão uma vez para pôr as notas da "Etapa em andamento" em dia e dizer ao usuário "pode dar /clear e /fechar-etapa", no lugar do `/compact`.
+- Skill `/fechar-etapa` (global; só o usuário chama): testes, testador se o plano mandou, juiz com o diff da etapa, correções, documentos, commit, `/security-review` e push da branch de trabalho sem pedir ok (a `main` só com pedido). Passos próprios do projeto, se houver, ficam em `docs/fechar-etapa.md`.
+- Subagentes globais `juiz` e `testador`.
+- Skill `verificar-site` (global): prova visual da etapa no navegador embutido do Code (Claude Browser; o Claude in Chrome só quando a etapa precisa do login no Chrome), em 375 e 1280 px, com prints em `prints/etapa-<n>/` (fora do Git); roteiro em `docs/verificar-site.md` e a trava "sem prints nem PULADA.txt, sem commit" em `docs/fechar-etapa.md` (a prova só roda em etapa que mexe na tela).

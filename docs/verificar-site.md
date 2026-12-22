@@ -1,0 +1,12 @@
+# Roteiro da prova visual do fuga-na-mata
+
+O que a skill global `verificar-site` faz neste projeto em cada etapa que mexe no que aparece na tela (o índice fica no `CLAUDE.md`; etapa sem mudança na tela grava `prints/etapa-<n>/PULADA.txt` com o motivo, e também a etapa em que o usuário dispensou a prova ao aprovar o plano). Navegador: o embutido do Code (Claude Browser). Larguras: 375 px (celular) e 1280 px (computador). Prints em `prints/etapa-<n>/` (fora do Git).
+
+Roteiro básico, nas duas larguras (prova que nada quebrou em volta do que a etapa mudou):
+
+1. Abrir http://localhost/fuga-na-mata/ (projeto com `ferramentas/servir.ps1`: ligue o servidor antes). Print `<largura>-01-inicio`.
+2. Console sem erros.
+
+Depois do roteiro, clicar no que a etapa mudou (do pedido da etapa) e tirar os prints disso (`<largura>-02-...`, `<largura>-03-...`).
+
+Quando o projeto ganhar telas e fluxos, acrescente aqui os passos fixos (ex.: entrar numa tela, preencher algo, clicar no botão principal). Não clicar em nada que baixe arquivo, envie dados para fora ou apague dados.

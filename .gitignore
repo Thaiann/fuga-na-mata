@@ -1,0 +1,22 @@
+# Arquivos do sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Configurações locais do Claude Code
+.claude/settings.local.json
+
+# Progresso interno das sessões (só local, nunca vai para o GitHub)
+PROGRESSO.md
+
+# Arquivos temporários
+*.tmp
+*.log
+
+# Prints da prova visual (skill verificar-site; só locais)
+prints/

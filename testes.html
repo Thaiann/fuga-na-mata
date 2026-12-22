@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <title>Testes - fuga-na-mata</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #222; color: #eee; padding: 16px; }
+        .passou { color: #69f0ae; }
+        .falhou { color: #ff8a80; }
+        #resumo { font-size: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Testes - fuga-na-mata</h1>
+    <p id="resumo"></p>
+    <ul id="lista"></ul>
+
+    <script type="module">
+        // Mini executor de testes, sem dependências. O ferramentas/rodar-testes.ps1
+        // lê o <p id="resumo"> e os <li class="falhou"> desta página.
+        // Os testes ficam em testes/<nome>.js, e cada arquivo entra nesta lista.
+        const ARQUIVOS = ['exemplo'];
+
+        const testes = [];
+        const teste = (nome, fn) => testes.push({ nome, fn });
+        const igual = (obtido, esperado, msg = '') => {
+            const [a, b] = [JSON.stringify(obtido), JSON.stringify(esperado)];
+            if (a !== b) throw new Error(`${msg} esperado ${b}, obtido ${a}`.trim());
+        };
+
+        // testes.html?so=<nome> (rodar-testes.ps1 -So <nome>) carrega só um arquivo.
+        const so = new URLSearchParams(location.search).get('so');
+        if (so !== null && !ARQUIVOS.includes(so)) {
+            teste(so, () => { throw new Error('não está na lista ARQUIVOS do testes.html'); });
+        }
+        for (const nome of ARQUIVOS.filter(nome => so === null || nome === so)) {
+            const { default: registrar } = await import(`./testes/${nome}.js`);
+            registrar({ teste, igual });
+        }
+
+        // ---- Execução ----
+        const lista = document.querySelector('#lista');
+        let falhas = 0;
+        for (const { nome, fn } of testes) {
+            const item = document.createElement('li');
+            try {
+                await fn();
+                item.className = 'passou';
+                item.textContent = nome;
+            } catch (erro) {
+                falhas++;
+                item.className = 'falhou';
+                item.textContent = `${nome}: ${erro?.message ?? erro}`;
+            }
+            lista.append(item);
+        }
+        document.querySelector('#resumo').textContent =
+            `${testes.length - falhas} de ${testes.length} passaram${falhas ? `, ${falhas} falharam` : ''}`;
+    </script>
+</body>
+</html>
