@@ -24,4 +24,13 @@ Decisão nova entra aqui com o porquê.
 ## Ordem das etapas (etapa 1, 22/12/2026)
 
 - **As regras vêm antes da arte:** o jogo fica jogável com formas simples na etapa 3. Porquê: testar cedo se é divertido, quando ainda é barato mudar.
+- **Publicação no github.io junto com a etapa 9** (decidido na etapa 2, 22/12/2026). Porquê: a primeira versão pública já sai com a arte, o som e o README prontos.
 - **Celular só depois da etapa 9,** mas os controles já nascem separados do resto do código na etapa 2. Porquê: o toque entra depois sem refazer o jogo.
+
+## Trilha e movimento (etapa 2, 22/12/2026)
+
+- **Rumo limitado a ~52 graus para cada lado:** a pista sempre avança para o mesmo lado do mapa. Porquê: sem fim e sorteada, ela nunca cruza a si mesma.
+- **O puxão da curva vai até 60% da velocidade de desvio.** Porquê: garante que o jogador sempre vence a curva, mesmo quando a velocidade aumentar na etapa 3.
+- **No ar, o desvio obedece mais devagar, e vale o chão de onde o pulo saiu:** da trilha, o mato embaixo não freia; do mato, o cervo continua lento. Porquê: o pulo vira uma escolha, com vantagem e risco, e pular sem parar no mato não anula a lentidão.
+- **A 10 m do centro, o cervo não passa:** é o limite do mato fechado. Porquê: ele não se perde da trilha.
+- **Faixas claras e escuras no chão,** como no Top Gear. Porquê: dão a sensação de velocidade.

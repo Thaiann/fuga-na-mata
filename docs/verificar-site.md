@@ -6,6 +6,7 @@ Roteiro básico, nas duas larguras (prova que nada quebrou em volta do que a eta
 
 1. Abrir http://localhost/fuga-na-mata/ (projeto com `ferramentas/servir.ps1`: ligue o servidor antes). Print `<largura>-01-inicio`.
 2. Console sem erros.
+3. Usar `?semente=7` no endereço para repetir a mesma pista: esperar ~5 s (curva à direita), pular com espaço e segurar a seta para a direita até sair da trilha.
 
 Depois do roteiro, clicar no que a etapa mudou (do pedido da etapa) e tirar os prints disso (`<largura>-02-...`, `<largura>-03-...`).
 

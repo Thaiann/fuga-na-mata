@@ -1,0 +1,57 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+body {
+    font-family: system-ui, sans-serif;
+    color: #fff;
+    background: #8fd3f5;
+}
+
+#jogo {
+    display: block;
+    width: 100%;
+    height: 100dvh;
+}
+
+/* Fundo escuro: o texto se lê sobre o céu, a trilha ou o mato. */
+.titulo, .ajuda {
+    position: fixed;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: 8px;
+    pointer-events: none;
+    background: rgb(0 0 0 / 60%);
+}
+
+.titulo {
+    top: 12px;
+    left: 12px;
+    font-size: 1.25rem;
+}
+
+.ajuda {
+    bottom: 12px;
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    text-align: center;
+    transform: translateX(-50%);
+}
+
+.erro {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    padding: 24px;
+    text-align: center;
+    background: #14506a;
+}
+
+.erro[hidden] {
+    display: none;
+}

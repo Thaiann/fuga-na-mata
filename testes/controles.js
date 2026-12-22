@@ -1,0 +1,51 @@
+// Testes dos controles, com teclas simuladas num alvo próprio.
+
+import { criarControles } from '../js/controles.js';
+
+function montar() {
+    const alvo = new EventTarget();
+    const tecla = (tipo, code, extra = {}) => {
+        const evento = new KeyboardEvent(tipo, { code, cancelable: true, ...extra });
+        alvo.dispatchEvent(evento);
+        return evento;
+    };
+    return { alvo, tecla, controles: criarControles(alvo) };
+}
+
+export default function registrar({ teste, igual }) {
+    teste('controles: setas movem, e as duas juntas se anulam', () => {
+        const { tecla, controles } = montar();
+        tecla('keydown', 'ArrowLeft');
+        igual(controles.ler().direcao, -1);
+        tecla('keydown', 'ArrowRight');
+        igual(controles.ler().direcao, 0);
+        tecla('keyup', 'ArrowLeft');
+        igual(controles.ler().direcao, 1);
+    });
+
+    teste('controles: espaço e seta para cima pulam uma vez por toque', () => {
+        for (const code of ['Space', 'ArrowUp']) {
+            const { tecla, controles } = montar();
+            tecla('keydown', code);
+            igual([controles.ler().pular, controles.ler().pular], [true, false], code);
+            tecla('keydown', code, { repeat: true });
+            igual(controles.ler().pular, false, `${code} segurada:`);
+        }
+    });
+
+    teste('controles: trocar de janela solta as teclas', () => {
+        const { alvo, tecla, controles } = montar();
+        tecla('keydown', 'ArrowRight');
+        tecla('keydown', 'Space');
+        alvo.dispatchEvent(new Event('blur'));
+        igual(controles.ler(), { direcao: 0, pular: false });
+    });
+
+    teste('controles: só as teclas do jogo são tomadas do navegador', () => {
+        const { tecla } = montar();
+        igual([
+            tecla('keydown', 'Space').defaultPrevented, tecla('keydown', 'KeyA').defaultPrevented,
+            tecla('keydown', 'ArrowLeft', { altKey: true }).defaultPrevented,
+        ], [true, false, false]);
+    });
+}

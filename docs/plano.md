@@ -33,8 +33,13 @@ Etapa nova só entra aqui com o ok do usuário.
   - Tamanho: P (trabalho) / P (uso do plano).
   - Testador: não entra.
   - Prova visual: não.
-- [ ] **Etapa 2: trilha e movimento.** Three.js no projeto (com o `LICENSE`), câmera atrás do cervo, trilha com curvas e morros, controles separados do resto do código.
-  - Pronto quando: um cervo provisório corre, desvia e pula numa trilha com curvas e morros.
+- [x] **Etapa 2: trilha e movimento.** Entregou a trilha sorteada com curvas e morros, e um cervo provisório que desvia e pula. Pedido: Three.js no projeto (com o `LICENSE`), câmera atrás do cervo, trilha com curvas e morros, controles separados do resto do código.
+  - Pronto quando:
+    - o cervo provisório corre, desvia e pula numa trilha com curvas e morros;
+    - a pista muda a cada partida e sempre tem passagem: nesta etapa, dá para ficar na trilha em qualquer curva sorteada;
+    - a curva puxa o cervo para fora;
+    - fora da trilha, ele fica mais lento;
+    - os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).
   - Testador: entra.
@@ -82,8 +87,8 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim (botão de mudo).
-- [ ] **Etapa 9: acabamento.** Ajuste da dificuldade, desempenho e README.
-  - Pronto quando: a dificuldade foi ajustada com o usuário, o jogo roda fluido no PC dele e o README tem prints.
+- [ ] **Etapa 9: acabamento e publicação.** Ajuste da dificuldade, desempenho, README e o jogo no github.io.
+  - Pronto quando: a dificuldade foi ajustada com o usuário, o jogo roda fluido no PC dele, o README tem prints e o jogo abre pelo endereço do github.io.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).
   - Testador: entra.

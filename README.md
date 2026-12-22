@@ -2,7 +2,9 @@
 
 Jogo de corrida em 3D para navegador, inspirado no estilo do clássico Top Gear, do Super Nintendo. Você controla um cervo que foge de uma onça por uma trilha na floresta, desviando de obstáculos e pulando. O objetivo é fugir pelo maior tempo possível.
 
-**Situação:** em construção.
+**Situação:** em construção. Já dá para correr, desviar e pular com um cervo provisório numa trilha sorteada, com curvas e morros. Obstáculos e a onça vêm a seguir.
+
+**Teclas:** setas para os lados desviam; espaço ou seta para cima pula.
 
 ## Como rodar
 
@@ -15,6 +17,10 @@ O projeto é estático, sem PHP e sem instalação de pacotes, mas precisa de um
 
 - No navegador: http://localhost/fuga-na-mata/testes.html
 - No terminal (Windows, com Chrome ou Edge): `powershell -NoProfile -ExecutionPolicy Bypass -File ferramentas/rodar-testes.ps1`
+
+## Tecnologia
+
+JavaScript puro, com módulos, e [Three.js](https://threejs.org/) 0.188 (licença MIT, em `bibliotecas/three/LICENSE`). Modelos e cenário são criados em código.
 
 ## Como foi feito
 

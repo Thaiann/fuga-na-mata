@@ -1,0 +1,155 @@
+// Desenho em 3D: céu, luz, trilha, chão, câmera e cervo. Lê a pista e o cervo, nunca os altera.
+
+import {
+    BufferAttribute, BufferGeometry, Color, DirectionalLight, Fog, HemisphereLight, Mesh,
+    MeshLambertMaterial, PerspectiveCamera, Scene, WebGLRenderer,
+} from '../bibliotecas/three/three.module.js';
+import { criarCervoProvisorio } from './cervo-provisorio.js';
+import { MEIA_LARGURA, PASSO } from './pista.js';
+
+// O terreno vai bem além da névoa: com a trilha virada, a borda dele fica mais perto da câmera.
+// Com estes números, a borda mais próxima aparece a 201 m numa tela 21:9 (240 m em 16:9).
+const VISAO = 512;                       // até onde a pista é desenhada
+const NEVOA = [90, 200];                 // começo e fim
+const PASSOS_POR_PEDACO = 32;
+const PEDACO = PASSOS_POR_PEDACO * PASSO;
+const ATRAS = 120;                       // o que é mantido atrás do cervo
+const PASSOS_POR_FAIXA = 4;              // faixas claras e escuras, como no Top Gear
+const CEU = 0x8fd3f5;
+
+// Colunas do chão, do centro para fora. Até PERTO, a linha é perpendicular à trilha;
+// depois segue o eixo x, para o chão não dobrar sobre si mesmo nas curvas.
+const BORDA = MEIA_LARGURA + 0.6;
+const PERTO = 12;
+const COLINA = 200;                      // onde a colina para de subir
+const LONGE = 420;
+const COLUNAS = [-LONGE, -COLINA, -80, -35, -PERTO, -BORDA, -MEIA_LARGURA, MEIA_LARGURA, BORDA, PERTO, 35, 80, COLINA, LONGE];
+
+const cor = hexadecimal => new Color(hexadecimal);
+const CORES = [
+    { trilha: cor(0xd9a566), borda: cor(0xf4e4b8), mato: cor(0x5cb544) },
+    { trilha: cor(0xcf995a), borda: cor(0x9c6b38), mato: cor(0x4fa63b) },
+];
+
+function vertice(linha, coluna, s) {
+    const distancia = Math.abs(coluna);
+    const lado = Math.sign(coluna);
+    const perto = lado * Math.min(distancia, PERTO);
+    const longe = Math.max(0, distancia - PERTO);
+    const colina = Math.min(1, longe / (COLINA - PERTO)) ** 1.3 * 24 * (0.7 + 0.3 * Math.sin(s * 0.021 + lado));
+    return [
+        linha.x + Math.cos(linha.rumo) * perto + lado * longe,
+        linha.y + colina,
+        linha.z + Math.sin(linha.rumo) * perto,
+    ];
+}
+
+function criarPedaco(pista, numero, material) {
+    const inicio = numero * PEDACO;
+    const origem = pista.ponto(inicio);
+    const posicoes = [];
+    const cores = [];
+    const indices = [];
+
+    for (let i = 0; i < PASSOS_POR_PEDACO; i++) {
+        const [s1, s2] = [inicio + i * PASSO, inicio + (i + 1) * PASSO];
+        const [linha1, linha2] = [pista.ponto(s1), pista.ponto(s2)];
+        const paleta = CORES[Math.floor(i / PASSOS_POR_FAIXA) % 2];
+        for (let c = 0; c < COLUNAS.length - 1; c++) {
+            const meio = Math.abs(COLUNAS[c] + COLUNAS[c + 1]) / 2;
+            const tinta = meio < MEIA_LARGURA ? paleta.trilha : meio < BORDA ? paleta.borda : paleta.mato;
+            const base = posicoes.length / 3;
+            for (const [x, y, z] of [
+                vertice(linha1, COLUNAS[c], s1), vertice(linha1, COLUNAS[c + 1], s1),
+                vertice(linha2, COLUNAS[c + 1], s2), vertice(linha2, COLUNAS[c], s2),
+            ]) {
+                // Relativo à origem do pedaço: a precisão não cai nas partidas longas.
+                posicoes.push(x - origem.x, y - origem.y, z - origem.z);
+                cores.push(tinta.r, tinta.g, tinta.b);
+            }
+            indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+        }
+    }
+
+    const geometria = new BufferGeometry();
+    geometria.setAttribute('position', new BufferAttribute(new Float32Array(posicoes), 3));
+    geometria.setAttribute('color', new BufferAttribute(new Float32Array(cores), 3));
+    geometria.setIndex(indices);
+    geometria.computeVertexNormals();
+    const malha = new Mesh(geometria, material);
+    malha.position.set(origem.x, origem.y, origem.z);
+    return malha;
+}
+
+export function criarCena(canvas, pista) {
+    const renderizador = new WebGLRenderer({ canvas, antialias: true });
+    const cena = new Scene();
+    cena.background = cor(CEU);
+    cena.fog = new Fog(CEU, ...NEVOA);
+    cena.add(new HemisphereLight(0xe8f7ff, 0x6b8f4a, 2.2));
+    const sol = new DirectionalLight(0xfff2d0, 2);
+    sol.position.set(0.5, 1, 0.4);
+    cena.add(sol);
+
+    const camera = new PerspectiveCamera(60, 1, 0.1, 600);
+    const cervoDesenhado = criarCervoProvisorio();
+    cena.add(cervoDesenhado.grupo);
+
+    const materialChao = new MeshLambertMaterial({ vertexColors: true });
+    const pedacos = new Map();
+
+    function atualizarChao(s) {
+        const primeiro = Math.max(0, Math.floor((s - ATRAS) / PEDACO));
+        const ultimo = Math.floor((s + VISAO) / PEDACO);
+        for (const [numero, malha] of pedacos) {
+            if (numero >= primeiro) continue;
+            cena.remove(malha);
+            malha.geometry.dispose();
+            pedacos.delete(numero);
+        }
+        for (let numero = primeiro; numero <= ultimo; numero++) {
+            if (pedacos.has(numero)) continue;
+            const malha = criarPedaco(pista, numero, materialChao);
+            pedacos.set(numero, malha);
+            cena.add(malha);
+        }
+    }
+
+    function atualizarCamera(cervo, chao) {
+        const atras = pista.ponto(cervo.s - 7.5);
+        const frente = pista.ponto(cervo.s + 14);
+        const lateral = cervo.lateral * 0.8;
+        camera.position.set(
+            atras.x + Math.cos(atras.rumo) * lateral,
+            Math.max(atras.y, chao.y) + 4 + cervo.altura * 0.25,
+            atras.z + Math.sin(atras.rumo) * lateral,
+        );
+        camera.lookAt(
+            frente.x + Math.cos(frente.rumo) * lateral * 0.7,
+            frente.y + 1.2,
+            frente.z + Math.sin(frente.rumo) * lateral * 0.7,
+        );
+    }
+
+    function ajustarTamanho() {
+        const [largura, altura] = [canvas.clientWidth || 1, canvas.clientHeight || 1];
+        renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderizador.setSize(largura, altura, false);
+        camera.aspect = largura / altura;
+        // Tela em pé: abre o ângulo vertical para a trilha inteira caber na largura.
+        const vertical = 2 * Math.atan(Math.tan(Math.PI / 7.5) / camera.aspect) * 180 / Math.PI;
+        camera.fov = Math.min(85, Math.max(60, vertical));
+        camera.updateProjectionMatrix();
+    }
+
+    function desenhar(cervo) {
+        const chao = pista.ponto(cervo.s);
+        atualizarChao(cervo.s);
+        cervoDesenhado.atualizar(cervo, chao);
+        atualizarCamera(cervo, chao);
+        renderizador.render(cena, camera);
+        pista.descartarAntesDe(cervo.s - ATRAS - PEDACO);
+    }
+
+    return { ajustarTamanho, desenhar, renderizador };
+}
