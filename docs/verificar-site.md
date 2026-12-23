@@ -6,7 +6,7 @@ Roteiro básico, nas duas larguras (prova que nada quebrou em volta do que a eta
 
 1. Abrir http://localhost/fuga-na-mata/ (projeto com `ferramentas/servir.ps1`: ligue o servidor antes). Print `<largura>-01-inicio`: título, cervo no laguinho, onça atrás da moita e "Jogar". Começar por "Jogar" (numa largura) e por Enter (na outra), e ver a cena do susto inteira (~4 s: bote, tchibum, sacudida e a câmera chegando atrás do cervo); numa segunda vez, pular a cena com um clique.
 2. Console sem erros.
-3. Usar `?semente=7` no endereço para repetir a mesma pista: esperar ~5 s (curva à direita), pular com espaço e segurar a seta para a direita até sair da trilha.
+3. Usar `?semente=7` no endereço para repetir a mesma pista: esperar ~5 s (curva à direita), pular com espaço, segurar a seta para baixo (o cervo corre abaixado, e levanta ao soltar; no ar, desce mais rápido) e segurar a seta para a direita até sair da trilha.
 4. Pausar pelo botão (numa largura) e pelo P (na outra): o tempo para; "Continuar" conta 3-2-1, e "Recomeçar" zera tudo.
 5. Deixar o cervo correr sozinho até bater (estrelinhas, medidor da onça desce, um coração se apaga) e até a captura: aparece "A onça te pegou!" com o tempo.
 6. Clicar em "Jogar de novo" (numa largura) e apertar Enter (na outra): tempo em 0:00, medidor em 30 m e os três corações de volta.

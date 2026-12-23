@@ -1,4 +1,4 @@
-// Movimento do cervo na pista: corrida, desvio, puxão da curva e pulo. Só lógica, sem desenho.
+// Movimento do cervo na pista: corrida, desvio, puxão da curva, pulo e agachada. Só lógica, sem desenho.
 
 import { MEIA_LARGURA } from './pista.js';
 import { INICIO, velocidadeDaTrilha } from './ritmo.js';
@@ -16,6 +16,8 @@ const RESPOSTA_CHAO = 12;                // rapidez com que o desvio obedece
 const RESPOSTA_AR = 3;
 const GRAVIDADE = 30;
 const IMPULSO_PULO = 10.5;               // ~1,8 m de altura e 0,7 s no ar
+const QUEDA_RAPIDA = 4;                  // vezes a gravidade, para quem se abaixa no ar
+const TOQUE_ABAIXADO = 0.4;              // segundos que o toque mais curto o mantém abaixado, no chão
 const MEMORIA_PULO = 0.12;               // o pulo pedido pouco antes de pousar ainda vale
 export const SUBPASSO = 1 / 120;
 export const DT_MAXIMO = 0.1;            // aba parada não vira um salto na pista
@@ -31,6 +33,10 @@ export function criarCervo() {
         noAr: false,
         foraDaTrilha: false,
         esperaPulo: 0,
+        abaixado: false,
+        apertando: false,                // a tecla de abaixar, no quadro anterior
+        esperaAbaixado: 0,               // segundos que ainda fica abaixado depois do toque
+        caindo: false,                   // abaixou no ar: desce mais rápido
         tonto: 0,                        // segundos de tontura que faltam; quem conta é a partida
     };
 }
@@ -42,13 +48,25 @@ export function puxaoDaCurva(curva, velocidade) {
     return Math.max(-limite, Math.min(limite, puxao));
 }
 
-// Avança o cervo em dt segundos. comandos: { direcao: -1 a 1, pular: true só no toque }.
+// Avança o cervo em dt segundos. comandos: { direcao: -1 a 1, pular: true só no toque, abaixar: true enquanto apertado,
+// abaixou: true só no toque }. Sem abaixou, o toque é notado quando abaixar passa a true.
 export function avancar(cervo, pista, comandos, dt) {
     if (comandos.pular) cervo.esperaPulo = MEMORIA_PULO;
+    pedirParaAbaixar(cervo, comandos);
     if (!(dt > 0)) return;
     const total = Math.min(dt, DT_MAXIMO);
     const vezes = Math.ceil(total / SUBPASSO);
     for (let i = 0; i < vezes; i++) subpasso(cervo, pista, comandos.direcao, total / vezes);
+}
+
+// Vale o último pedido: abaixar desiste do pulo guardado, e pular levanta o cervo.
+function pedirParaAbaixar(cervo, { abaixar = false, abaixou = false, pular }) {
+    if (!pular && (abaixou || abaixar && !cervo.apertando)) {
+        cervo.esperaAbaixado = TOQUE_ABAIXADO;
+        cervo.esperaPulo = 0;
+        cervo.caindo = cervo.noAr;
+    }
+    cervo.apertando = abaixar;
 }
 
 function subpasso(cervo, pista, direcao, dt) {
@@ -75,17 +93,24 @@ function subpasso(cervo, pista, direcao, dt) {
         cervo.noAr = true;
         cervo.velocidadeVertical = IMPULSO_PULO;
         cervo.esperaPulo = 0;
+        cervo.esperaAbaixado = 0;
     }
     cervo.esperaPulo = Math.max(0, cervo.esperaPulo - dt);
     if (cervo.noAr) {
-        cervo.altura += cervo.velocidadeVertical * dt - GRAVIDADE * dt * dt / 2;
-        cervo.velocidadeVertical -= GRAVIDADE * dt;
+        const gravidade = GRAVIDADE * (cervo.caindo ? QUEDA_RAPIDA : 1);
+        cervo.altura += cervo.velocidadeVertical * dt - gravidade * dt * dt / 2;
+        cervo.velocidadeVertical -= gravidade * dt;
         if (cervo.altura <= 0) {
             cervo.altura = 0;
             cervo.velocidadeVertical = 0;
             cervo.noAr = false;
+            cervo.caindo = false;
         }
+    } else {
+        cervo.esperaAbaixado = Math.max(0, cervo.esperaAbaixado - dt);
     }
+    // Quem pula com a tecla apertada salta inteiro: no ar, só abaixa quem a apertar de novo.
+    cervo.abaixado = cervo.noAr ? cervo.caindo : cervo.apertando || cervo.esperaAbaixado > 0;
 
     // No ar vale o chão de onde saiu: pular da trilha por cima do mato não freia,
     // e pular sem parar no mato não escapa da lentidão.

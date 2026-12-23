@@ -90,7 +90,7 @@ export default function registrar({ teste, igual }) {
     });
 
     teste('fluxo: tecla, clique ou toque pula o susto, menos o clique duplo no Jogar', () => {
-        for (const comando of [{ direcao: -1 }, { direcao: 1 }, { pular: true }, { recomecar: true }, null]) {
+        for (const comando of [{ direcao: -1 }, { direcao: 1 }, { pular: true }, { abaixou: true }, { recomecar: true }, null]) {
             const { fluxo, partidas } = montar();
             const pular = () => comando ? fluxo.comandar(comando) : fluxo.pularCena();
             pular();
@@ -108,10 +108,10 @@ export default function registrar({ teste, igual }) {
 
     teste('fluxo: a seta que já vinha apertada no clique não pula o susto; soltar e apertar de novo, sim', () => {
         const { fluxo } = montar();
-        fluxo.comandar({ direcao: 1 });
+        fluxo.comandar({ direcao: 1, abaixar: true, abaixou: true });
         fluxo.jogar();
         for (let i = 0; i < 40; i++) {
-            fluxo.comandar({ direcao: 1 });
+            fluxo.comandar({ direcao: 1, abaixar: true });
             fluxo.avancar(1 / 60);
         }
         igual(fluxo.tela, 'susto');

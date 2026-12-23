@@ -46,6 +46,17 @@ export default function registrar({ teste, igual }) {
         }
     });
 
+    teste('controles: seta para baixo abaixa enquanto apertada, e o toque mais curto que um quadro também conta', () => {
+        const { tecla, controles } = montar();
+        const evento = tecla('keydown', 'ArrowDown');
+        igual([evento.defaultPrevented, controles.ler().abaixar, controles.ler().abaixar], [true, true, true], 'segurada:');
+        tecla('keyup', 'ArrowDown');
+        igual(controles.ler().abaixar, false, 'solta:');
+        tecla('keydown', 'ArrowDown');
+        tecla('keyup', 'ArrowDown');
+        igual([controles.ler().abaixar, controles.ler().abaixar], [true, false], 'toque curto:');
+    });
+
     teste('controles: Enter recomeça uma vez por toque', () => {
         for (const code of ['Enter', 'NumpadEnter']) {
             const { tecla, controles } = montar();
@@ -73,7 +84,7 @@ export default function registrar({ teste, igual }) {
             botao.dispatchEvent(evento);
             igual(evento.defaultPrevented, false, code);
         }
-        igual(jogo.ler(), { direcao: 0, pular: false, recomecar: false, pausar: false });
+        igual(jogo.ler(), { direcao: 0, abaixar: false, pular: false, abaixou: false, recomecar: false, pausar: false });
     });
 
     teste('controles: trocar de janela solta as teclas', () => {
@@ -82,7 +93,7 @@ export default function registrar({ teste, igual }) {
         tecla('keydown', 'Space');
         tecla('keydown', 'Enter');
         alvo.dispatchEvent(new Event('blur'));
-        igual(controles.ler(), { direcao: 0, pular: false, recomecar: false, pausar: false });
+        igual(controles.ler(), { direcao: 0, abaixar: false, pular: false, abaixou: false, recomecar: false, pausar: false });
     });
 
     teste('controles: só as teclas do jogo são tomadas do navegador', () => {

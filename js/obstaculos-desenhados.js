@@ -4,10 +4,11 @@
 import {
     CylinderGeometry, Group, IcosahedronGeometry, Mesh, MeshLambertMaterial, PlaneGeometry,
 } from '../bibliotecas/three/three.module.js';
-import { criarCoelhos } from './bichinhos.js';
+import { criarCoelhos, criarCorujas } from './bichinhos.js';
 import { criarCopa, criarMiolo, materialDePlanta } from './bosque.js';
 import { folhaDaFigura, fotografarEmPixel, materialDeFigura, materialDeSombra } from './hd2d.js';
 import { criarTubo } from './modelagem.js';
+import { MEIA_LARGURA } from './pista.js';
 import { criarRuido, criarSorteio, texturaDeCasca, texturaDeFolhas, texturaDeLaguinho } from './texturas.js';
 
 const ACIMA_DO_CHAO = 0.1;               // a água não some dentro do chão
@@ -17,6 +18,8 @@ const MOITA = { alto: 2.4, metades: [0.85, 1, 1.15] };        // uma foto por la
 const LAGUINHO = { largura: 3.6, comprimento: 3.1, margem: 1.18 };
 const COELHO = 1.25;                                          // maior que o modelo, para ser visto a tempo
 const PULINHO = { comprimento: 2, altura: 0.18 };             // baixo: o coelho desenhado fica perto da altura que bate
+
+const CORUJA = { tamanho: 1.4, metade: 1.8, porSegundo: 14, balanco: 0.05 };      // maior que a real, como o coelho; metros da ponta da asa ao meio; fotos por segundo
 
 // Tronco caído de um lado ao outro da trilha, com tocos, folhas e cogumelos.
 function fotografarGalho(renderizador, semente, mapaDaCasca, mapaDasFolhas) {
@@ -123,6 +126,9 @@ export function criarFabricaDeObstaculos(renderizador) {
         sentado: materialDeFigura(sentado), quadros: quadros.map(quadro => materialDeFigura(quadro)),
     }));
 
+    const { folha: folhaDaCoruja, quadros: fotosDaCoruja } = criarCorujas(renderizador);
+    const batidaDaCoruja = fotosDaCoruja.map(foto => materialDeFigura(foto));
+
     const invisivel = materialDeSombra();
     const [bola, tronco] = [new IcosahedronGeometry(1, 1), new CylinderGeometry(1, 1, 2, 8).rotateZ(Math.PI / 2)];
 
@@ -159,10 +165,15 @@ export function criarFabricaDeObstaculos(renderizador) {
             grupo.userData.coelho = por(grupo, folhaDoCoelho, materiaisDoCoelho[id % 2].sentado, [sentido * COELHO, COELHO, 1]);
             porSombra(grupo, bola, invisivel, [0.75, 0.3, 0.27], 0.42).rotation.y = -rumo;
         },
+        coruja(grupo, { base }, { rumo }) {
+            grupo.userData.coruja = por(grupo, folhaDaCoruja, batidaDaCoruja[0], [CORUJA.tamanho, CORUJA.tamanho, 1], base);
+            porSombra(grupo, bola, invisivel, [CORUJA.metade, 0.3, 0.45], base + 1).rotation.y = -rumo;
+        },
     };
 
     // Põe o desenho no lugar do obstáculo; o bicho muda de lugar a cada quadro e vai aos saltinhos.
-    function posicionar(grupo, { id, lateral, sentido, correndo }, ponto) {
+    // A coruja bate em toda a largura da trilha: o desenho fica na frente do cervo até passar por ele.
+    function posicionar(grupo, { id, s, tipo, lateral, sentido, correndo }, ponto, { cervo, tempo = 0, calmo = false } = {}) {
         let altura = 0;
         if (correndo) {
             const andado = lateral * sentido / PULINHO.comprimento;
@@ -171,6 +182,13 @@ export function criarFabricaDeObstaculos(renderizador) {
             altura = Math.sin(salto * Math.PI) * PULINHO.altura;
             grupo.userData.coelho.material = quadros[Math.floor(salto * quadros.length)];
         }
+        if (tipo === 'coruja') {
+            const limite = MEIA_LARGURA - CORUJA.metade;
+            if (cervo && cervo.s <= s) grupo.userData.lateral = Math.max(-limite, Math.min(limite, cervo.lateral));
+            lateral = grupo.userData.lateral ?? 0;
+            altura = calmo ? 0 : Math.sin(tempo * 5 + id) * CORUJA.balanco;
+            grupo.userData.coruja.material = batidaDaCoruja[Math.floor(tempo * CORUJA.porSegundo + id) % batidaDaCoruja.length];
+        }
         grupo.position.set(
             ponto.x + Math.cos(ponto.rumo) * lateral,
             ponto.y + altura,
@@ -178,7 +196,7 @@ export function criarFabricaDeObstaculos(renderizador) {
         );
     }
 
-    function criar(obstaculo, ponto) {
+    function criar(obstaculo, ponto, agora) {
         const grupo = new Group();
         grupo.name = 'obstaculo';
         // Só o que fica preso ao chão acompanha a trilha; as outras figuras viram para a câmera.
@@ -187,14 +205,14 @@ export function criarFabricaDeObstaculos(renderizador) {
             grupo.rotation.set(Math.atan(ponto.inclinacao), -ponto.rumo, 0);
         }
         montar[obstaculo.tipo](grupo, obstaculo, ponto);
-        posicionar(grupo, obstaculo, ponto);
+        posicionar(grupo, obstaculo, ponto, agora);
         return grupo;
     }
 
     // Um de cada, para desenhar na abertura: a placa prepara tudo ali, e não no meio da corrida.
     function criarAmostras(ponto) {
-        const medidas = { lateral: 0, meiaLargura: 1, meioComprimento: 1, altura: 1, sentido: 1 };
-        const tipos = ['galho', 'moita', 'bicho', ...pocas.map(() => 'laguinho')];
+        const medidas = { lateral: 0, meiaLargura: 1, meioComprimento: 1, altura: 1, base: 1, sentido: 1 };
+        const tipos = ['galho', 'moita', 'bicho', 'coruja', ...pocas.map(() => 'laguinho')];
         const amostras = tipos.map((tipo, id) => criar({ ...medidas, id, tipo }, ponto));
         for (const amostra of amostras) amostra.traverse(parte => { parte.frustumCulled = false; });
         return amostras;

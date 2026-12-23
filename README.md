@@ -1,10 +1,10 @@
 # Fuga na Mata
 
-Jogo de corrida em 3D para navegador, inspirado no estilo do clássico Top Gear, do Super Nintendo. Você controla um cervo que foge de uma onça por uma trilha na floresta, desviando de obstáculos e pulando. O objetivo é fugir pelo maior tempo possível.
+Jogo de corrida em 3D para navegador, inspirado no estilo do clássico Top Gear, do Super Nintendo. Você controla um cervo que foge de uma onça por uma trilha na floresta, desviando de obstáculos, pulando e se abaixando. O objetivo é fugir pelo maior tempo possível.
 
-**Situação:** em construção. Já dá para jogar do início à captura, todo em pixel art (estilo HD-2D), dos bichos à floresta e aos obstáculos: a trilha é sorteada a cada partida, a velocidade cresce sem parar, e há galhos, laguinhos, moitas e coelhos que cruzam a trilha. O cervo tem três corações: cada batida apaga um, deixa o cervo tonto e aproxima a onça, que aparece logo atrás dele. A partida acaba na terceira batida ou quando a onça o alcança; correr na grama também a aproxima. O melhor tempo fica salvo no navegador. O placar, numa plaquinha de madeira, mostra o tempo (dourado ao passar do recorde), os corações, que se partem a cada batida, e a onça chegando perto do cervo. Dos lados da trilha há esquilos, passarinhos e borboletas. Já tem tela inicial animada (o cervo bebendo num laguinho, com a onça à espreita) e pausa. A corrida começa com um susto: a onça dá o bote, o cervo escapa, e ela cai no laguinho.
+**Situação:** em construção. Já dá para jogar do início à captura, todo em pixel art (estilo HD-2D), dos bichos à floresta e aos obstáculos: a trilha é sorteada a cada partida, a velocidade cresce sem parar, e há galhos, laguinhos, moitas, coelhos que cruzam a trilha e uma coruja que só se vence abaixando. O cervo tem três corações: cada batida apaga um, deixa o cervo tonto e aproxima a onça, que aparece logo atrás dele. A partida acaba na terceira batida ou quando a onça o alcança; correr na grama também a aproxima. O melhor tempo fica salvo no navegador. O placar, numa plaquinha de madeira, mostra o tempo (dourado ao passar do recorde), os corações, que se partem a cada batida, e a onça chegando perto do cervo. Dos lados da trilha há esquilos, passarinhos e borboletas. Já tem tela inicial animada (o cervo bebendo num laguinho, com a onça à espreita) e pausa. A corrida começa com um susto: a onça dá o bote, o cervo escapa, e ela cai no laguinho.
 
-**Teclas:** setas para os lados desviam; espaço ou seta para cima pula; P pausa e continua; Enter começa e joga de novo depois da captura.
+**Teclas:** setas para os lados desviam; espaço ou seta para cima pula; seta para baixo abaixa (no ar, desce mais rápido); P pausa e continua; Enter começa e joga de novo depois da captura.
 
 ## Como rodar
 

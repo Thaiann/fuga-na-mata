@@ -21,11 +21,12 @@ export const lugarDaOnca = distancia => distancia > DISTANCIA_VISIVEL
     ? ESCONDIDA
     : ATRAS[0] + (ATRAS[1] - ATRAS[0]) * distancia / DISTANCIA_VISIVEL;
 
-// Ela não bate em nada: salta por cima do que estiver no caminho.
+// Ela não bate em nada: salta por cima do que estiver no caminho, e passa por baixo da coruja.
 export function saltoDaOnca(s, lateral, obstaculos) {
     const alcance = alcanceDoSalto(s);
     let altura = 0;
     for (const obstaculo of obstaculos.entre(s - alcance, s + alcance)) {
+        if (obstaculo.base) continue;
         const vao = Math.abs(lateral - obstaculo.lateral) - obstaculo.meiaLargura;
         const noCaminho = Math.max(0, Math.min(1, (VAO_LIVRE - vao) / (VAO_LIVRE - MEIO_CORPO)));
         const perto = Math.cos((obstaculo.s - s) / alcance * Math.PI / 2);

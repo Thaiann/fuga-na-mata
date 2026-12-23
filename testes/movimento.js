@@ -79,6 +79,49 @@ export default function registrar({ teste, igual }) {
         igual(cervo.noAr, true, 'perto do chão:');
     });
 
+    // Segundos no ar e altura maior, abaixando depois de tantos segundos de pulo.
+    function pularEAbaixar(depois) {
+        const cervo = criarCervo();
+        avancar(cervo, reta(), { direcao: 0, pular: true }, QUADRO);
+        let [tempo, maior] = [QUADRO, 0];
+        for (; cervo.noAr; tempo += QUADRO) {
+            maior = Math.max(maior, cervo.altura);
+            avancar(cervo, reta(), { direcao: 0, pular: false, abaixar: tempo >= depois }, QUADRO);
+        }
+        return { cervo, tempo, maior };
+    }
+
+    teste('movimento: abaixa enquanto a tecla está apertada, e um toque vale 0,4 s, sem perder velocidade', () => {
+        const [cervo, livre] = [correr(criarCervo(), reta(), 4), correr(criarCervo(), reta(), 4)];
+        const passar = (abaixar, quadros) => {
+            for (let i = 0; i < quadros; i++) for (const c of [cervo, livre]) avancar(c, reta(), { direcao: 0, pular: false, abaixar: abaixar && c === cervo }, QUADRO);
+            return cervo.abaixado;
+        };
+        igual([passar(true, 1), passar(false, 22), passar(false, 4)], [true, true, false], 'toque:');
+        igual([passar(true, 120), passar(false, 1)], [true, false], 'segurada:');
+        igual(cervo.velocidade, livre.velocidade);
+    });
+
+    teste('movimento: abaixar no ar desce mais rápido e pousa abaixado', () => {
+        const [normal, rapido] = [pularEAbaixar(Infinity), pularEAbaixar(0.3)];
+        igual(rapido.tempo < normal.tempo - 0.15, true, `${rapido.tempo} s de ${normal.tempo} s:`);
+        igual([normal.cervo.abaixado, rapido.cervo.abaixado], [false, true]);
+    });
+
+    teste('movimento: pular levanta quem está abaixado, e segurar a tecla não encurta o pulo', () => {
+        const solto = pularEAbaixar(Infinity);
+        const cervo = criarCervo();
+        avancar(cervo, reta(), { direcao: 0, pular: false, abaixar: true }, QUADRO);
+        avancar(cervo, reta(), { direcao: 0, pular: true, abaixar: true }, QUADRO);
+        let maior = 0;
+        for (; cervo.noAr; maior = Math.max(maior, cervo.altura)) {
+            igual(cervo.abaixado, false, 'no ar:');
+            avancar(cervo, reta(), { direcao: 0, pular: false, abaixar: true }, QUADRO);
+        }
+        igual(Math.abs(maior - solto.maior) < 0.02, true, `${maior} m de ${solto.maior} m:`);
+        igual(cervo.abaixado, true, 'ao pousar:');
+    });
+
     teste('movimento: tempo inválido não move, e aba parada não vira um salto', () => {
         const cervo = correr(criarCervo(), reta(), 4);
         const antes = cervo.s;

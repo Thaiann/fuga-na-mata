@@ -27,6 +27,7 @@ import { VELOCIDADE_INICIAL, visaoEm } from './ritmo.js';
 const NO_CANTO = 2;                      // ângulo aberto até 120 graus na horizontal; numa tela 21:9 ele chega a ~107
 const ALEM_DA_NEVOA = 200;               // a serra fica sempre isto a mais que a névoa
 const COMECO_DA_NEVOA = 0.43;            // parte da distância em que ela começa
+const RAPIDEZ_AO_ABAIXAR = 25;           // por segundo: quase todo abaixado em ~0,1 s
 const FOLGA_OBSTACULOS = 40;             // surgem já escondidos pela névoa
 const ATRAS_OBSTACULOS = 18;             // logo atrás da câmera
 const PASSOS_POR_PEDACO = 32;
@@ -179,6 +180,7 @@ export function criarCena(canvas) {
     const menosMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
     let tempo = 0;
     let fase = 0;                        // das pernas, em radianos
+    let agachado = 0;                    // de 0 a 1: o cervo se abaixa em alguns quadros, sem tranco
 
     const materialChao = materialDoChao(MEIA_LARGURA, 0.45);
     const floresta = criarFloresta(renderizador);
@@ -206,6 +208,7 @@ export function criarCena(canvas) {
         porEnfeites(false);
         [pista, obstaculos] = [novaPista, novosObstaculos];
         abertura = 0;
+        agachado = 0;
         onca.esconder();
     }
 
@@ -241,7 +244,9 @@ export function criarCena(canvas) {
         camera.far = HORIZONTE * escala;
     }
 
-    function atualizarObstaculos(s, visao) {
+    function atualizarObstaculos(cervo, visao) {
+        const { s } = cervo;
+        const agora = { cervo, tempo, calmo: menosMovimento.matches };
         const visiveis = obstaculos.entre(s - ATRAS_OBSTACULOS, s + visao + FOLGA_OBSTACULOS);
         const ids = new Set(visiveis.map(({ id }) => id));
         for (const [id, grupo] of obstaculosDesenhados) {
@@ -252,10 +257,10 @@ export function criarCena(canvas) {
         for (const obstaculo of visiveis) {
             const desenhado = obstaculosDesenhados.get(obstaculo.id);
             if (desenhado) {
-                if (obstaculo.correndo) fabrica.posicionar(desenhado, obstaculo, pista.ponto(obstaculo.s));
+                if (obstaculo.correndo || obstaculo.tipo === 'coruja') fabrica.posicionar(desenhado, obstaculo, pista.ponto(obstaculo.s), agora);
                 continue;
             }
-            const grupo = fabrica.criar(obstaculo, pista.ponto(obstaculo.s));
+            const grupo = fabrica.criar(obstaculo, pista.ponto(obstaculo.s), agora);
             obstaculosDesenhados.set(obstaculo.id, grupo);
             cena.add(grupo);
         }
@@ -351,6 +356,7 @@ export function criarCena(canvas) {
         const andando = Math.min(1, cervo.velocidade / 12) * (partida.capturado ? 0 : 1);
         const passadas = Math.min(PASSADAS.maximo, PASSADAS.minimo + cervo.velocidade * PASSADAS.porVelocidade);
         fase += dt * passadas * Math.PI * 2 * andando;
+        agachado += (Number(cervo.abaixado) - agachado) * (1 - Math.exp(-RAPIDEZ_AO_ABAIXAR * dt));
         const calmo = menosMovimento.matches;
         const desvio = Math.atan2(cervo.velocidadeLateral, Math.max(cervo.velocidade, 8));
         const altura = Math.max(cervo.altura, papel?.altura ?? 0);
@@ -361,7 +367,7 @@ export function criarCena(canvas) {
         }, agora => cervoDesenhado.posar({
             tempo: agora, fase, correndo: andando, calmo,
             voo: Math.min(1, altura * 2.5), subida: Math.max(-1, Math.min(1, subida)),
-            tonto: Math.min(1, cervo.tonto * 3), bebendo: papel?.bebendo, susto: papel?.susto,
+            tonto: Math.min(1, cervo.tonto * 3), bebendo: papel?.bebendo, susto: papel?.susto, abaixado: agachado,
         }));
     }
 
@@ -427,7 +433,7 @@ export function criarCena(canvas) {
         atualizarChao(cervo.s, visao);
         floresta.atualizar(cervo.s, visao, pista, (...onde) => lugarNoChao(pista, ...onde));
         if (!menosMovimento.matches) floresta.animar(tempo);
-        atualizarObstaculos(cervo.s, visao);
+        atualizarObstaculos(cervo, visao);
         porEnfeites(naCena);
         atualizarSol(chao, chao.rumo);
         let papel = null;

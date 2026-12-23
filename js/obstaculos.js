@@ -4,6 +4,7 @@
 // se contorna, e cada moita tem um lado livre que dá tempo de alcançar mesmo contra a curva.
 // Exceção rara: quem chega à borda antes de reagir pode ter de pisar no mato (docs/decisoes.md).
 // O bicho que cruza vem sozinho na fileira e é baixo: pular sempre resolve.
+// A coruja também vem sozinha, na altura da cabeça e da largura da trilha: só abaixando.
 
 import { PUXAO_MAXIMO, VELOCIDADE_LATERAL } from './movimento.js';
 import { criarSorteio, MEIA_LARGURA } from './pista.js';
@@ -17,6 +18,10 @@ const ALTURA_GALHO = 0.7;
 const ALTURA_BICHO = 0.7;
 const ALTURA_MOITA = 2.4;                // mais alta que o pulo: só desviando
 const CHANCE_GALHO = 0.22;
+
+export const PRIMEIRA_CORUJA = 1500;     // ~30 s de partida: uma novidade de cada vez
+const CHANCE_CORUJA = 0.12;
+const CORUJA = { base: 1.3, altura: 3.2 };       // o pulo, de ~1,8 m, não passa por cima
 
 // Bicho cruzando: espera no mato e sai quando o cervo chega a "gatilho" metros dele. No ritmo
 // normal, os dois chegam juntos ao ponto de encontro, sorteado dentro da trilha.
@@ -33,8 +38,8 @@ const CHANCE_LAGUINHO = 0.2;             // onde ele cabe; no resto, moita: pula
 // Tempo entre fileiras, em segundos. Quando as moitas deixam a passagem longe, a fileira
 // ganha o tempo de reagir e chegar lá de qualquer ponto da trilha, contra a curva mais forte.
 const INTERVALO_MINIMO = 0.8;
-const INTERVALO_EXTRA = 0.4;             // a mais no começo; some aos poucos
-const INTERVALO_SORTEADO = [0.35, 0.1];  // até quanto o sorteio soma, no começo e no aperto total
+const INTERVALO_EXTRA = 0.05;            // a mais no começo; some aos poucos
+const INTERVALO_SORTEADO = [0.15, 0.1];  // até quanto o sorteio soma, no começo e no aperto total
 const FOLGA_DO_PULO = 0.35;              // depois do que se pula (galho, bicho ou laguinho), o cervo ainda está pousando
 const TEMPO_DE_REAGIR = 0.65;
 const TRAVESSIA = VELOCIDADE_LATERAL * (1 - PUXAO_MAXIMO);       // m/s de lado, contra a curva
@@ -115,10 +120,13 @@ export function criarObstaculos(semente) {
         const sorte = sortear(0, 1);
         const galho = sorte < CHANCE_GALHO;
         const bicho = !galho && proxima >= PRIMEIRO_BICHO && sorte < CHANCE_GALHO + CHANCE_BICHO;
+        const coruja = !galho && !bicho && proxima >= PRIMEIRA_CORUJA && sorte < CHANCE_GALHO + CHANCE_BICHO + CHANCE_CORUJA;
         if (galho) {
             incluir({ tipo: 'galho', lateral: 0, meiaLargura: MEIA_LARGURA, meioComprimento: 0.35, altura: ALTURA_GALHO });
         } else if (bicho) {
             incluirBicho();
+        } else if (coruja) {
+            incluir({ tipo: 'coruja', lateral: 0, meiaLargura: MEIA_LARGURA, meioComprimento: 0.35, ...CORUJA });
         } else {
             const limite = MEIA_LARGURA - MEIA_PASSAGEM;
             const passagem = sortear(-limite, limite);
@@ -132,10 +140,10 @@ export function criarObstaculos(semente) {
         }
 
         const falta = TEMPO_DE_REAGIR + folga + maiorDesvio(fileira) / TRAVESSIA - intervalo;
-        if (falta > 0) proxima += velocidadeDaTrilha(proxima) * falta;
+        if (falta > 0) proxima += velocidadeDaTrilha(proxima + velocidadeDaTrilha(proxima) * falta) * falta;
         for (const obstaculo of fileira) lista.push({ id: proximoId++, s: proxima, ...obstaculo });
 
-        folga = fileira.some(({ tipo }) => tipo !== 'moita') ? FOLGA_DO_PULO : 0;
+        folga = fileira.some(({ tipo }) => tipo !== 'moita' && tipo !== 'coruja') ? FOLGA_DO_PULO : 0;
         const sorteado = INTERVALO_SORTEADO[0] + (INTERVALO_SORTEADO[1] - INTERVALO_SORTEADO[0]) * aperto;
         intervalo = INTERVALO_MINIMO + INTERVALO_EXTRA * (1 - aperto) + sortear(0, sorteado);
         // O laguinho também se contorna: ele só garante a folga na conta acima, sem afrouxar o ritmo.

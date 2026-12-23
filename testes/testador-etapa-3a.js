@@ -45,7 +45,7 @@ export default function registrar({ teste, igual }) {
                 const moitas = ate.filter(({ tipo }) => tipo === 'moita');
                 if (!moitas.length) continue;
                 for (let lateral = -5; lateral <= 5; lateral++) {
-                    const ocupado = de[0].tipo !== 'galho'
+                    const ocupado = !['galho', 'coruja'].includes(de[0].tipo)
                         && de.some(o => Math.abs(lateral - o.lateral) < o.meiaLargura + 0.35);
                     if (ocupado) continue;
                     const lados = [lateral, ...moitas.flatMap(o => [-1, 1].map(lado => o.lateral + lado * (o.meiaLargura + 0.5)))];

@@ -36,11 +36,16 @@ export default function registrar({ teste, igual }) {
         }
     });
 
-    teste('ritmo: aos 2 minutos as retas e os intervalos são mais curtos que no começo', () => {
+    teste('ritmo: aos 2 minutos as retas são mais curtas que no começo, e os intervalos já começam curtos e não crescem', () => {
         const comparar = medir => [[5, 35], [120, 150]].map(trecho => media(SEMENTES.flatMap(semente => medir(semente, ...trecho))));
-        for (const [nome, medir] of [['retas', retas], ['intervalos', intervalos]]) {
+        for (const [nome, medir, parte] of [['retas', retas, 0.9], ['intervalos', intervalos, 1]]) {
             const [cedo, tarde] = comparar(medir);
-            igual(tarde < cedo * 0.9, true, `${nome}, de ${cedo} s para ${tarde} s:`);
+            igual(tarde < cedo * parte, true, `${nome}, de ${cedo} s para ${tarde} s:`);
         }
+    });
+
+    teste('ritmo: no começo, as fileiras já vêm com menos de 1,3 s entre elas, em média', () => {
+        const cedo = media(SEMENTES.flatMap(semente => intervalos(semente, 5, 35)));
+        igual(cedo < 1.3, true, `${cedo} s:`);
     });
 }

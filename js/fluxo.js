@@ -44,10 +44,10 @@ export function criarFluxo(novaPartida) {
             if (fluxo.tela === 'corrida') fluxo.tela = 'captura';
         },
         // As teclas: Enter segue em frente em qualquer tela, e P pausa e continua. No susto, qualquer outra o pula.
-        comandar({ direcao, pular, recomecar, pausar }) {
+        comandar({ direcao, pular, abaixou, recomecar, pausar }) {
             const outraSeta = direcao && direcao !== ultimaDirecao;      // a que já vinha apertada não pula o susto
             ultimaDirecao = direcao;
-            if (fluxo.tela === 'susto' && (outraSeta || pular || recomecar)) fluxo.pularCena();
+            if (fluxo.tela === 'susto' && (outraSeta || pular || abaixou || recomecar)) fluxo.pularCena();
             else if (recomecar) ({ inicio: fluxo.jogar, pausa: fluxo.continuar, captura: fluxo.recomecar })[fluxo.tela]?.();
             else if (pausar) (fluxo.tela === 'pausa' ? fluxo.continuar : fluxo.pausar)();
         },

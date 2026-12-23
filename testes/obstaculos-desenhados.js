@@ -26,15 +26,16 @@ export default function registrar({ teste, igual }) {
         renderizador.readRenderTargetPixels(alvo, 0, 0, width, height, pontos);
         renderizador.setRenderTarget(null);
         alvo.dispose();
-        let [de, ate, topo] = [width, -1, -1];
+        let [de, ate, pe, topo] = [width, -1, height, -1];
         for (let i = 0; i < width * height; i++) {
             if (!pontos[i * 4 + 3]) continue;
-            [de, ate, topo] = [Math.min(de, i % width), Math.max(ate, i % width), Math.floor(i / width)];
+            [de, ate, pe, topo] = [Math.min(de, i % width), Math.max(ate, i % width), Math.min(pe, Math.floor(i / width)), Math.floor(i / width)];
         }
         geometry.computeBoundingBox();
         const { min, max } = geometry.boundingBox;
         return {
             largura: (ate - de + 1) / width * (max.x - min.x) * Math.abs(scale.x),
+            pe: (min.y + pe / height * (max.y - min.y)) * scale.y,
             topo: deitada ? 0 : (min.y + (topo + 1) / height * (max.y - min.y)) * scale.y,
         };
     }
@@ -52,6 +53,27 @@ export default function registrar({ teste, igual }) {
             igual(dosLados > -0.1 && dosLados < 0.75, true, `${nome} sobra ${dosLados.toFixed(2)} m dos lados:`);
             igual(emCima > -0.1 && emCima < 0.35, true, `${nome} sobra ${emCima.toFixed(2)} m em cima:`);
         }
+    });
+
+    teste('coruja desenhada: voa na altura que bate, em todas as poses, e acompanha o cervo sem sair da trilha', () => {
+        const coruja = { id: 0, tipo: 'coruja', s: 100, lateral: 0, meiaLargura: 5, base: 1.3, altura: 3.2 };
+        const grupo = fabrica.criar(coruja, PONTO);
+        const { coruja: figura } = grupo.userData;
+        const poses = new Set();
+        for (let tempo = 0; tempo < 1.2; tempo += 0.03) {
+            fabrica.posicionar(grupo, coruja, PONTO, { cervo: { s: 50, lateral: 0 }, tempo });
+            poses.add(figura.material);
+            const { pe, topo, largura } = medir(figura);
+            const [embaixo, emCima] = [pe, topo].map(y => y + grupo.position.y + figura.position.y);
+            igual(embaixo > 1.15 && emCima < 3.4 && emCima > 2.9 && largura > 2.5 && largura < 4.1, true,
+                `de ${embaixo.toFixed(2)} a ${emCima.toFixed(2)} m, ${largura.toFixed(2)} m de largura:`);
+        }
+        igual(poses.size, 8, 'poses:');
+        const lados = [[50, -2], [50, 9], [101, -9]].map(([s, lateral]) => {
+            fabrica.posicionar(grupo, coruja, PONTO, { cervo: { s, lateral } });
+            return Number(grupo.position.x.toFixed(2));
+        });
+        igual(lados, [-2, 3.2, 3.2], 'na frente do cervo, até passar por ele:');
     });
 
     teste('coelho desenhado: correndo, fica a menos de 60 cm da altura que bate', () => {

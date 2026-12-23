@@ -57,7 +57,7 @@ function criarPele(partes) {
     const lugar = (e, i) => limites[e][0] + i * GRAO;
     // Em blocos: longe da pele, a distância do meio serve para o bloco todo.
     const meio = (BLOCO - 1) / 2;
-    const longe = (meio * Math.sqrt(3) + 1) * GRAO / Math.min(1, ...partes.map(({ achatar = 1 }) => achatar));
+    const longe = (meio * Math.sqrt(3) + 2) * GRAO / Math.min(1, ...partes.map(({ achatar = 1 }) => achatar));
     for (let k0 = 0; k0 < n[2]; k0 += BLOCO) for (let j0 = 0; j0 < n[1]; j0 += BLOCO) for (let i0 = 0; i0 < n[0]; i0 += BLOCO) {
         const doMeio = distanciaDoCorpo(partes, lugar(0, i0 + meio), lugar(1, j0 + meio), lugar(2, k0 + meio));
         const pular = Math.abs(doMeio) > longe;

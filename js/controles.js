@@ -5,6 +5,7 @@ const ACOES = {
     ArrowLeft: 'esquerda',
     ArrowRight: 'direita',
     ArrowUp: 'pulo',
+    ArrowDown: 'abaixar',
     Space: 'pulo',
     Enter: 'recomecar',
     NumpadEnter: 'recomecar',
@@ -15,6 +16,7 @@ export function criarControles(alvo = window) {
     const apertadas = new Set();
     const tocadas = new Set();           // desde a última leitura: o toque mais curto que um quadro também conta
     let pular = false;
+    let abaixou = false;
     let recomecar = false;
     let pausar = false;
 
@@ -26,6 +28,8 @@ export function criarControles(alvo = window) {
         evento.preventDefault();         // seta e espaço não rolam a página
         // Segurar a tecla não repete o pulo.
         if (acao === 'pulo' && !evento.repeat) pular = true;
+        // Pulo e abaixar no mesmo quadro: vale o último. O movimento já prefere o pulo; aqui, abaixar desiste dele.
+        if (acao === 'abaixar' && !evento.repeat) [abaixou, pular] = [true, false];
         if (acao === 'recomecar' && !evento.repeat) recomecar = true;
         if (acao === 'pausar' && !evento.repeat) pausar = true;
         apertadas.add(acao);
@@ -36,21 +40,23 @@ export function criarControles(alvo = window) {
     alvo.addEventListener('blur', () => {
         apertadas.clear();
         tocadas.clear();
-        [pular, recomecar, pausar] = [false, false, false];
+        [pular, abaixou, recomecar, pausar] = [false, false, false, false];
     });
 
     return {
-        // direcao: -1 esquerda, 0, 1 direita. pular, recomecar e pausar: verdadeiros uma vez por toque.
+        // direcao: -1 esquerda, 0, 1 direita. abaixar: verdadeiro enquanto apertado. pular, abaixou, recomecar e pausar: verdadeiros uma vez por toque.
         ler() {
             const vale = acao => Number(apertadas.has(acao) || tocadas.has(acao));
             const comandos = {
                 direcao: vale('direita') - vale('esquerda'),
+                abaixar: vale('abaixar') > 0,
                 pular,
+                abaixou,
                 recomecar,
                 pausar,
             };
             tocadas.clear();
-            [pular, recomecar, pausar] = [false, false, false];
+            [pular, abaixou, recomecar, pausar] = [false, false, false, false];
             return comandos;
         },
     };

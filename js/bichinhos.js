@@ -1,11 +1,11 @@
-// Os bichos pequenos: o coelho que cruza a trilha e os que ficam nos lados (esquilo, passarinho e borboleta).
+// Os bichos pequenos: o coelho que cruza a trilha, a coruja que voa sobre ela e os que ficam nos lados (esquilo, passarinho e borboleta).
 // São modelos 3D fotografados em pixel art na abertura, uma foto por pose: na corrida, só se troca a foto.
 
 import {
     CircleGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, SphereGeometry,
 } from '../bibliotecas/three/three.module.js';
 import { folhaDaFigura, fotografarEmPixel } from './hd2d.js';
-import { cor, criarCorpo, suave } from './modelagem.js';
+import { cor, criarCorpo, criarOlho, suave } from './modelagem.js';
 
 const SEM_MANCHAS = { raioDaMancha: () => 0, corDaMancha: 0xffffff };
 const DE_LADO = -Math.PI / 2;            // o modelo olha para -z; na foto, para a direita
@@ -193,6 +193,65 @@ export function criarCoelhos(renderizador) {
             return { sentado, quadros };
         }),
     };
+}
+
+// Coruja de asas abertas, violeta para se destacar da terra e do mato. O modelo olha para -z; na foto, para a câmera.
+function criarCoruja() {
+    const [PENA, ESCURA, CREME, LILAS] = [0x7450d8, 0x33206e, 0xfff0d2, 0xc3a8ff].map(cor);
+    const AMARELO = cor(0xf2a01e);
+    const ossos = { corpo: [null, 0, 0.7, 0], cabeca: ['corpo', 0, 0.9, 0] };
+    const partes = [
+        { osso: 'corpo', a: [0, 0.45, 0.04], b: [0, 0.75, 0], raios: [0.25, 0.27] },
+        { osso: 'cabeca', a: [-0.1, 1.02, -0.04], b: [0.1, 1.02, -0.04], raios: [0.27, 0.27], liga: 0.05 },
+    ];
+    espelhados((nome, lado) => {
+        Object.assign(ossos, {
+            [`asa${nome}`]: ['corpo', lado * 0.24, 0.8, 0.06],
+            [`ponta${nome}`]: [`asa${nome}`, lado * 0.78, 0.92, 0.06],
+        });
+        partes.push(
+            { osso: 'cabeca', a: [lado * 0.2, 1.2, -0.04], b: [lado * 0.29, 1.34, -0.02], raios: [0.08, 0.05], liga: 0.05 },
+            { osso: `asa${nome}`, a: [lado * 0.24, 0.78, 0.06], b: [lado * 0.78, 0.92, 0.06], raios: [0.12, 0.09], liga: 0.04 },
+            { osso: `ponta${nome}`, a: [lado * 0.78, 0.92, 0.06], b: [lado * 1.24, 0.8, 0.06], raios: [0.09, 0.06], liga: 0.04 },
+            ...[[0.4, 0.42], [0.58, 0.4], [0.76, 0.42]].map(([x, y]) => (
+                { osso: `asa${nome}`, a: [lado * x, 0.8, 0.08], b: [lado * (x + 0.03), y, 0.1], raios: [0.09, 0.07], liga: 0.02 })),
+            ...[[0.94, 0.46], [1.1, 0.52], [1.24, 0.62]].map(([x, y]) => (
+                { osso: `ponta${nome}`, a: [lado * x, 0.82, 0.08], b: [lado * (x + 0.05), y, 0.1], raios: [0.08, 0.06], liga: 0.02 })),
+            { osso: 'corpo', a: [lado * 0.11, 0.24, -0.06], b: [lado * 0.11, 0.14, -0.14], raios: [0.06, 0.05], liga: 0.03 },
+        );
+    });
+    const pintar = (x, y, z) => {
+        const lado = Math.abs(x);
+        if (y < 0.2 && lado < 0.25) return AMARELO.clone();
+        const rosto = Math.min(...[-1, 1].map(olho => Math.hypot(x - olho * 0.14, y - 1.03)));
+        const listras = suave(0.2, 0.6, Math.sin(y * 34 + lado * 5)) * 0.75;
+        if (y > 0.86 && lado < 0.36) return PENA.clone().lerp(CREME, suave(0.21, 0.18, rosto) * suave(-0.08, -0.14, z));
+        if (lado < 0.24) return CREME.clone().lerp(PENA, Math.max(listras * 0.6, suave(-0.05, 0.05, z)));
+        return PENA.clone().lerp(LILAS, suave(0.76, 0.84, y)).lerp(ESCURA, Math.max(listras * suave(0.8, 0.7, y), suave(0.54, 0.46, y)));
+    };
+    const { grupo, osso, prender } = criarCorpo({ ossos, partes, pintar, ...SEM_MANCHAS });
+    for (const lado of [-1, 1]) {
+        prender(criarOlho({ raio: 0.13, iris: 0xffc400, palpebra: 0x4a2fa0, abertura: 1.1, bravo: -lado * 0.35 }).olho, 'cabeca', lado * 0.14, 1.04, -0.25);
+    }
+    prender(bola(0.05, 0xf2a01e, [0.9, 1.6, 1.2]), 'cabeca', 0, 0.93, -0.33);
+
+    // bate: de 1 (asas no alto) a -1 (embaixo).
+    function posar({ bate }) {
+        espelhados((nome, lado) => {
+            osso[`asa${nome}`].rotation.z = lado * (bate * 0.3 + 0.02);
+            osso[`ponta${nome}`].rotation.z = lado * bate * 0.25;
+        });
+        osso.corpo.position.y = 0.7 - bate * 0.03;
+    }
+    return { grupo, posar };
+}
+
+const BATIDA_DA_CORUJA = 8;              // fotos de cada batida de asas
+const MEDIDAS_DA_CORUJA = { largura: 3, altura: 1.8, base: 0.2, salto: 0.1, dentro: 0.4, giro: Math.PI };
+
+export function criarCorujas(renderizador) {
+    const poses = Array.from({ length: BATIDA_DA_CORUJA }, (_, i) => ({ bate: Math.cos(i / BATIDA_DA_CORUJA * Math.PI * 2) }));
+    return { folha: folhaDaFigura(MEDIDAS_DA_CORUJA), quadros: fotografarPoses(renderizador, criarCoruja(), poses, MEDIDAS_DA_CORUJA) };
 }
 
 // Os que ficam nos lados da trilha. porSegundo: trocas de foto; cores: as que se revezam entre os da espécie.

@@ -44,6 +44,22 @@ export default function registrar({ teste, igual }) {
         igual([cervo.tonto, partida.distancia > distancia, partida.batidas], [0, true, 1], 'depois:');
     });
 
+    teste('partida: da coruja só escapa quem está abaixado, no chão; em pé ou em qualquer ponto do pulo, bate', () => {
+        const coruja = { id: 1, s: 80, tipo: 'coruja', lateral: 0, meiaLargura: 5, meioComprimento: 0.35, base: 1.3, altura: 3.2 };
+        const passar = (comandar, lateral = 0) => {
+            const partida = comObstaculos(coruja);
+            Object.assign(partida.cervo, { velocidade: 44, lateral });
+            while (partida.cervo.s < 85) partida.avancar({ ...NADA, ...comandar(80 - partida.cervo.s) }, QUADRO);
+            return partida.batidas;
+        };
+        for (const lateral of [-5, 0, 5]) igual([passar(() => ({}), lateral), passar(() => ({ abaixar: true }), lateral)], [1, 0], `a ${lateral} m do centro:`);
+        for (let antes = 1; antes < 34; antes++) {
+            igual(passar(falta => ({ pular: Math.abs(falta - antes) < 0.4 })), 1, `pulo a ${antes} m:`);
+        }
+        igual(passar(falta => ({ pular: falta > 25 && falta < 26, abaixar: falta < 12 })), 0, 'pulou, abaixou no ar e pousou a tempo:');
+        igual(passar(() => ({}), 6), 0, 'no mato, fora do alcance dela:');
+    });
+
     teste('partida: tonto, não conta outra batida', () => {
         const partida = correr(comObstaculos(galho(1, 80), galho(2, 88)), 6);
         igual(partida.batidas, 1);

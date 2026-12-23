@@ -63,7 +63,7 @@ Números provisórios: o usuário jogou, achou que melhorou e decidiu acertar o 
 - **O bicho cruza sozinho na fileira e é baixo:** pular sempre resolve, e dá para desviar por trás. Porquê: ele se mexe, então a passagem não pode depender de onde ele está.
 - **Ele sai do mato quando o cervo chega a uma distância calculada pela velocidade do trecho,** para os dois se encontrarem dentro da trilha. Porquê: cruzar longe do cervo não seria obstáculo.
 - **Velocidade de 44 a 95 m/s, com ~76 em 1 minuto e ~91 em 2 (sem teto desde a 3D, abaixo), e menos tempo para reagir:** obstáculo visível ~1,6 s antes na velocidade máxima (eram ~2,2) e fileiras a cada ~1,2 s (eram ~1,5). Porquê: para o usuário, o tempo de reação curto é o que traz a dificuldade; a rodada 1 de ajuste (36 a 78 m/s, com visão e espaço crescendo junto) não bastou.
-- **O limite do aperto é a passagem:** mais curto que isso, começam a surgir fileiras sem saída para quem já corre para o lado errado (medido em milhares de saídas simuladas). No nível atual, 4 de 11.868 (0,03%) ficam sem saída limpa, todas com o cervo a toda para o lado e 250 ms de reação.
+- **O limite do aperto é a passagem:** mais curto que isso, começam a surgir fileiras sem saída para quem já corre para o lado errado (medido em milhares de saídas simuladas). Na 3C, 4 de 11.868 (0,03%) ficavam sem saída limpa, todas com o cervo a toda para o lado e 250 ms de reação.
 - **Bichos só depois de 1.000 m (~20 s).** Porquê: o jogador aprende primeiro os obstáculos parados.
 - **O coelho é maior que o real.** Porquê: no tamanho certo, não dava para vê-lo a tempo.
 - **A onça aparece com 18 m ou menos no medidor (22 desde a 3D), logo atrás e ao lado do cervo; a câmera recua um pouco.** Porquê: uma batida já mostra o perigo, sem esconder o cervo nem a trilha.
@@ -83,7 +83,7 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **Acima de 95 m/s, curvas e morros esticam junto com a velocidade, e o morro não fica mais alto.** Porquê: sem isso, a curva passaria tão rápido que não chegaria a puxar o cervo; e um morro mais alto esconderia os obstáculos até a última hora.
 - **A névoa se afasta: o fim dela fica sempre a pelo menos 1,1 s** (o obstáculo só fica nítido um pouco depois). Porquê: com os 150 m fixos, perto dos 3 minutos até um jogador perfeito batia.
 - **No alto do morro, o obstáculo pode aparecer mais tarde que isso.** Porquê: já era assim na 3C; o pior galho medido aparece ~0,5 s antes, e ainda dá para escapar.
-- **O intervalo entre fileiras cai pouco (de ~1,5 s para ~1,2 s).** Porquê: menos que isso deixa fileiras sem saída.
+- **O intervalo entre fileiras cai pouco (de ~1,5 s para ~1,2 s; desde a 5A3, já começa em ~1,2 s, abaixo).** Porquê: menos que isso deixa fileiras sem saída.
 - **A onça aparece com 22 m ou menos no medidor (eram 18).** Porquê: sumia ~1,5 s depois da primeira batida; agora fica de 5 a 8 s (mais, se a primeira batida vier depois de 1min30).
 - **O salto da onça é medido em segundos (~0,4 s; mais, com o cervo lento depois da batida).** Porquê: medido em metros, virava um tranco em alta velocidade.
 - **O recorde recomeçou do zero.** Porquê: o antigo era de um jogo mais fácil. Ele fica guardado com outro nome no navegador, sem uso.
@@ -178,3 +178,18 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **A distância da onça é uma trilha: a carinha dela chega perto da do cervo, e a faixa colorida é o que falta.** Verde, amarelo e vermelho seguem as regras da 3E. Os metros vão num balão que anda em cima da onça; no vermelho, o balão também fica vermelho, e ela pulsa. Porquê: conta a história da fuga num olhar, sem depender só da cor; o usuário não gostou da frase "Onça a 30 m", e o número junto da onça dispensa ler o placar.
 - **O tempo fica dourado e dá um pulinho ao passar do recorde.** Sem recorde salvo, ou com `?semente=`, não há destaque. Porquê: não anunciar um recorde que não vale.
 - **Com "menos movimento" no sistema, nada pula nem se parte: só troca.** Porquê: acessibilidade.
+
+## A coruja (etapa 5A3, 23/12/2026)
+
+- **Um pássaro que só se vence abaixando, com a seta para baixo.** Porquê: ideia do usuário, para o jogo exigir mais reflexo.
+- **É uma coruja de asas abertas, voando de frente, violeta e maior que a real.** Porquê: é cômica, não se confunde com o passarinho do cenário, e nas cores naturais sumia contra a terra da trilha.
+- **Ela bate em toda a largura da trilha, e o desenho acompanha o cervo de um lado ao outro.** Só o mato escapa dela, como no galho, com o custo de sempre. Porquê: se desse para desviar, quase ninguém abaixaria.
+- **Pular bate, em qualquer ponto do pulo.** Porquê: é o que a separa do galho e do coelho.
+- **Só a partir de 1.500 m (~30 s), sozinha na fileira, em ~12% delas.** Porquê: o coelho entra aos ~20 s; uma novidade de cada vez.
+- **Depois do que se pula, ela vem com 1 s ou mais.** Porquê: dá tempo de pousar antes de abaixar. Depois dela não há folga a mais: pular já levanta o cervo. No aperto extremo (na borda e já correndo para fora), a fileira seguinte pode exigir até ~0,65 s no mato; saindo de uma moita acontece o mesmo (até ~0,8 s).
+- **Abaixado, ele continua desviando e não perde velocidade; o toque mais curto vale 0,4 s.** Porquê: o desafio é o reflexo, não o tempo exato da tecla.
+- **Abaixar no ar faz o cervo descer mais rápido e pousar abaixado; quem pula com a tecla já apertada salta inteiro.** Porquê: conserta um pulo errado, sem encurtar um pulo certo.
+- **Os obstáculos vêm mais juntos desde o começo:** ~47 fileiras por minuto nos primeiros 30 s (eram 39), ~51 de 30 a 60 s (eram 45) e ~51 daí em diante (eram 48 a 51). Porquê: o usuário jogou e pediu mais frequência. Substitui a folga do começo, que sumia aos poucos (3D): agora quem aperta com o tempo é a velocidade.
+- **Mais frequência que isso, só encurtando o tempo de reação garantido (0,65 s) ou alargando a passagem.** Porquê: com 0,55 s, vários testes de passagem falharam. No ritmo novo, as fileiras sem saída não aumentaram (0,10% das saídas de pior caso simuladas; eram 0,12%, numa medição maior e diferente da 3C).
+- **A onça passa por baixo da coruja.** Porquê: saltando, ela a atravessaria.
+- **O recorde recomeçou do zero.** Porquê: o antigo era de um jogo mais fácil.

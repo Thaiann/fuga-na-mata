@@ -153,7 +153,7 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 5A3: o pássaro que obriga a abaixar.** Pedido: um obstáculo novo, um pássaro voando (passarinho, coruja ou parecido), que só se vence abaixando, para o jogo exigir mais reflexo (ideia do usuário). Vem antes da 5B porque o toque do celular precisa do gesto de abaixar.
+- [x] **Etapa 5A3: o pássaro que obriga a abaixar.** Entregou a seta para baixo, a coruja que só se vence abaixando (a partir de 1.500 m) e, a pedido do usuário depois de jogar, obstáculos mais frequentes desde o começo. Pedido: um obstáculo novo, um pássaro voando (passarinho, coruja ou parecido), que só se vence abaixando, para o jogo exigir mais reflexo (ideia do usuário). Vem antes da 5B porque o toque do celular precisa do gesto de abaixar.
   - Itens: seta para baixo abaixa o cervo, com pose própria; o pássaro no traço do jogo, visível a tempo e fácil de distinguir do que se pula; o sorteio garante tempo de pousar antes de abaixar; ajuda das teclas atualizada.
   - A decidir no plano curto: qual pássaro, a partir de que ponto da partida ele aparece, se dá para desviar dele ou só abaixar, se a seta para baixo no ar derruba o cervo mais rápido, e se o recorde recomeça do zero (o jogo fica mais difícil).
   - Pronto quando: o cervo abaixa e passa por baixo do pássaro, e bate se correr em pé ou pular; toda pista sorteada nos testes tem passagem até os 5 minutos de partida; o usuário jogou e aprovou a dificuldade; os testes passam, e o console fica sem erros em 375 e 1280 px.

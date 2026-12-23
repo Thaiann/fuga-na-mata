@@ -17,6 +17,8 @@ const TEMPO_RECUPERACAO = 90;            // rapidez com que uma vira a outra
 // Corpo do cervo na batida: um pouco menor que o desenho, a favor do jogador.
 const MEIA_LARGURA_CERVO = 0.35;
 const MEIO_COMPRIMENTO_CERVO = 0.5;
+const ALTURA_DO_CERVO = 2.1;             // sem os chifres
+const ALTURA_ABAIXADO = 1.1;
 const ALCANCE = 4;                       // só olha obstáculos até esta distância
 const PASSO_MAXIMO = 1;                  // metros: menor que a zona de batida do galho (1,7 m)
 const SEGUNDOS_DOS_BICHOS = 2.4;         // o bicho sai do mato até ~2,2 s antes de o cervo chegar
@@ -25,10 +27,12 @@ const ALTURA_NO_CHAO = 0.05;             // o laguinho só pega quem está no ch
 export const recuperacao = tempo =>
     RECUPERACAO_FINAL + (RECUPERACAO_INICIAL - RECUPERACAO_FINAL) * Math.exp(-tempo / TEMPO_RECUPERACAO);
 
+// base: a que altura o obstáculo começa; só a coruja voa, os outros vêm do chão.
 export const encosta = (cervo, obstaculo) =>
     Math.abs(cervo.s - obstaculo.s) < obstaculo.meioComprimento + MEIO_COMPRIMENTO_CERVO
     && Math.abs(cervo.lateral - obstaculo.lateral) < obstaculo.meiaLargura + MEIA_LARGURA_CERVO
-    && cervo.altura < Math.max(obstaculo.altura, ALTURA_NO_CHAO);
+    && cervo.altura < Math.max(obstaculo.altura, ALTURA_NO_CHAO)
+    && cervo.altura + (cervo.abaixado ? ALTURA_ABAIXADO : ALTURA_DO_CERVO) > (obstaculo.base ?? 0);
 
 export function criarPartida(pista, obstaculos) {
     const cervo = criarCervo();
@@ -54,7 +58,7 @@ export function criarPartida(pista, obstaculos) {
         const total = Math.min(dt, DT_MAXIMO);
         const vezes = Math.ceil(Math.max(total / SUBPASSO, velocidadeDaTrilha(cervo.s) * total / PASSO_MAXIMO));
         for (let i = 0; i < vezes && !partida.capturado; i++) {
-            passo({ ...comandos, pular: comandos.pular && i === 0 }, total / vezes);
+            passo(i ? { ...comandos, pular: false, abaixou: false } : comandos, total / vezes);
         }
     }
 

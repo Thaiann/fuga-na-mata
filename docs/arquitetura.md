@@ -10,13 +10,13 @@ Arquivo novo entra aqui, com uma linha.
   - `js/telas.js`: mostra a tela do `fluxo.js` na página e liga os botões dela.
   - `js/abertura.js`: a cena da tela inicial: lugares, câmera e o vaivém do cervo e da onça; e o susto, do "Jogar" até a câmera chegar atrás do cervo. Os tempos ficam no topo de cada parte. Só números, sem desenho.
   - `js/respingo.js`: as gotas do laguinho quando a onça cai nele e se sacode.
-  - `js/ritmo.js`: quanto a corrida acelera e aperta com a distância: velocidade, aperto (retas e intervalos menores), alcance da visão e escala das curvas.
+  - `js/ritmo.js`: quanto a corrida acelera e aperta com a distância: velocidade, aperto (retas menores), alcance da visão e escala das curvas.
   - `js/pista.js`: pista sorteada sem fim (centro da trilha, curvas e morros).
-  - `js/movimento.js`: corrida, desvio, puxão da curva, lentidão fora da trilha e pulo. Os números de ajuste ficam no topo.
-  - `js/obstaculos.js`: sorteio das fileiras de galhos, laguinhos, moitas e bichos que cruzam, sempre com passagem.
+  - `js/movimento.js`: corrida, desvio, puxão da curva, lentidão fora da trilha, pulo e agachada. Os números de ajuste ficam no topo.
+  - `js/obstaculos.js`: sorteio das fileiras de galhos, laguinhos, moitas, bichos que cruzam e corujas, sempre com passagem.
   - `js/partida.js`: regras: tempo, batida, corações, tontura, distância da onça, captura e o andar dos bichos. Os números de ajuste ficam no topo.
   - `js/recorde.js`: melhor tempo, salvo no navegador (`localStorage`).
-  - `js/controles.js`: teclas viram comandos (`direcao`, `pular`, `recomecar` e `pausar`); o toque do celular entra aqui no futuro.
+  - `js/controles.js`: teclas viram comandos (`direcao`, `pular`, `abaixar`, `abaixou`, `recomecar` e `pausar`); o toque do celular entra aqui no futuro.
   - `js/cena.js`: desenho em 3D no estilo HD-2D: horizonte, luz, chão em pedaços, obstáculos, câmera e bichos.
   - `js/hd2d.js`: o estilo HD-2D: modelo 3D que vira pixel art (animado, para os bichos; parado, para a floresta), e a lente (desfoque, brilho, cores e bordas).
   - `js/nitidez.js`: a resolução do desenho, que cai se os quadros demorarem e volta quando se firmam.
@@ -24,12 +24,12 @@ Arquivo novo entra aqui, com uma linha.
   - `js/floresta.js`: a floresta em pixel art: fotografa os modelos do `bosque.js` e põe árvores, moitas, pedras, capim, flores e bichinhos ao longo da pista. As quantidades e distâncias ficam no topo.
   - `js/texturas.js`: texturas desenhadas em código (grama, terra, casca, folhas, laguinho, céu).
   - `js/modelagem.js`: peças comuns dos bichos: corpo arredondado com ossos, tubos, olhos e pose das pernas.
-  - `js/cervo.js` e `js/onca.js`: os modelos e as poses (correr, pular; o cervo também fica tonto, bebe água e se assusta; a onça se ajeita para o bote, mergulha e se sacode).
+  - `js/cervo.js` e `js/onca.js`: os modelos e as poses (correr, pular; o cervo também se abaixa, fica tonto, bebe água e se assusta; a onça se ajeita para o bote, mergulha e se sacode).
   - `js/perseguicao.js`: onde a onça aparece conforme a distância e o salto dela sobre os obstáculos. Só números, sem desenho.
   - `js/placar.js`: o que fica por cima do desenho: tempo, corações, recorde, medidor da onça e aviso de captura.
   - `js/desenhos-do-placar.js`: os algarismos do tempo, no traço do título, e os corações e as carinhas em pixel art, tudo em SVG.
-  - `js/obstaculos-desenhados.js`: o desenho do galho, do laguinho, da moita e do coelho, em pixel art, do tamanho que bate em `js/obstaculos.js`.
-  - `js/bichinhos.js`: os modelos e as poses do coelho, do esquilo, do passarinho e da borboleta, fotografados na abertura.
+  - `js/obstaculos-desenhados.js`: o desenho do galho, do laguinho, da moita, do coelho e da coruja, em pixel art, do tamanho que bate em `js/obstaculos.js`.
+  - `js/bichinhos.js`: os modelos e as poses do coelho, da coruja, do esquilo, do passarinho e da borboleta, fotografados na abertura.
 - Páginas de conferência, fora do jogo: `modelos.html` (`js/modelos.js`, `css/modelos.css`), para ver os bichos de perto, e `estilo.html` (`js/estilo.js`), um passeio pela floresta do jogo, sem obstáculos nem onça.
 - `bibliotecas/three/`: Three.js 0.188 (`build/` do pacote oficial do npm, sem mudanças) e o `LICENSE` dele, que precisa ficar junto.
 - `testes.html`: mini executor de testes, sem dependências. Carrega os arquivos de `testes/` que estão na lista `ARQUIVOS`.
@@ -37,7 +37,7 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/pista.js`, `testes/movimento.js` e `testes/controles.js`: a lógica.
   - `testes/fluxo.js`: as telas pelo teclado e pelos botões do `index.html`, e a contagem.
   - `testes/abertura.js`: a onça se esconde a tempo, os dois cabem em qualquer tela, nada da cena sobra na corrida; e o susto emenda nela sem tranco, com o cervo sempre na tela.
-  - `testes/ritmo.js`: o que se enxerga à frente, e retas e intervalos que encurtam.
+  - `testes/ritmo.js`: o que se enxerga à frente, as retas que encurtam e os intervalos, que já começam curtos.
   - `testes/obstaculos.js`: sorteio e passagem, com um jogador simulado que corre dezenas de pistas sem bater.
   - `testes/partida.js`: regras da partida e o placar.
   - `testes/recorde.js`: salvar, reabrir e dados estragados.
@@ -51,6 +51,7 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/testador-etapa-3d.js`: até os 5 minutos: passagem, colisão, bichos, pista esticada, morros que escondem e o salto da onça.
   - `testes/testador-etapa-3e.js`: a terceira batida em quadros longos e na grama, a tontura no último coração e o placar de verdade em duas partidas.
   - `testes/testador-etapa-4e.js`: setas no mesmo quadro, recorde e distâncias estranhas, folga depois do laguinho e o aviso de falha com o jogo aberto.
+  - `testes/testador-etapa-5a3.js`: a coruja depois e antes de qualquer fileira, o morro que não a esconde, e a seta para baixo com o pulo, a pausa e o susto.
   - `testes/floresta.js`: árvore, moita, pedra, esquilo e passarinho nunca nascem onde o cervo corre, a mesma pista tem a mesma floresta, nada alto tapa a trilha nas curvas, e as plantas chegam além da névoa até os 8 minutos.
   - `testes/obstaculos-desenhados.js`: o que está pintado tem a largura e a altura que batem, e o salto do coelho vai para a frente nos dois sentidos.
   - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão nem obstáculos entre partidas; a onça já está pronta quando aparece; o ângulo abre igual em 60 e 144 Hz; o chão passa da névoa em tela 21:9 (a aparência é da prova visual).

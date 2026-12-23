@@ -52,6 +52,7 @@ export default function registrar({ teste, igual }) {
         const moita = { s: 100, lateral: 2, meiaLargura: 1, altura: 2.4 };
         const obstaculos = { entre: (de, ate) => [moita].filter(({ s }) => s >= de && s <= ate) };
         igual(saltoDaOnca(100, 2, obstaculos) > moita.altura, true, 'em cima:');
+        igual(saltoDaOnca(100, 0, { entre: () => [{ s: 100, lateral: 0, meiaLargura: 5, base: 1.3, altura: 3.2 }] }), 0, 'por baixo da coruja:');
         igual([saltoDaOnca(100, -2, obstaculos), saltoDaOnca(80, 2, obstaculos)], [0, 0], 'ao lado e longe:');
     });
 }

@@ -71,7 +71,7 @@ renderizador.setAnimationLoop(agora => {
     const dt = Math.min(0.1, tempo - (anterior ?? tempo));
     anterior = tempo;
     const { mostrar, movimento, vista } = escolha;
-    const correndo = movimento === 'correr' || movimento === 'pular' ? 1 : 0;
+    const correndo = ['correr', 'pular', 'abaixar'].includes(movimento) ? 1 : 0;
     fase += dt * PASSADAS * Math.PI * 2;
     const noSalto = movimento === 'pular' ? tempo % (SALTO + PAUSA) / SALTO : 1;
     const voo = noSalto < 1 ? Math.min(1, Math.sin(noSalto * Math.PI) * 2.5) : 0;
@@ -83,7 +83,7 @@ renderizador.setAnimationLoop(agora => {
         grupo.position.set(x, altura, 0);
         sombra.position.x = x;
         sombra.scale.setScalar(1 - altura * 0.25);
-        posar({ tempo, fase, correndo, voo, subida: 1 - 2 * noSalto, tonto: movimento === 'tonto' ? 1 : 0 });
+        posar({ tempo, fase, correndo, voo, subida: 1 - 2 * noSalto, tonto: movimento === 'tonto' ? 1 : 0, abaixado: movimento === 'abaixar' ? 1 : 0 });
     }
 
     if (vista === 'girar') angulo += dt * 0.5;

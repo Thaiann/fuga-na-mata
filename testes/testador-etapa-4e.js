@@ -112,7 +112,7 @@ export default function registrar({ teste, igual }) {
     });
 
     teste('testador: até os 8 minutos, depois do laguinho, todo tipo de fileira vem com 1 s ou mais', () => {
-        const quantos = { galho: 0, bicho: 0, laguinho: 0, moita: 0 };
+        const quantos = { galho: 0, bicho: 0, coruja: 0, laguinho: 0, moita: 0 };
         for (let semente = 0; semente < 60; semente++) {
             const lista = criarObstaculos(semente * 6151 + 5).entre(0, distanciaAos(480));
             const fileiras = [...Map.groupBy(lista, ({ s }) => s).values()];
