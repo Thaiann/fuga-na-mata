@@ -2,7 +2,7 @@
 
 import { VELOCIDADE_LATERAL } from '../js/movimento.js';
 import { criarObstaculos } from '../js/obstaculos.js';
-import { criarPartida, DISTANCIA_INICIAL } from '../js/partida.js';
+import { criarPartida, DISTANCIA_INICIAL, VIDAS } from '../js/partida.js';
 import { criarPista } from '../js/pista.js';
 import { distanciaAos, velocidadeDaTrilha } from '../js/ritmo.js';
 
@@ -75,6 +75,7 @@ export default function registrar({ teste, igual }) {
                 if (!certo) throw new Error(`semente ${semente}, quadro ${i}: ${JSON.stringify(partida)}`);
                 partida.distancia = DISTANCIA_INICIAL;       // sem captura, para a corrida seguir
                 partida.capturado = false;
+                partida.vidas = VIDAS;
                 obstaculos.descartarAntesDe(cervo.s - 12);
                 pista.descartarAntesDe(cervo.s - 184);
             }

@@ -1,12 +1,13 @@
-// Regras da partida: tempo, batidas, distância da onça e captura. Só lógica, sem desenho.
+// Regras da partida: tempo, batidas, corações, distância da onça e captura. Só lógica, sem desenho.
 
 import { avancar, criarCervo, DT_MAXIMO, SUBPASSO } from './movimento.js';
 import { velocidadeDaTrilha } from './ritmo.js';
 
+export const VIDAS = 3;                  // corações: cada batida tira um, e nenhum volta
 export const DISTANCIA_INICIAL = 30;     // metros entre a onça e o cervo; também é o máximo
-export const PERDA_NA_BATIDA = 12;       // três batidas próximas zeram a distância
+export const PERDA_NA_BATIDA = 12;       // metros que a onça ganha
 export const TEMPO_TONTO = 1.5;          // enquanto tonto, não conta outra batida
-export const APROXIMACAO_FORA = 3;       // m/s, fora da trilha
+export const APROXIMACAO_FORA = 4;       // m/s, fora da trilha
 
 const VELOCIDADE_APOS_BATIDA = 0.5;
 const RECUPERACAO_INICIAL = 1.2;         // m/s: uma batida se recupera em ~10 s
@@ -36,6 +37,7 @@ export function criarPartida(pista, obstaculos) {
         tempo: 0,
         distancia: DISTANCIA_INICIAL,
         batidas: 0,
+        vidas: VIDAS,
         batido: null,                    // o último obstáculo em que bateu
         capturado: false,
         avancar: avancarPartida,
@@ -87,7 +89,9 @@ export function criarPartida(pista, obstaculos) {
         ultimoBatido = batido.id;
         partida.batidas++;
         partida.batido = batido;
-        partida.distancia -= PERDA_NA_BATIDA;
+        partida.vidas--;
+        // Sem corações, a onça alcança o cervo na hora, por mais longe que esteja.
+        partida.distancia = partida.vidas > 0 ? partida.distancia - PERDA_NA_BATIDA : 0;
         cervo.tonto = TEMPO_TONTO;
         cervo.velocidade *= VELOCIDADE_APOS_BATIDA;
     }

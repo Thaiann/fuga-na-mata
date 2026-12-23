@@ -1,7 +1,7 @@
 // Melhor tempo, salvo no navegador. Sem armazenamento (bloqueado ou cheio), vale só até fechar a página.
 
 // Segundos inteiros, como o placar mostra. O número no fim muda quando a dificuldade muda e o recorde recomeça do zero.
-export const CHAVE = 'fuga-na-mata:recorde-2';
+export const CHAVE = 'fuga-na-mata:recorde-3';
 
 export function criarRecorde(abrirGaveta = () => window.localStorage) {
     function lerSalvo() {

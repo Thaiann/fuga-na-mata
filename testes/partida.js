@@ -1,7 +1,7 @@
 // Testes das regras da partida: batida, tontura, distância da onça e captura.
 
 import {
-    criarPartida, DISTANCIA_INICIAL, encosta, PERDA_NA_BATIDA, recuperacao, TEMPO_TONTO,
+    criarPartida, DISTANCIA_INICIAL, encosta, PERDA_NA_BATIDA, recuperacao, TEMPO_TONTO, VIDAS,
 } from '../js/partida.js';
 import { criarPlacar, formatarTempo } from '../js/placar.js';
 import { distanciaAos, velocidadeDaTrilha } from '../js/ritmo.js';
@@ -57,15 +57,21 @@ export default function registrar({ teste, igual }) {
         igual(JSON.stringify(partida), antes);
     });
 
-    teste('partida: três batidas espaçadas não capturam', () => {
-        const partida = correr(comObstaculos(galho(1, 80), galho(2, 380), galho(3, 680)), 45);
-        igual([partida.batidas, partida.capturado], [3, false]);
+    teste('partida: cada batida apaga um coração, nenhum volta, e a terceira captura mesmo com a onça longe', () => {
+        const partida = comObstaculos(galho(1, 80), galho(2, 2000), galho(3, 5000));
+        igual(partida.vidas, VIDAS);
+        for (const [vidas, s] of [[2, 1990], [1, 4990]]) {
+            while (partida.cervo.s < s) partida.avancar(NADA, QUADRO);
+            igual([partida.vidas, partida.distancia, partida.capturado], [vidas, DISTANCIA_INICIAL, false], `em ${s} m:`);
+        }
+        correr(partida, 1);
+        igual([partida.batidas, partida.vidas, partida.distancia, partida.capturado], [3, 0, 0, true]);
     });
 
-    teste('partida: fora da trilha a onça chega em cerca de 10 s', () => {
+    teste('partida: fora da trilha a onça chega em cerca de 8 s, sem tirar coração', () => {
         const partida = comObstaculos();
         while (!partida.capturado && partida.tempo < 60) partida.avancar({ direcao: 1, pular: false }, QUADRO);
-        igual(partida.tempo > 10 && partida.tempo < 12, true, `${partida.tempo} s:`);
+        igual([partida.tempo > 7.5 && partida.tempo < 9, partida.vidas], [true, VIDAS], `${partida.tempo} s:`);
     });
 
     teste('partida: a recuperação de uma batida vai de ~10 s a ~40 s, e não passa da distância inicial', () => {
@@ -122,10 +128,10 @@ export default function registrar({ teste, igual }) {
         igual(partida.cervo.noAr, true);
     });
 
-    teste('placar: mostra tempo, velocidade, distância, perigo e captura, e some ao recomeçar', () => {
+    teste('placar: mostra tempo, velocidade, corações, distância, perigo e captura, e some ao recomeçar', () => {
         igual([0, 9.99, 60, 754].map(formatarTempo), ['0:00', '0:09', '1:00', '12:34']);
         const raiz = document.createElement('div');
-        raiz.innerHTML = `<p id="tempo"></p><p id="velocidade"></p><p id="recorde" hidden></p><p id="metros"></p><div id="medidor"><div id="barra"></div></div>
+        raiz.innerHTML = `<p id="tempo"></p><p id="velocidade"></p><div id="vidas"><i></i><i></i><i></i></div><p id="recorde" hidden></p><p id="metros"></p><div id="medidor"><div id="barra"></div></div>
             <section id="captura" hidden><b id="tempo-final"></b><p id="recorde-final" hidden></p><button id="de-novo"></button></section>`;
         let cliques = 0;
         const placar = criarPlacar(raiz, () => cliques++);
@@ -136,21 +142,35 @@ export default function registrar({ teste, igual }) {
         const recorde = { melhor: 0, novo: false };
         const cervo = { velocidade: 73 };
         const [melhor, melhorFinal] = ['#recorde', '#recorde-final'].map(seletor => raiz.querySelector(seletor));
-        placar.atualizar({ tempo: 5, distancia: 30, capturado: false, cervo: { velocidade: 44 } }, recorde);
+        placar.atualizar({ tempo: 5, distancia: 30, vidas: 3, capturado: false, cervo: { velocidade: 44 } }, recorde);
         igual(raiz.querySelector('#velocidade').textContent, '44 m/s');
+        const vidas = () => [raiz.querySelectorAll('#vidas .perdido').length, raiz.querySelector('#vidas').getAttribute('aria-label')];
+        igual(vidas(), [0, 'Corações: 3 de 3']);
+        const amarelo = () => raiz.querySelector('#medidor').classList.contains('alerta');
+        igual(amarelo(), false, 'três corações:');
         igual(melhor.hidden, true, 'sem recorde:');
         igual(ler().slice(0, 3), ['30 m', false, true]);
-        placar.atualizar({ tempo: 61, distancia: 12, capturado: false, cervo }, recorde);
+        placar.atualizar({ tempo: 61, distancia: 12, vidas: 2, capturado: false, cervo }, recorde);
         igual(ler().slice(0, 3), ['12 m', true, true]);
+        igual(vidas(), [1, 'Corações: 2 de 3']);
+        placar.atualizar({ tempo: 61, distancia: 13, vidas: 2, capturado: false, cervo }, recorde);
+        igual([amarelo(), ler()[1]], [true, false], 'dois corações e a onça a mais de uma batida:');
+        placar.atualizar({ tempo: 61, distancia: 30, vidas: 1, capturado: false, cervo }, recorde);
+        igual(ler().slice(0, 3), ['30 m', true, true], 'último coração:');
+        igual(amarelo(), false, 'último coração, sem amarelo:');
         Object.assign(recorde, { melhor: 62, novo: true });
-        placar.atualizar({ tempo: 62, distancia: 0, capturado: true, cervo }, recorde);
+        placar.atualizar({ tempo: 62, distancia: 0, vidas: 0, capturado: true, cervo }, recorde);
         igual([melhor.textContent, melhorFinal.textContent, melhorFinal.hidden], ['Recorde 1:02', 'Novo recorde!', false]);
         igual(ler(), ['0 m', true, false, '1:02']);
         raiz.querySelector('#de-novo').click();
         recorde.novo = false;
-        placar.atualizar({ tempo: 0, distancia: 30, capturado: false, cervo }, recorde);
+        placar.atualizar({ tempo: 0, distancia: 30, vidas: 3, capturado: false, cervo }, recorde);
         igual([cliques, ...ler().slice(0, 3)], [1, '30 m', false, true]);
-        placar.atualizar({ tempo: 20, distancia: 0, capturado: true, cervo }, recorde);
+        igual(vidas()[0], 0, 'corações de volta:');
+        placar.atualizar({ tempo: 9, distancia: 0, vidas: 2, capturado: true, cervo }, recorde);
+        placar.atualizar({ tempo: 0, distancia: 30, vidas: 3, capturado: false, cervo }, recorde);
+        igual([amarelo(), ler()[1]], [false, false], 'partida nova depois da captura com dois corações:');
+        placar.atualizar({ tempo: 20, distancia: 0, vidas: 1, capturado: true, cervo }, recorde);
         igual(melhorFinal.textContent, 'Recorde: 1:02', 'sem bater o recorde:');
     });
 }

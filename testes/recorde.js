@@ -26,8 +26,10 @@ export default function registrar({ teste, igual }) {
         }
     });
 
-    teste('recorde: o da dificuldade antiga não conta mais', () => {
-        igual(criarRecorde(() => criarGaveta('247', 'fuga-na-mata:recorde')).melhor, 0);
+    teste('recorde: os das dificuldades antigas não contam mais', () => {
+        for (const antiga of ['fuga-na-mata:recorde', 'fuga-na-mata:recorde-2']) {
+            igual(criarRecorde(() => criarGaveta('247', antiga)).melhor, 0, antiga);
+        }
     });
 
     teste('recorde: com o armazenamento bloqueado, o jogo segue e o recorde vale na página', () => {

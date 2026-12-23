@@ -74,8 +74,8 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: entra se o ajuste mudar o sorteio ou o movimento.
   - `/code-review`: não.
   - Prova visual: sim, se mudar algo na tela.
-- [ ] **Etapa 3E: vida do cervo.** Três corações na tela: o cervo tem só 3 chances de bater e continuar correndo (pedido do usuário).
-  - A decidir com o usuário no plano curto: se a partida acaba na 3ª batida (o último coração) ou na 4ª; se a distância da onça continua capturando ou se só os corações valem; o que o mato faz; se algum coração volta com o tempo.
+- [x] **Etapa 3E: vida do cervo.** Entregou os três corações (a terceira batida acaba com a partida), a barra da onça em verde, amarelo e vermelho, a grama um pouco mais cara e o recorde zerado. Pedido: três corações na tela, com só 3 chances de bater e continuar correndo (pedido do usuário).
+  - Regras decididas com o usuário: em `docs/decisoes.md`.
   - Pronto quando: os corações aparecem na tela, cada batida apaga um, e a partida acaba pela regra combinada; "jogar de novo" devolve os três; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: P (trabalho) / P (uso do plano).

@@ -10,12 +10,12 @@ Arquivo novo entra aqui, com uma linha.
   - `js/pista.js`: pista sorteada sem fim (centro da trilha, curvas e morros).
   - `js/movimento.js`: corrida, desvio, puxão da curva, lentidão fora da trilha e pulo. Os números de ajuste ficam no topo.
   - `js/obstaculos.js`: sorteio das fileiras de galhos, laguinhos, pedras e bichos que cruzam, sempre com passagem.
-  - `js/partida.js`: regras: tempo, batida, tontura, distância da onça, captura e o andar dos bichos. Os números de ajuste ficam no topo.
+  - `js/partida.js`: regras: tempo, batida, corações, tontura, distância da onça, captura e o andar dos bichos. Os números de ajuste ficam no topo.
   - `js/recorde.js`: melhor tempo, salvo no navegador (`localStorage`).
   - `js/gravador.js`: modo de teste ligado por `?gravar` no endereço: resume cada partida (batidas, teclas, quadros lentos) para ajustar a dificuldade, com o botão "Copiar dados".
   - `js/controles.js`: teclas viram comandos (`direcao`, `pular` e `recomecar`); o toque do celular entra aqui no futuro.
   - `js/cena.js`: desenho em 3D: céu, luz, chão em pedaços, obstáculos e câmera.
-  - `js/placar.js`: o que fica por cima do desenho: tempo, velocidade, recorde, medidor da onça e aviso de captura.
+  - `js/placar.js`: o que fica por cima do desenho: tempo, velocidade, corações, recorde, medidor da onça e aviso de captura.
   - `js/cervo-provisorio.js`: cervo de formas simples (e as estrelinhas da tontura), até a etapa 4.
   - `js/onca-provisoria.js`: onça de formas simples: onde ela aparece conforme a distância, e o salto sobre os obstáculos; até a etapa 4.
   - `js/obstaculos-provisorios.js`: obstáculos e bichos de formas simples, até a etapa 6.
@@ -34,6 +34,7 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/testador-etapa-3b.js`: passar de uma fileira à outra em qualquer velocidade, saindo de pulo ou de batida, e fileiras em ordem, sem sobreposição.
   - `testes/testador-etapa-3c.js`: escapar do bicho pulando ou só desviando, de qualquer saída e velocidade, e o salto da onça sem tranco.
   - `testes/testador-etapa-3d.js`: até os 5 minutos: passagem, colisão, bichos, pista esticada, morros que escondem e o salto da onça.
+  - `testes/testador-etapa-3e.js`: a terceira batida em quadros longos e na grama, a tontura no último coração e o placar de verdade em duas partidas.
   - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão nem obstáculos entre partidas (a aparência é da prova visual).
 - `ferramentas/`: scripts de apoio.
   - `ferramentas/rodar-testes.ps1`: abre o `testes.html` no Chrome sem janela e mostra o resultado (0 = ok, 1 = falhou, 2 = não deu para rodar).

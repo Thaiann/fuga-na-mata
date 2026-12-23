@@ -7,8 +7,8 @@ Roteiro básico, nas duas larguras (prova que nada quebrou em volta do que a eta
 1. Abrir http://localhost/fuga-na-mata/ (projeto com `ferramentas/servir.ps1`: ligue o servidor antes). Print `<largura>-01-inicio`.
 2. Console sem erros.
 3. Usar `?semente=7` no endereço para repetir a mesma pista: esperar ~5 s (curva à direita), pular com espaço e segurar a seta para a direita até sair da trilha.
-4. Deixar o cervo correr sozinho até bater (estrelinhas, medidor da onça desce) e até a captura: aparece "A onça te pegou!" com o tempo.
-5. Clicar em "Jogar de novo" (numa largura) e apertar Enter (na outra): tempo em 0:00 e medidor em 30 m.
+4. Deixar o cervo correr sozinho até bater (estrelinhas, medidor da onça desce, um coração se apaga) e até a captura: aparece "A onça te pegou!" com o tempo.
+5. Clicar em "Jogar de novo" (numa largura) e apertar Enter (na outra): tempo em 0:00, medidor em 30 m e os três corações de volta.
 
 Depois do roteiro, clicar no que a etapa mudou (do pedido da etapa) e tirar os prints disso (`<largura>-02-...`, `<largura>-03-...`).
 

@@ -170,7 +170,7 @@ export default function registrar({ teste, igual }) {
             const saiu = new Map();
             for (let i = 0; partida.tempo < 270; i++) {
                 partida.avancar({ direcao: 0, pular: false }, QUADROS[i % 5]);
-                Object.assign(partida, { distancia: 30, capturado: false });      // sem captura nem freada
+                Object.assign(partida, { distancia: 30, vidas: 3, capturado: false });      // sem captura nem freada
                 Object.assign(cervo, { tonto: 0, velocidade: velocidadeDaTrilha(cervo.s) });
                 for (const bicho of obstaculos.entre(cervo.s - 4, cervo.s + cervo.velocidade * 2.5)) {
                     if (!bicho.correndo) continue;

@@ -53,6 +53,30 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
+.corrida {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.vidas {
+    display: flex;
+    gap: 3px;
+}
+
+.vidas svg {
+    width: 18px;
+    fill: #ff5a6e;
+    stroke: #fff;
+    stroke-width: 2;
+}
+
+/* Só o contorno: a diferença não depende da cor. */
+.vidas .perdido {
+    fill: none;
+    opacity: 0.55;
+}
+
 .medidor {
     height: 10px;
     margin: 6px 0 4px;
@@ -67,6 +91,11 @@ body {
     transition: width 0.2s;
 }
 
+.alerta .barra {
+    background: #ffc94d;
+}
+
+/* Depois do amarelo: com os dois, vale o vermelho. */
 .perigo .barra {
     background: #ff6b5e;
 }

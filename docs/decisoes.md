@@ -14,7 +14,7 @@ Decisão nova entra aqui com o porquê.
 ## Jogo (etapa 1, 22/12/2026)
 
 - **Onça na tela:** aparece na parte de baixo quando está perto, e um medidor mostra a distância. Porquê: a câmera fica atrás do cervo, então a onça não é vista quando está longe.
-- **Captura:** três batidas em pouco tempo (regra exata na etapa 3A, abaixo). Correr sem bater recupera a distância, mas cada vez mais devagar. O final é cômico, sem violência. Porquê: um erro só não acaba com o jogo, e a partida sempre fica mais difícil.
+- **Captura:** três batidas em pouco tempo (regra exata na etapa 3A, abaixo; desde a 3E, a terceira batida sempre captura). Correr sem bater recupera a distância, mas cada vez mais devagar. O final é cômico, sem violência. Porquê: um erro só não acaba com o jogo, e a partida sempre fica mais difícil.
 - **Som dinâmico:** a música acelera com a onça perto; grilos à noite. Porquê: o som avisa do perigo e acompanha o cenário.
 - **Recorde:** o melhor tempo fica salvo no navegador. Porquê: dá um motivo para jogar de novo, sem precisar de servidor.
 - **Movimento:** livre para os lados, não em faixas fixas. Sair da trilha deixa o cervo mais lento. Porquê: é o jeito do Top Gear.
@@ -40,9 +40,9 @@ Decisão nova entra aqui com o porquê.
 Os números ficam no topo de `js/partida.js`, `js/movimento.js` e `js/obstaculos.js`.
 
 - **Etapa 3 dividida em 3A e 3B.** Porquê: juntava regras, obstáculos, tela e recorde.
-- **Só a distância da onça decide a captura:** começa em 30 m (que é também o máximo), cada batida tira 12 m, e em zero o cervo é pego. Porquê: três batidas próximas capturam, sem precisar contar batidas, e o medidor mostra tudo o que importa.
+- **Só a distância da onça decide a captura (desde a 3E, os corações também):** começa em 30 m (que é também o máximo), cada batida tira 12 m, e em zero o cervo é pego. Porquê: três batidas próximas capturam, sem precisar contar batidas, e o medidor mostra tudo o que importa.
 - **Recuperação:** uma batida leva ~10 s para se recuperar no começo e ~40 s depois de alguns minutos. Tonto ou fora da trilha, não recupera. Porquê: a partida sempre fica mais difícil.
-- **Fora da trilha, a onça se aproxima 3 m por segundo,** além de o cervo correr à metade. Porquê: o mato serve para escapar de um aperto, não para fugir dos obstáculos o tempo todo.
+- **Fora da trilha, a onça se aproxima 3 m por segundo (4 desde a 3E),** além de o cervo correr à metade. Porquê: o mato serve para escapar de um aperto, não para fugir dos obstáculos o tempo todo.
 - **Batida:** tira metade da velocidade e deixa tonto por 1,5 s, em que não conta outra batida. Porquê: um erro não vira dois em seguida.
 - **A velocidade sobe com a distância percorrida,** de 18 a 38 m/s na 3A (números novos na 3B, abaixo). Porquê: é a ideia original ("quanto mais o cervo corre"), e assim cada trecho da pista tem uma velocidade conhecida, que o sorteio usa para espaçar os obstáculos.
 - **Passagem garantida de qualquer ponto da trilha:** o galho se pula, o laguinho se pula ou se contorna, a pedra só se contorna. Entre as fileiras há sempre tempo de chegar à passagem contra a curva mais forte (conta na etapa 3B, abaixo). No aperto extremo (já correndo para fora, chegando à borda antes de reagir), a saída pode pisar no mato por um instante. Porquê: a derrota é sempre um erro do jogador, nunca do sorteio.
@@ -67,7 +67,7 @@ Números provisórios: o usuário jogou, achou que melhorou e decidiu acertar o 
 - **Bichos só depois de 1.000 m (~20 s).** Porquê: o jogador aprende primeiro os obstáculos parados.
 - **O coelho é maior que o real.** Porquê: no tamanho certo, não dava para vê-lo a tempo.
 - **A onça aparece com 18 m ou menos no medidor (22 desde a 3D), logo atrás e ao lado do cervo; a câmera recua um pouco.** Porquê: uma batida já mostra o perigo, sem esconder o cervo nem a trilha.
-- **O desenho da onça salta os obstáculos.** Porquê: só a distância decide a captura; ela não pode atravessar pedra na tela.
+- **O desenho da onça salta os obstáculos.** Porquê: só a distância decide a captura (e, desde a 3E, os corações); ela não pode atravessar pedra na tela.
 - **Recorde em segundos inteiros,** como no placar. Porquê: "novo recorde" com o mesmo tempo na tela confundiria.
 - **Modo `?gravar`:** o jogo resume cada partida em números, que o usuário copia; nada é enviado. Porquê: ajustar a dificuldade pelo que acontece nas partidas dele, e não por palpite.
 - **Partida com `?semente=` não vale recorde.** Porquê: a pista repetida dá para decorar.
@@ -88,3 +88,13 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **O salto da onça é medido em segundos (~0,4 s; mais, com o cervo lento depois da batida).** Porquê: medido em metros, virava um tranco em alta velocidade.
 - **O recorde recomeçou do zero.** Porquê: o antigo era de um jogo mais fácil. Ele fica guardado com outro nome no navegador, sem uso.
 - **A velocidade do cervo aparece no placar, em m/s.** Porquê: pedido do usuário, para acompanhar o crescimento.
+
+## Vida do cervo (etapa 3E, 22/12/2026)
+
+- **Três corações: cada batida apaga um, e a terceira acaba com a partida.** Porquê: pedido do usuário, só 3 chances; zero corações na tela é o fim, sem dúvida.
+- **A distância da onça continua capturando.** Porquê: sem isso, o medidor e a onça na tela perderiam o sentido.
+- **Na última batida, a distância vai a zero na hora.** Porquê: o medidor, a onça e o aviso de captura contam a mesma história.
+- **Nenhum coração volta.** Porquê: são só 3 chances. Se as partidas ficarem curtas demais, a ideia é devolver um depois de um tempo sem bater.
+- **O medidor é verde com três corações, amarelo com dois e vermelho com um só, ou com a onça a 12 m ou menos.** Porquê: o usuário pediu o amarelo; o vermelho quer dizer "a próxima batida captura" e vale mais que ele.
+- **Fora da trilha, a onça se aproxima 4 m por segundo (eram 3), sem tirar coração:** da distância máxima, chega em 7,5 s, e não em 10. Porquê: o usuário pediu um pouco mais de penalidade na grama; a lentidão, de metade da velocidade, continua igual.
+- **O recorde recomeçou do zero.** Porquê: o antigo era de um jogo mais fácil.
