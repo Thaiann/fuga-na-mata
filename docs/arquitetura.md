@@ -75,3 +75,4 @@ Arquivo novo entra aqui, com uma linha.
 - `ferramentas/`: scripts de apoio.
   - `ferramentas/rodar-testes.ps1`: abre o `testes.html` no Chrome sem janela e mostra o resultado (0 = ok, 1 = falhou, 2 = não deu para rodar).
   - `ferramentas/trocar-versao.ps1`: escreve no `index.html` a versão (`?v=`) de cada arquivo do jogo. Rode depois de mexer em `js/`, `css/` ou `bibliotecas/`; se esquecer, o `testes/versao.js` acusa.
+- `docs/imagens/`: as imagens do `README.md`, tiradas do jogo.
