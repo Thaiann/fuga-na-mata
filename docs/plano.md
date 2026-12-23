@@ -170,7 +170,7 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 5C: primeira publicação e desempenho no celular.** Testar direto no github.io, sem liberar o Wi-Fi local (escolha do usuário).
+- [x] **Etapa 5C: primeira publicação e desempenho no celular.** Entregou o jogo no ar em https://thaiann.github.io/fuga-na-mata/, com versão em cada arquivo e o medidor de fluidez (`?medir`); no celular do usuário, 78 quadros por segundo, sem engasgos, então o modo mais leve não foi preciso; o jeito de pular já tinha ficado decidido na 5B. Pedido: testar direto no github.io, sem liberar o Wi-Fi local (escolha do usuário).
   - Itens: primeira publicação no github.io; escolha do jeito de pular, com o usuário testando; desempenho medido no aparelho dele, com modo mais leve se precisar.
   - Antes de publicar: conferir os dados pessoais nos arquivos e no histórico do Git, e ter o ok do usuário para criar o repositório público e enviar a `main`.
   - Pronto quando: o jogo abre no github.io; o usuário joga uma partida inteira no celular dele, fluida, e aprova; no computador nada muda; os testes passam.

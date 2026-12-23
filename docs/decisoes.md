@@ -210,4 +210,5 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 
 - **Cada arquivo do jogo é pedido com a versão dele (`?v=`), pelo mapa de importação do `index.html`.** Porquê: o github.io guarda os arquivos por 10 minutos, e o navegador misturaria novos e antigos depois de uma atualização. A versão sai do conteúdo: só o que mudou é baixado de novo. Resta um caso raro: página antiga ainda guardada pedindo um arquivo que o navegador não tinha. Navegador antigo, sem o mapa, abre o jogo do mesmo jeito, só sem essa proteção.
 - **O medidor (`?medir`) mostra a fluidez na tela, sem salvar nem enviar nada.** Porquê: o desempenho no celular só se sabe no aparelho de verdade.
-- **O histórico do Git vai para o GitHub como está.** Porquê: só tem um caminho de pasta, sem senha nem e-mail pessoal.
+- **O histórico do Git foi para o GitHub como estava.** Porquê: só tem um caminho de pasta, sem senha nem e-mail pessoal.
+- **Nenhum modo mais leve para o celular.** Porquê: o do usuário (Android, placa Mali-G720) fez 78 quadros por segundo de média em 2:33 de corrida, sem engasgos e com a nitidez no máximo.
