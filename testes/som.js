@@ -57,13 +57,13 @@ function medir(canais, de = 0, ate = Infinity) {
 // Um áudio que se liga e desliga na mão: o de verdade não liga nos testes, sem um gesto.
 function criarAudio() {
     const offline = new OfflineAudioContext(2, TAXA, TAXA);
-    const audio = { estado: 'suspended', vozes: 0, retomadas: 0 };
+    const audio = { estado: 'suspended', preso: false, vozes: 0, retomadas: 0 };    // preso: o navegador ainda espera um gesto
     audio.ctx = new Proxy(offline, {
         get(alvo, nome) {
             if (nome === 'state') return audio.estado;
             if (nome === 'resume') return async () => {
                 audio.retomadas++;
-                audio.estado = 'running';
+                if (!audio.preso) audio.estado = 'running';
             };
             if (nome === 'suspend') return async () => { audio.estado = 'suspended'; };
             if (nome === 'createOscillator') audio.vozes++;
@@ -81,8 +81,9 @@ function criarGaveta() {
     return { getItem: chave => itens.get(chave) ?? null, setItem: (chave, valor) => itens.set(chave, valor) };
 }
 
-function montarSom(opcoes = {}) {
+function montarSom({ preso = true, ...opcoes } = {}) {
     const [audio, alvo, pagina, gaveta] = [criarAudio(), new EventTarget(), criarPagina(), criarGaveta()];
+    audio.preso = preso;
     let abertos = 0;
     const som = criarSom({
         novoContexto: () => {
@@ -98,7 +99,10 @@ function montarSom(opcoes = {}) {
         return audio.vozes > antes;
     };
     som.atualizar(jogo, 1 / 60);
-    return { audio, alvo, pagina, gaveta, som, jogo, mudarTela, gesto: () => alvo.dispatchEvent(new Event('click')), abertos: () => abertos };
+    return { audio, alvo, pagina, gaveta, som, jogo, mudarTela, gesto: () => {
+        audio.preso = false;
+        alvo.dispatchEvent(new Event('click'));
+    }, abertos: () => abertos };
 }
 
 const esperar = ms => new Promise(pronto => setTimeout(pronto, ms));
@@ -249,29 +253,36 @@ export default function registrar({ teste, igual }) {
         }
     });
 
-    teste('mata: de dia não há grilos, à noite há, e o vento cresce com a velocidade', async () => {
-        const ouvir = async (tempo, velocidade) => {
-            const canais = await gravar(3, ctx => {
-                const filtro = ctx.createBiquadFilter();             // só a faixa dos grilos, ou só a do vento
-                Object.assign(filtro, { type: velocidade ? 'lowpass' : 'highpass' }).frequency.value = velocidade ? 200 : 3700;
-                filtro.connect(ctx.destination);
-                criarMata(ctx, filtro)(tempo, velocidade);
-            });
-            return medir(canais, 1).forca;
+    teste('mata: os sapos só cantam à noite, e o vento cresce com a velocidade', async () => {
+        const audio = criarAudio();
+        const vozesAos = tempo => {              // o relógio parado: basta passar da hora do primeiro sapo
+            let agora = 0;
+            const antes = audio.vozes;
+            const ctx = new Proxy(audio.ctx, { get: (alvo, nome) => nome === 'currentTime' ? agora : alvo[nome] });
+            const atualizar = criarMata(ctx, audio.ctx.createGain());
+            for (; agora < 10; agora += 0.25) atualizar(tempo, 0);
+            return audio.vozes - antes;
         };
-        const [dia, noite] = [await ouvir(5, 0), await ouvir(58, 0)];
-        igual(noite > dia * 5, true, `grilos: ${dia} de dia e ${noite} à noite;`);
-        const [devagar, rapido] = [await ouvir(5, 1), await ouvir(5, 150)];
+        igual([vozesAos(5), vozesAos(58) > 0], [0, true]);
+        const ouvir = async velocidade => medir(await gravar(3, ctx => criarMata(ctx, ctx.destination)(5, velocidade)), 1).forca;
+        const [devagar, rapido] = [await ouvir(1), await ouvir(150)];
         igual(rapido > devagar * 1.5, true, `vento: ${devagar} e ${rapido};`);
     });
 
-    teste('som: nada abre antes de um gesto; depois dele, as telas soam', async () => {
+    teste('som: se o navegador deixa, a música começa sozinha ao abrir a página, menos com o mudo', () => {
+        const { audio, abertos } = montarSom({ preso: false });
+        igual([audio.estado, audio.vozes > 0, abertos()], ['running', true, 1]);
+        const calada = montarSom({ preso: false, abrirGaveta: () => ({ getItem: () => '1', setItem() {} }) });
+        igual([calada.audio.vozes, calada.abertos()], [0, 0]);
+    });
+
+    teste('som: se ele não deixa, nada soa antes de um gesto; depois dele, as telas soam', async () => {
         const { mudarTela, gesto, abertos } = montarSom();
-        igual([mudarTela('susto'), abertos()], [false, 0]);
+        igual([mudarTela('susto'), abertos()], [false, 1]);
         gesto();
         gesto();
         await esperar(0);
-        igual([mudarTela('corrida'), mudarTela('pausa'), abertos()], [false, true, 1]);
+        igual([mudarTela('corrida'), mudarTela('pausa'), abertos()], [true, true, 1]);     // na corrida, é a música
     });
 
     teste('som: o mudo cala, desliga o áudio, fica salvo, e ligar de novo volta a soar', async () => {

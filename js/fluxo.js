@@ -1,6 +1,7 @@
 // Em que tela o jogo está e o que leva de uma a outra. Só lógica, sem página nem desenho.
 //
 // inicio -> susto -> corrida <-> pausa (a volta passa pela contagem) e corrida -> captura -> corrida.
+// Da pausa e da captura também se volta ao inicio.
 
 import { DISPARADA } from './abertura.js';
 
@@ -39,6 +40,12 @@ export function criarFluxo(novaPartida) {
             if (fluxo.tela !== 'pausa' && fluxo.tela !== 'captura') return;
             novaPartida();
             [fluxo.tela, fluxo.emCena] = ['corrida', false];
+        },
+        // Sair pela pausa abandona a partida: só a captura registra o recorde.
+        voltarAoInicio() {
+            if (fluxo.tela !== 'pausa' && fluxo.tela !== 'captura') return;
+            novaPartida();
+            [fluxo.tela, fluxo.susto, fluxo.emCena] = ['inicio', 0, true];
         },
         capturar() {
             if (fluxo.tela === 'corrida') fluxo.tela = 'captura';

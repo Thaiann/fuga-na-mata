@@ -39,7 +39,7 @@ export default function registrar({ teste, igual }) {
     });
 
     teste('recorde: os das dificuldades antigas não contam mais', () => {
-        for (const antiga of ['fuga-na-mata:recorde', 'fuga-na-mata:recorde-2', 'fuga-na-mata:recorde-3']) {
+        for (const antiga of ['fuga-na-mata:recorde', 'fuga-na-mata:recorde-2', 'fuga-na-mata:recorde-3', 'fuga-na-mata:recorde-4']) {
             igual(criarRecorde(() => criarGaveta('247', antiga)).melhor, 0, antiga);
         }
     });

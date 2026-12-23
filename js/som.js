@@ -1,14 +1,17 @@
 // O som do jogo: abre o áudio do navegador, toca o que o js/escuta.js percebe e cuida do mudo.
-// Nada toca antes do primeiro gesto (regra dos navegadores), com o mudo ligado ou com a janela sem foco.
+// Tenta tocar assim que a página abre. Muitos navegadores só deixam depois do primeiro gesto: aí ele começa nesse gesto.
+// Nada toca com o mudo ligado ou com a janela sem foco.
 
 import { EFEITOS } from './efeitos.js';
 import { criarEscuta } from './escuta.js';
 import { criarMata } from './mata.js';
+import { criarMusica } from './musica.js';
 
 export const CHAVE_DO_MUDO = 'fuga-na-mata:mudo';
 
 const VOLUME = 0.9;
 const VOLUME_DA_MATA = 0.8;
+const VOLUME_DA_MUSICA = 0.6;
 const SUMIR = 0.02;                      // segundos: sem isso, o corte estala
 const ESPERA_DO_CORTE = 120;             // milissegundos até desligar de vez
 const ACORDANDO = 600;                   // milissegundos: o áudio leva um instante para ligar, e o clique já vale
@@ -28,7 +31,9 @@ export function criarSom({
     let ctx = null;
     let mesa = null;                     // geral, mundo (some na pausa), efeitos e telas
     let mata = null;
+    let musica = null;
     let pausado = false;
+    let liberado = false;                // já houve um gesto
     let acordou = -Infinity;
     let corte;
 
@@ -71,6 +76,7 @@ export function criarSom({
         const mundo = novoCanal(geral);
         mesa = { geral, mundo, efeitos: novoCanal(mundo), telas: novoCanal(geral) };
         mata = criarMata(ctx, novoCanal(mundo, VOLUME_DA_MATA));
+        musica = criarMusica(ctx, novoCanal(mundo, VOLUME_DA_MUSICA));
     }
 
     const mudar = (canal, volume, demora = SUMIR) => canal.gain.setTargetAtTime(volume, ctx.currentTime, demora);
@@ -81,10 +87,11 @@ export function criarSom({
         mesa.efeitos = novoCanal(mesa.mundo);
     }
 
-    // Liga ou desliga conforme o mudo e a janela. Só um gesto cria o áudio.
+    // Liga ou desliga conforme o mudo e a janela.
     const acertar = (gesto = false) => comCuidado(() => {
         const calado = mudo || fora;
-        if (!ctx && (calado || !gesto)) return;
+        liberado ||= gesto;
+        if (!ctx && calado) return;
         if (!ctx) montar();
         clearTimeout(corte);
         mudar(mesa.geral, calado ? 0 : VOLUME);
@@ -95,7 +102,7 @@ export function criarSom({
             }), ESPERA_DO_CORTE);
         } else {
             // Mesmo com o estado "running": o suspend() de um instante atrás pode ainda não ter terminado.
-            acordou = performance.now();
+            if (liberado) acordou = performance.now();
             ctx.resume().catch(() => {});        // também sai do "interrupted" do iPhone, depois de uma ligação
         }
     });
@@ -113,6 +120,7 @@ export function criarSom({
     alvo.addEventListener('blur', presenca(true));
     alvo.addEventListener('focus', presenca(false));
     pagina.addEventListener('visibilitychange', presenca(false));
+    acertar();
 
     return {
         get mudo() { return mudo; },
@@ -139,7 +147,9 @@ export function criarSom({
                 }
                 const correndo = fluxo.tela === 'corrida' ? partida.cervo.velocidade : 0;
                 mata(partida.tempo, correndo);
+                musica.atualizar(partida, fluxo.tela);
                 for (const [nome, detalhes] of sons) {
+                    if (nome === 'captura') musica.acabar(detalhes);
                     if (nome === 'novaPartida') cortar();
                     else EFEITOS[nome]({ ctx, destino: DAS_TELAS.has(nome) ? mesa.telas : mesa.efeitos }, ctx.currentTime, detalhes);
                 }

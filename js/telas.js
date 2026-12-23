@@ -30,6 +30,7 @@ export function criarTelas(raiz, fluxo) {
     const partes = Object.entries(PARTES).map(([seletor, telas]) => [buscar(seletor), telas]);
     const [contagem, recorde] = ['#contagem', '#recorde-inicio'].map(buscar);
     for (const acao of ['jogar', 'pausar', 'continuar', 'recomecar']) buscar(`#${acao}`).addEventListener('click', fluxo[acao]);
+    for (const botao of raiz.querySelectorAll('.voltar')) botao.addEventListener('click', fluxo.voltarAoInicio);
     for (const botao of raiz.querySelectorAll('.botao, .som')) aceitarSegundoDedo(botao);
     // A pausa vale já ao tocar; o preventDefault evita um clique atrasado no cartão que abriu.
     buscar('#pausar').addEventListener('touchstart', evento => {

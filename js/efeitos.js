@@ -167,14 +167,15 @@ export const EFEITOS = {
     rosnado(saida, quando, { perto = 0.5 } = {}) {
         rugir(saida, quando, { tom: [82, 105 + 25 * perto, 68], dura: 0.75 + 0.25 * perto, volume: 0.2 + 0.2 * perto });
     },
-    // O bocejo descendo, a mordida que não machuca ninguém e, com recorde, a festa.
+    // O rugido de vitória da onça, o bocejo descendo, a mordida que não machuca ninguém e, com recorde, a festa.
     captura(saida, quando, { recorde = false } = {}) {
-        rugir(saida, quando + 0.15, { tom: [130, 190, 90], dura: 0.6, volume: 0.35 });
+        rugir(saida, quando + 0.12, { tom: [95, 215, 185, 70], dura: 1.35, volume: 0.42, abafa: 1700, treme: 24 });
+        rugir(saida, quando + 0.14, { tom: [142, 318, 270, 104], dura: 1.2, volume: 0.2, abafa: 2400, treme: 31 });
         [392, 370, 349].forEach((tom, i) => {
-            nota(saida, quando + 0.75 + i * 0.27, { onda: 'sawtooth', tom, dura: 0.25, volume: 0.17, abafa: 1300, ataque: 0.03 });
+            nota(saida, quando + 1.35 + i * 0.27, { onda: 'sawtooth', tom, dura: 0.25, volume: 0.17, abafa: 1300, ataque: 0.03 });
         });
-        nota(saida, quando + 1.56, { onda: 'sawtooth', tom: [330, 322, 262], dura: 0.95, volume: 0.19, abafa: 1200, ataque: 0.04, vibra: [6, 9] });
-        if (recorde) EFEITOS.festa(saida, quando + 2.6);
+        nota(saida, quando + 2.16, { onda: 'sawtooth', tom: [330, 322, 262], dura: 0.95, volume: 0.19, abafa: 1200, ataque: 0.04, vibra: [6, 9] });
+        if (recorde) EFEITOS.festa(saida, quando + 3);
     },
     recorde(saida, quando) {
         [784, 988, 1175, 1568].forEach((tom, i) => nota(saida, quando + i * 0.07, { onda: 'triangle', tom, dura: 0.28, volume: 0.17 }));

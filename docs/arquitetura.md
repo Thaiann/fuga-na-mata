@@ -24,10 +24,11 @@ Arquivo novo entra aqui, com uma linha.
   - `js/nitidez.js`: a resolução do desenho, que cai se os quadros demorarem e volta quando se firmam.
   - `js/medidor.js`: com `?medir` no endereço, mostra a fluidez na tela (quadros por segundo, engasgos, processador e nitidez). Nada é salvo nem enviado.
   - `js/ceu.js`: dia e noite. As cores do céu, da névoa e da luz, e o quanto a mata e os obstáculos escurecem, em cada segundo da corrida; quem aplica é a cena.
-  - `js/som.js`: abre o áudio do navegador no primeiro gesto, toca o que o `js/escuta.js` percebe e cala tudo com o mudo, na pausa e fora da janela.
+  - `js/som.js`: tenta abrir o áudio com a página (ou no primeiro gesto, se o navegador exigir), toca o que o `js/escuta.js` percebe e cala tudo com o mudo, na pausa e fora da janela.
   - `js/escuta.js`: o que aconteceu no quadro e merece um som (pulo, batida, coruja chegando, onça perto, telas). Só lógica.
   - `js/efeitos.js`: a receita de cada efeito sonoro, em notas e chiados criados na hora.
-  - `js/mata.js`: o som da floresta: vento, passarinhos de dia, grilos e sapos à noite.
+  - `js/musica.js`: a música: a partitura, o que cada instrumento toca em cada momento (tela inicial, corrida, onça perto, noite) e o final da captura. O andamento e a melodia ficam no topo.
+  - `js/mata.js`: o som da floresta: vento e, à noite, sapos.
   - `js/bosque.js`: o material do chão, o horizonte (serra e céu) e os modelos 3D das plantas e pedras.
   - `js/floresta.js`: a floresta em pixel art: fotografa os modelos do `bosque.js` e põe árvores, moitas, pedras, capim, flores e bichinhos ao longo da pista. As quantidades e distâncias ficam no topo.
   - `js/texturas.js`: texturas desenhadas em código (grama, terra, casca, folhas, laguinho, céu, lua).
@@ -56,6 +57,7 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/medidor.js`: as contas do medidor de fluidez.
   - `testes/ceu.js`: a volta do dia fecha sem salto, os obstáculos se destacam à noite, e a partida nova começa de dia.
   - `testes/som.js`: o que soa em cada acontecimento, o volume de cada efeito (gravado de verdade, sem caixa de som), o mudo, a janela sem foco e o galope no passo do desenho.
+  - `testes/musica.js`: o arranjo de cada momento, a volta sem emenda, a troca entre as telas e o volume (gravado de verdade).
   - `testes/versao.js`: a versão de cada arquivo no `index.html` está em dia, e nenhum arquivo do jogo ficou sem ela.
   - `testes/testador-etapa-2.js`: casos difíceis achados pelo testador (pulo no mato, pista de 40 km, reação atrasada).
   - `testes/testador-etapa-3a.js`: escapar das moitas de qualquer ponto da trilha com 250 ms de reação, e 50 km com quadros irregulares.

@@ -10,6 +10,8 @@ Roteiro básico, nas duas larguras (prova que nada quebrou em volta do que a eta
 4. Pausar pelo botão (numa largura) e pelo P (na outra): o tempo para; "Continuar" conta 3-2-1, e "Recomeçar" zera tudo.
 5. Deixar o cervo correr sozinho até bater (estrelinhas, medidor da onça desce, um coração se apaga) e até a captura: aparece "A onça te pegou!" com o tempo.
 6. Clicar em "Jogar de novo" (numa largura) e apertar Enter (na outra): tempo em 0:00, medidor em 30 m e os três corações de volta.
+   - "Tela inicial", na pausa e na captura: volta ao laguinho, e "Jogar" mostra o susto de novo.
+   - Captura com a linha do recorde (sem `?semente=`, que não vale recorde; no fim, apagar a chave que a prova criou): o cartão fica mais alto e não pode cobrir o cervo.
 
 7. Em 375 e em tela deitada (740x360, que ainda conta como celular no navegador embutido): jogar com dedos simulados (`PointerEvent` com `pointerType: 'touch'` no `#jogo`): deslizar para os lados, para cima e para baixo; virar a tela pausa. Deitado, o jogo aparece em pé (de lado no print). Conferir a ajuda com os gestos e que os cartões não cobrem o cervo nem o placar.
 

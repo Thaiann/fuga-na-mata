@@ -15,7 +15,7 @@ Decisão nova entra aqui com o porquê.
 
 - **Onça na tela:** aparece na parte de baixo quando está perto, e um medidor mostra a distância. Porquê: a câmera fica atrás do cervo, então a onça não é vista quando está longe.
 - **Captura:** três batidas em pouco tempo (regra exata na etapa 3A, abaixo; desde a 3E, a terceira batida sempre captura). Correr sem bater recupera a distância, mas cada vez mais devagar. O final é cômico, sem violência. Porquê: um erro só não acaba com o jogo, e a partida sempre fica mais difícil.
-- **Som dinâmico:** a música acelera com a onça perto; grilos à noite. Porquê: o som avisa do perigo e acompanha o cenário.
+- **Som dinâmico:** a música acelera com a onça perto; sapos à noite (os grilos saíram na 8B). Porquê: o som avisa do perigo e acompanha o cenário.
 - **Recorde:** o melhor tempo fica salvo no navegador. Porquê: dá um motivo para jogar de novo, sem precisar de servidor.
 - **Movimento:** livre para os lados, não em faixas fixas. Sair da trilha deixa o cervo mais lento. Porquê: é o jeito do Top Gear.
 - **Pista:** curvas e morros sorteados a cada partida, sempre com passagem possível. A curva puxa o cervo para fora. Porquê: cada partida é diferente e nunca impossível.
@@ -185,7 +185,7 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **É uma coruja de asas abertas, voando de frente, violeta e maior que a real.** Porquê: é cômica, não se confunde com o passarinho do cenário, e nas cores naturais sumia contra a terra da trilha.
 - **Ela bate em toda a largura da trilha, e o desenho acompanha o cervo de um lado ao outro.** Só o mato escapa dela, como no galho, com o custo de sempre. Porquê: se desse para desviar, quase ninguém abaixaria.
 - **Pular bate, em qualquer ponto do pulo.** Porquê: é o que a separa do galho e do coelho.
-- **Só a partir de 1.500 m (~30 s), sozinha na fileira, em ~12% delas.** Porquê: o coelho entra aos ~20 s; uma novidade de cada vez.
+- **Só a partir de 1.500 m (~30 s), sozinha na fileira, em ~12% delas (24% desde a 8B).** Porquê: o coelho entra aos ~20 s; uma novidade de cada vez.
 - **Depois do que se pula, ela vem com 1 s ou mais.** Porquê: dá tempo de pousar antes de abaixar. Depois dela não há folga a mais: pular já levanta o cervo. No aperto extremo (na borda e já correndo para fora), a fileira seguinte pode exigir até ~0,65 s no mato; saindo de uma moita acontece o mesmo (até ~0,8 s).
 - **Abaixado, ele continua desviando e não perde velocidade; o toque mais curto vale 0,4 s.** Porquê: o desafio é o reflexo, não o tempo exato da tecla.
 - **Abaixar no ar faz o cervo descer mais rápido e pousar abaixado; quem pula com a tecla já apertada salta inteiro.** Porquê: conserta um pulo errado, sem encurtar um pulo certo.
@@ -228,7 +228,7 @@ Os números ficam em `js/ceu.js`.
 
 - **Etapa 8 dividida em 8A (efeitos, floresta e mudo) e 8B (música).** Porquê: a música depende muito do gosto do usuário, e ele a julga separada.
 - **Web Audio, que já vem no navegador, sem biblioteca.** Porquê: os sons são simples. O Tone.js também cria som, mas seria mais uma biblioteca para carregar; o Howler.js serve para tocar arquivos prontos, e o projeto não usa nenhum. Fontes: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices, https://tonejs.github.io/ e https://github.com/goldfire/howler.js
-- **O som só começa no primeiro clique, toque ou tecla.** Porquê: é regra dos navegadores.
+- **O som só começa no primeiro clique, toque ou tecla.** Porquê: é regra dos navegadores. Mudou na 8B: o jogo tenta tocar ao abrir.
 - **A coruja pia ~1,3 s antes de chegar, e a onça rosna mais vezes quanto mais perto.** Porquê: o som avisa do perigo. Os dois já estão à vista nessa hora, e as regras não mudaram.
 - **Cada obstáculo tem a sua batida, e todas terminam no mesmo "tóin" de tontura.** Porquê: tom de comédia.
 - **O galope segue as pernas do desenho, que têm um ritmo máximo.** Porquê: som e imagem andam juntos.
@@ -236,3 +236,15 @@ Os números ficam em `js/ceu.js`.
 - **O botão de som fica ao lado da pausa (na tela inicial, no canto) e não anda quando o jogo pausa.** Porquê: um segundo toque no mesmo lugar desligaria o som sem querer.
 - **O mudo fica salvo no navegador.** Porquê: quem joga sem som não precisa desligar de novo.
 - **Se o áudio falhar, o jogo segue sem som.** Porquê: o jogo não pode parar por isso.
+
+## Música, tela inicial e mais bichos (etapa 8B, 23/12/2026)
+
+- **A música é um baião próprio, tocado nota a nota em código, em Web Audio puro.** Porquê: tem cara de Brasil, é alegre sem ser infantil, e assim cada instrumento entra e sai conforme o jogo.
+- **Calma na tela inicial, silêncio no susto, percussão na corrida; com a onça perto, acelera aos poucos (112 a 150 batidas por minuto) e ganha instrumentos; à noite, a flauta assume.** Porquê: o som avisa do perigo, e o silêncio faz a corrida entrar de surpresa.
+- **O jogo tenta tocar a música assim que a página abre; se o navegador não deixar, ela começa no primeiro gesto.** Porquê: pedido do usuário; o bloqueio é do navegador e não dá para contornar.
+- **Sem passarinhos nem grilos no som da floresta; ficaram o vento, mais baixo, e os sapos.** Porquê: o usuário não gostou do assobio, que brigava com a música.
+- **Na captura, a onça ruge, e o "uá-uá" cômico vem depois.** Porquê: pedido do usuário.
+- **"Tela inicial" na pausa e na captura; sair pela pausa abandona a partida, que não conta para o recorde.** Porquê: pedido do usuário; só a captura fecha uma partida.
+- **Os botões da captura ficam lado a lado; os da pausa também, na tela estreita (no celular pequeno, os três numa linha).** Porquê: empilhados, os cartões cobriam o cervo.
+- **Mais corujas (24% das fileiras; eram 12%) e coelhos (22%; eram 15%), no lugar de moitas e laguinhos.** O ritmo das fileiras e os tempos de reação não mudaram. Porquê: o usuário achou poucos, principalmente a coruja.
+- **O recorde recomeçou do zero.** Porquê: a dificuldade mudou; decisão do usuário.

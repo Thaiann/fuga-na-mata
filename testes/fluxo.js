@@ -142,6 +142,29 @@ export default function registrar({ teste, igual }) {
         igual([fluxo.tela, partidas()], ['corrida', 1]);
     });
 
+    teste('fluxo: a tela inicial volta da pausa e da captura com outra partida, e o susto toca inteiro de novo', () => {
+        const { fluxo, partidas } = montar();
+        fluxo.voltarAoInicio();
+        fluxo.jogar();
+        fluxo.voltarAoInicio();
+        igual([fluxo.tela, partidas()], ['susto', 0], 'fora da pausa e da captura, não vale:');
+        const idas = [
+            () => { assistir(fluxo); fluxo.capturar(); },
+            () => { assistir(fluxo); fluxo.pausar(); },
+            () => { fluxo.avancar(0.1); fluxo.pausar(); },           // no meio do susto
+        ];
+        idas.forEach((ir, i) => {
+            ir();
+            fluxo.voltarAoInicio();
+            igual([fluxo.tela, fluxo.susto, fluxo.emCena, partidas()], ['inicio', 0, true, i + 1]);
+            fluxo.jogar();
+            igual(fluxo.tela, 'susto');
+        });
+        let tempo = 0;
+        for (; fluxo.tela === 'susto' && tempo < 10; tempo += 1 / 60) fluxo.avancar(1 / 60);
+        igual(Math.abs(tempo - DISPARADA) < 0.05, true, `${tempo} s:`);
+    });
+
     teste('telas: com outro dedo na tela, os botões valem ao soltar em cima deles, uma vez só', async () => {
         const pagina = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html');
         criarTelas(pagina, montar().fluxo);
@@ -186,5 +209,14 @@ export default function registrar({ teste, igual }) {
         igual([visiveis(), toque.defaultPrevented], [['placar', 'pausa'], true]);
         clicar('recomecar');
         igual(visiveis(), ['placar', 'pausar']);
+        for (const [cartao, abrir] of [['pausa', fluxo.pausar], ['captura', fluxo.capturar]]) {
+            abrir();
+            telas.atualizar(0);
+            pagina.querySelector(`#${cartao} .voltar`).click();
+            telas.atualizar(95);
+            igual([visiveis(), pagina.querySelector('#recorde-inicio').textContent], [['inicio'], 'Recorde: 1:35'], `${cartao}:`);
+            clicar('jogar');
+            assistir(fluxo);
+        }
     });
 }

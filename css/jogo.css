@@ -493,7 +493,7 @@ body:has(.aviso:not([hidden])) .cara-da-onca {
     transform: translateX(-50%);
 }
 
-.pausa {
+.pausa:not([hidden]) {
     display: grid;
     gap: 12px;
     width: 320px;
@@ -514,6 +514,17 @@ body:has(.aviso:not([hidden])) .cara-da-onca {
 
 .captura .recorde-final {
     margin-top: -12px;
+}
+
+/* Os botões lado a lado: empilhados, com a linha do recorde, o cartão chegaria aos chifres do cervo. */
+.captura:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 12px;
+}
+
+.captura h2, .captura p {
+    grid-column: 1 / -1;
 }
 
 /* Alto o bastante para o dedo. */
@@ -547,11 +558,33 @@ body:has(.aviso:not([hidden])) .cara-da-onca {
     }
 
     .captura p {
-        margin: 4px 0 12px;
+        margin: 0 0 8px;
     }
 
     .captura .recorde-final {
-        margin-top: -8px;
+        margin-top: -4px;
+    }
+
+    /* Os botões secundários lado a lado: empilhados, o cartão cobriria o cervo. */
+    .aviso:not([hidden]) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 320px;
+    }
+
+    .captura:not([hidden]) {
+        gap: 0 10px;
+        padding-bottom: 14px;
+    }
+
+    .aviso h2, .captura p, .pausa #continuar {
+        grid-column: 1 / -1;
+    }
+
+    .aviso .botao {
+        margin: 0;
+        padding: 10px 4px;
     }
 }
 
@@ -566,17 +599,19 @@ body:has(.aviso:not([hidden])) .cara-da-onca {
         font-size: 1.5rem;
     }
 
-    .pausa {
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
+    .pausa:not([hidden]) {
+        grid-template-columns: repeat(3, auto);
+        gap: 6px;
     }
 
-    .pausa h2 {
-        grid-column: 1 / -1;
+    .pausa #continuar {
+        grid-column: auto;
     }
 
     .pausa .botao {
-        padding: 10px 8px;
+        padding: 6px;
+        font-size: 0.85rem;
+        line-height: 1.1;
     }
 
     .captura:not([hidden]) {
@@ -594,6 +629,15 @@ body:has(.aviso:not([hidden])) .cara-da-onca {
     .captura p, .captura .recorde-final {
         margin: 0;
         font-size: 1rem;
+    }
+
+    /* Sem recorde, o tempo fica sozinho na linha dele. */
+    .captura p:has(+ [hidden]) {
+        flex-basis: 100%;
+    }
+
+    .captura .botao {
+        flex: 1 1 40%;
     }
 }
 

@@ -6,7 +6,7 @@
     <meta name="description" content="Jogo de corrida em 3D: um cervo foge de uma onça por uma trilha na floresta.">
     <title>Fuga na Mata</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="css/jogo.css?v=afdc8321">
+    <link rel="stylesheet" href="css/jogo.css?v=33337956">
     <script>
         // Fica na página, e não num arquivo: precisa funcionar mesmo se os arquivos do jogo não chegarem.
         // Um deles faltando ou com erro impede o jogo de começar, e o "Carregando…" ficaria para sempre.
@@ -35,17 +35,18 @@
         "./js/ceu.js": "./js/ceu.js?v=3d92c5e1",
         "./js/controles.js": "./js/controles.js?v=2068885a",
         "./js/desenhos-do-placar.js": "./js/desenhos-do-placar.js?v=c57d53d9",
-        "./js/efeitos.js": "./js/efeitos.js?v=80695993",
+        "./js/efeitos.js": "./js/efeitos.js?v=7ebdfb44",
         "./js/escuta.js": "./js/escuta.js?v=6ec4e4c7",
         "./js/floresta.js": "./js/floresta.js?v=7306ddba",
-        "./js/fluxo.js": "./js/fluxo.js?v=9376c5e0",
+        "./js/fluxo.js": "./js/fluxo.js?v=d99547bc",
         "./js/hd2d.js": "./js/hd2d.js?v=bdc8a92b",
-        "./js/mata.js": "./js/mata.js?v=8c26b360",
+        "./js/mata.js": "./js/mata.js?v=ce32db66",
         "./js/medidor.js": "./js/medidor.js?v=46f2b740",
         "./js/modelagem.js": "./js/modelagem.js?v=b3f667d4",
         "./js/movimento.js": "./js/movimento.js?v=0cd3a233",
+        "./js/musica.js": "./js/musica.js?v=7e9aa762",
         "./js/nitidez.js": "./js/nitidez.js?v=7ae29975",
-        "./js/obstaculos.js": "./js/obstaculos.js?v=391424c3",
+        "./js/obstaculos.js": "./js/obstaculos.js?v=0d195db1",
         "./js/obstaculos-desenhados.js": "./js/obstaculos-desenhados.js?v=72cf6302",
         "./js/onca.js": "./js/onca.js?v=4ce944d3",
         "./js/orientacao.js": "./js/orientacao.js?v=38c63e8c",
@@ -53,11 +54,11 @@
         "./js/perseguicao.js": "./js/perseguicao.js?v=0ecf9630",
         "./js/pista.js": "./js/pista.js?v=1d7b7ec2",
         "./js/placar.js": "./js/placar.js?v=33a1f8fb",
-        "./js/recorde.js": "./js/recorde.js?v=064ca667",
+        "./js/recorde.js": "./js/recorde.js?v=795ebf34",
         "./js/respingo.js": "./js/respingo.js?v=cef29a51",
         "./js/ritmo.js": "./js/ritmo.js?v=bfd2e297",
-        "./js/som.js": "./js/som.js?v=4bbd7fa9",
-        "./js/telas.js": "./js/telas.js?v=379dc28d",
+        "./js/som.js": "./js/som.js?v=24b1f27e",
+        "./js/telas.js": "./js/telas.js?v=15f578b3",
         "./js/texturas.js": "./js/texturas.js?v=b3059a40",
         "./js/toque.js": "./js/toque.js?v=2b6d72f1"
     } }
@@ -171,6 +172,7 @@
         <h2 id="titulo-da-pausa">Pausa</h2>
         <button type="button" class="botao" id="continuar">Continuar</button>
         <button type="button" class="botao discreto" id="recomecar">Recomeçar</button>
+        <button type="button" class="botao discreto voltar">Tela inicial</button>
     </section>
     <p class="contagem" id="contagem" role="status" hidden></p>
     <div aria-live="assertive">
@@ -179,6 +181,7 @@
             <p>Você fugiu por <strong id="tempo-final">0:00</strong></p>
             <p class="recorde-final" id="recorde-final" hidden></p>
             <button type="button" class="botao" id="de-novo">Jogar de novo<span class="no-teclado"> (Enter)</span></button>
+            <button type="button" class="botao discreto voltar">Tela inicial</button>
         </section>
     </div>
     <p class="carregando" id="carregando" role="status">Carregando…</p>

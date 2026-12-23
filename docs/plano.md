@@ -193,7 +193,7 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim (botão de mudo).
-- [ ] **Etapa 8B: música e volta à tela inicial.** Tema próprio, criado em código, calmo na tela inicial; acelera e ganha instrumentos com a onça perto, fica mais suave à noite e tem um final curto na captura.
+- [x] **Etapa 8B: música e volta à tela inicial.** Entregue e aprovada pelo usuário no PC, com mais corujas e coelhos, rugido na captura e recorde zerado, a pedido dele; falta ouvir no celular. Tema próprio, criado em código, calmo na tela inicial; acelera e ganha instrumentos com a onça perto, fica mais suave à noite e tem um final curto na captura.
   - Botão "Tela inicial" na pausa e na captura (pedido do usuário): a cena do laguinho recomeça, com o recorde atualizado, e "Jogar" mostra o susto de novo. Sair pela pausa abandona a partida, que não conta para o recorde.
   - Pronto quando: a música toca sem emenda, reage à onça e à noite, obedece ao mudo e à pausa; o botão volta à tela inicial, com a música dela, e cabe no celular pequeno sem cobrir o cervo nem o placar; os testes passam e o usuário aprova de ouvido.
   - Teto: no máximo 3 tentativas para o mesmo erro.

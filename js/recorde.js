@@ -1,7 +1,7 @@
 // Melhor tempo, salvo no navegador. Sem armazenamento (bloqueado ou cheio), vale só até fechar a página.
 
 // Segundos inteiros, como o placar mostra. O número no fim muda quando a dificuldade muda e o recorde recomeça do zero.
-export const CHAVE = 'fuga-na-mata:recorde-4';
+export const CHAVE = 'fuga-na-mata:recorde-5';
 
 // Segundos. A velocidade cresce sem parar, e ninguém chega perto de 10 minutos: mais que isso foi adulterado.
 export const RECORDE_MAXIMO = 600;

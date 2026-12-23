@@ -20,14 +20,14 @@ const ALTURA_MOITA = 2.4;                // mais alta que o pulo: só desviando
 const CHANCE_GALHO = 0.22;
 
 export const PRIMEIRA_CORUJA = 1500;     // ~30 s de partida: uma novidade de cada vez
-const CHANCE_CORUJA = 0.12;
+const CHANCE_CORUJA = 0.24;
 const CORUJA = { base: 1.3, altura: 3.2 };       // o pulo, de ~1,8 m, não passa por cima
 
 // Bicho cruzando: espera no mato e sai quando o cervo chega a "gatilho" metros dele. No ritmo
 // normal, os dois chegam juntos ao ponto de encontro, sorteado dentro da trilha.
 export const PRIMEIRO_BICHO = 1000;       // ~20 s de partida
 export const ESPERA_DO_BICHO = 9;        // metros do centro da trilha
-const CHANCE_BICHO = 0.15;
+const CHANCE_BICHO = 0.22;
 const ENCONTRO_MAXIMO = 3;
 const VELOCIDADE_BICHO = [5.5, 7.5];     // m/s, de lado
 
