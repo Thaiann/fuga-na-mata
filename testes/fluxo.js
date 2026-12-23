@@ -142,6 +142,22 @@ export default function registrar({ teste, igual }) {
         igual([fluxo.tela, partidas()], ['corrida', 1]);
     });
 
+    teste('telas: com outro dedo na tela, os botões valem ao soltar em cima deles, uma vez só', async () => {
+        const pagina = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html');
+        criarTelas(pagina, montar().fluxo);
+        for (const id of ['jogar', 'continuar', 'recomecar', 'de-novo']) {
+            const botao = pagina.querySelector(`#${id}`);
+            let cliques = 0;
+            botao.addEventListener('click', () => cliques++);
+            const soltar = x => {                    // fora da tela, o botão mede 0 por 0, no canto
+                const evento = Object.assign(new Event('touchend', { cancelable: true }), { changedTouches: [{ clientX: x, clientY: 0 }] });
+                botao.dispatchEvent(evento);
+                return evento.defaultPrevented;
+            };
+            igual([soltar(50), cliques, soltar(0), cliques], [false, 0, true, 1], id);
+        }
+    });
+
     teste('telas: cada botão do index.html leva à tela certa, e só ela aparece', async () => {
         const pagina = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html');
         const { fluxo } = montar();
@@ -164,7 +180,10 @@ export default function registrar({ teste, igual }) {
         clicar('continuar');
         igual(visiveis(), ['placar', 'pausar', 'contagem']);
         igual(pagina.querySelector('#contagem').textContent, '3');
-        clicar('pausar');
+        const toque = new Event('touchstart', { cancelable: true });      // com outro dedo na tela, não vem clique
+        pagina.querySelector('#pausar').dispatchEvent(toque);
+        telas.atualizar(0);
+        igual([visiveis(), toque.defaultPrevented], [['placar', 'pausa'], true]);
         clicar('recomecar');
         igual(visiveis(), ['placar', 'pausar']);
     });

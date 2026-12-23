@@ -162,7 +162,7 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 5B: toque e tela do celular.** Pedido: o jogo publicado abre também no celular, então o toque vem antes da publicação (dividida em 5B e 5C com ok do usuário).
+- [x] **Etapa 5B: toque e tela do celular.** Entregou o jogo inteiro por deslize (para os lados desvia, para cima pula, para baixo abaixa) e, no celular, sempre em pé; as duas coisas mudaram a pedido do usuário depois de jogar no celular, no lugar de segurar um lado da tela e do modo deitado previstos abaixo. Pedido: o jogo publicado abre também no celular, então o toque vem antes da publicação (dividida em 5B e 5C com ok do usuário).
   - Itens: desviar segurando o lado esquerdo ou direito da tela, e pulo e abaixar por gesto ou botão; tela em pé e deitada, sem rolar nem dar zoom; ajuda com os controles de toque no lugar das teclas.
   - Pronto quando: dá para jogar uma partida inteira só com toque simulado no navegador, em pé e deitado; no computador nada muda; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.

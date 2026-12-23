@@ -6,6 +6,8 @@ Jogo de corrida em 3D para navegador, inspirado no estilo do clássico Top Gear,
 
 **Teclas:** setas para os lados desviam; espaço ou seta para cima pula; seta para baixo abaixa (no ar, desce mais rápido); P pausa e continua; Enter começa e joga de novo depois da captura.
 
+**Celular:** deslize para os lados para desviar, para cima para pular e para baixo para abaixar. O jogo fica sempre em pé.
+
 ## Como rodar
 
 O projeto é estático, sem PHP e sem instalação de pacotes, mas precisa de um servidor local (não abre com duplo clique).

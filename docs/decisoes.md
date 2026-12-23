@@ -193,3 +193,15 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **Mais frequência que isso, só encurtando o tempo de reação garantido (0,65 s) ou alargando a passagem.** Porquê: com 0,55 s, vários testes de passagem falharam. No ritmo novo, as fileiras sem saída não aumentaram (0,10% das saídas de pior caso simuladas; eram 0,12%, numa medição maior e diferente da 3C).
 - **A onça passa por baixo da coruja.** Porquê: saltando, ela a atravessaria.
 - **O recorde recomeçou do zero.** Porquê: o antigo era de um jogo mais fácil.
+
+## Toque e tela do celular (etapa 5B, 23/12/2026)
+
+- **Tudo é deslize, em qualquer lugar da tela: para os lados desvia, para cima pula, para baixo abaixa.** Desviar e abaixar duram enquanto o dedo ficar. Porquê: o usuário jogou no celular dele e preferiu isso a segurar um lado da tela.
+- **Para trocar de lado, basta deslizar de volta, sem soltar; um deslize curtinho desvia por 0,15 s.** Porquê: serve tanto para um ajuste quanto para uma curva inteira.
+- **O dedo que desvia também pula e abaixa sem parar de desviar; com dois dedos, vale quem deslizou de lado por último.** Porquê: dá para jogar com um polegar ou com dois.
+- **O deslize para cima ou para baixo não puxa o cervo para o lado, mesmo meio torto.** Porquê: o pulo não pode tirá-lo do lugar.
+- **Só movimento rápido conta como pulo ou abaixar (24 pontos em 0,15 s).** Porquê: ajeitar o dedo não pode virar pulo.
+- **O mouse não conta como toque.** Porquê: no computador nada muda.
+- **No celular, o jogo fica sempre em pé.** Porquê: pedido do usuário. O navegador não deixa travar a tela (no iPhone, de jeito nenhum); por isso, com o celular deitado, a página gira ao contrário. Tablet e computador ficam como estão.
+- **Virar o celular durante a corrida pausa o jogo.** Porquê: mesmo com o jogo em pé, o navegador leva um instante para virar a tela.
+- **Num celular pequeno, os cartões de pausa e captura ficam mais baixos.** Porquê: não cobrir o cervo nem o placar.

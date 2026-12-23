@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="description" content="Jogo de corrida em 3D: um cervo foge de uma onça por uma trilha na floresta.">
     <title>Fuga na Mata</title>
     <link rel="icon" href="data:,">
@@ -95,7 +95,8 @@
         <div class="convite">
             <p class="recorde-inicio" id="recorde-inicio" hidden></p>
             <button type="button" class="botao" id="jogar">Jogar</button>
-            <p class="ajuda"><span>Setas para os lados desviam</span> <span>Espaço ou seta para cima pula</span> <span>Seta para baixo abaixa</span> <span>P pausa</span></p>
+            <p class="ajuda no-teclado"><span>Setas para os lados desviam</span> <span>Espaço ou seta para cima pula</span> <span>Seta para baixo abaixa</span> <span>P pausa</span></p>
+            <p class="ajuda no-toque"><span>Deslize para os lados: desvia</span> <span>Para cima: pula</span> <span>Para baixo: abaixa</span></p>
         </div>
     </main>
     <button type="button" class="pausar" id="pausar" aria-label="Pausar" hidden>
@@ -130,7 +131,7 @@
             <h2>A onça te pegou!</h2>
             <p>Você fugiu por <strong id="tempo-final">0:00</strong></p>
             <p class="recorde-final" id="recorde-final" hidden></p>
-            <button type="button" class="botao" id="de-novo">Jogar de novo (Enter)</button>
+            <button type="button" class="botao" id="de-novo">Jogar de novo<span class="no-teclado"> (Enter)</span></button>
         </section>
     </div>
     <p class="carregando" id="carregando" role="status">Carregando…</p>

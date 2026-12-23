@@ -5,6 +5,7 @@ import { criarCena } from './cena.js';
 import { criarControles } from './controles.js';
 import { criarFluxo } from './fluxo.js';
 import { criarObstaculos } from './obstaculos.js';
+import { criarOrientacao } from './orientacao.js';
 import { criarPartida } from './partida.js';
 import { criarPista } from './pista.js';
 import { criarPlacar } from './placar.js';
@@ -18,8 +19,9 @@ const sementeFixa = /^\d+$/.test(pedida);
 const escolherSemente = () => sementeFixa ? Number(pedida) : Math.floor(Math.random() * 2 ** 32);
 
 function iniciar() {
-    const controles = criarControles();
-    const cena = criarCena(document.querySelector('#jogo'));
+    const tela = document.querySelector('#jogo');
+    const controles = criarControles(window, tela, criarOrientacao());
+    const cena = criarCena(tela);
     const fluxo = criarFluxo(novaPartida);
     const placar = criarPlacar(document, fluxo.recomecar);
     const telas = criarTelas(document, fluxo);
@@ -49,6 +51,9 @@ function iniciar() {
     telas.atualizar(recorde.melhor);
     window.addEventListener('pointerdown', fluxo.pularCena);
     window.addEventListener('blur', fluxo.pausar);
+    // O navegador leva um instante para virar, mesmo com o jogo sempre em pé: pausa. No computador, só a janela mudou de tamanho.
+    const noDedo = window.matchMedia('(pointer: coarse)');
+    window.matchMedia('(orientation: portrait)').addEventListener('change', () => { if (noDedo.matches) fluxo.pausar(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) fluxo.pausar(); });
     cena.desenhar(partida, 0, 0);              // o primeiro desenho é demorado: fica antes de o tempo contar
 

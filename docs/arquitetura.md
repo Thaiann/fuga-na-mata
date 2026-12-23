@@ -16,7 +16,9 @@ Arquivo novo entra aqui, com uma linha.
   - `js/obstaculos.js`: sorteio das fileiras de galhos, laguinhos, moitas, bichos que cruzam e corujas, sempre com passagem.
   - `js/partida.js`: regras: tempo, batida, corações, tontura, distância da onça, captura e o andar dos bichos. Os números de ajuste ficam no topo.
   - `js/recorde.js`: melhor tempo, salvo no navegador (`localStorage`).
-  - `js/controles.js`: teclas viram comandos (`direcao`, `pular`, `abaixar`, `abaixou`, `recomecar` e `pausar`); o toque do celular entra aqui no futuro.
+  - `js/controles.js`: teclas viram comandos (`direcao`, `pular`, `abaixar`, `abaixou`, `recomecar` e `pausar`), e junta os do toque.
+  - `js/toque.js`: os dedos na tela viram os mesmos comandos: deslizar para os lados desvia, para cima pula, para baixo abaixa. Os números ficam no topo.
+  - `js/orientacao.js`: com o celular deitado, para que lado a página gira (o giro é do `css/jogo.css`) e onde o dedo está nela.
   - `js/cena.js`: desenho em 3D no estilo HD-2D: horizonte, luz, chão em pedaços, obstáculos, câmera e bichos.
   - `js/hd2d.js`: o estilo HD-2D: modelo 3D que vira pixel art (animado, para os bichos; parado, para a floresta), e a lente (desfoque, brilho, cores e bordas).
   - `js/nitidez.js`: a resolução do desenho, que cai se os quadros demorarem e volta quando se firmam.
@@ -35,6 +37,7 @@ Arquivo novo entra aqui, com uma linha.
 - `testes.html`: mini executor de testes, sem dependências. Carrega os arquivos de `testes/` que estão na lista `ARQUIVOS`.
 - `testes/`: um arquivo de testes por assunto.
   - `testes/pista.js`, `testes/movimento.js` e `testes/controles.js`: a lógica.
+  - `testes/toque.js`: os gestos, com dedos simulados e o relógio na mão.
   - `testes/fluxo.js`: as telas pelo teclado e pelos botões do `index.html`, e a contagem.
   - `testes/abertura.js`: a onça se esconde a tempo, os dois cabem em qualquer tela, nada da cena sobra na corrida; e o susto emenda nela sem tranco, com o cervo sempre na tela.
   - `testes/ritmo.js`: o que se enxerga à frente, as retas que encurtam e os intervalos, que já começam curtos.
@@ -52,6 +55,7 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/testador-etapa-3e.js`: a terceira batida em quadros longos e na grama, a tontura no último coração e o placar de verdade em duas partidas.
   - `testes/testador-etapa-4e.js`: setas no mesmo quadro, recorde e distâncias estranhas, folga depois do laguinho e o aviso de falha com o jogo aberto.
   - `testes/testador-etapa-5a3.js`: a coruja depois e antes de qualquer fileira, o morro que não a esconde, e a seta para baixo com o pulo, a pausa e o susto.
+  - `testes/testador-etapa-5b.js`: dedos em sequências difíceis, quadros lentos e um jogador simulado que joga só com toque.
   - `testes/floresta.js`: árvore, moita, pedra, esquilo e passarinho nunca nascem onde o cervo corre, a mesma pista tem a mesma floresta, nada alto tapa a trilha nas curvas, e as plantas chegam além da névoa até os 8 minutos.
   - `testes/obstaculos-desenhados.js`: o que está pintado tem a largura e a altura que batem, e o salto do coelho vai para a frente nos dois sentidos.
   - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão nem obstáculos entre partidas; a onça já está pronta quando aparece; o ângulo abre igual em 60 e 144 Hz; o chão passa da névoa em tela 21:9 (a aparência é da prova visual).

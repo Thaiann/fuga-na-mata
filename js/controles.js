@@ -1,5 +1,7 @@
 // Controles do jogador. O resto do jogo só conhece o que ler() devolve;
-// o toque do celular entra aqui no futuro, sem mudar mais nada.
+// o toque do celular (js/toque.js) vira os mesmos comandos das teclas.
+
+import { criarToque } from './toque.js';
 
 const ACOES = {
     ArrowLeft: 'esquerda',
@@ -12,7 +14,9 @@ const ACOES = {
     KeyP: 'pausar',
 };
 
-export function criarControles(alvo = window) {
+// tela: onde os dedos valem; sem ela, só as teclas. relogio e lugar: os do js/toque.js.
+export function criarControles(alvo = window, tela = null, { relogio, lugar } = {}) {
+    const toque = tela && criarToque(tela, relogio, lugar);
     const apertadas = new Set();
     const tocadas = new Set();           // desde a última leitura: o toque mais curto que um quadro também conta
     let pular = false;
@@ -40,6 +44,7 @@ export function criarControles(alvo = window) {
     alvo.addEventListener('blur', () => {
         apertadas.clear();
         tocadas.clear();
+        toque?.soltar();
         [pular, abaixou, recomecar, pausar] = [false, false, false, false];
     });
 
@@ -47,11 +52,12 @@ export function criarControles(alvo = window) {
         // direcao: -1 esquerda, 0, 1 direita. abaixar: verdadeiro enquanto apertado. pular, abaixou, recomecar e pausar: verdadeiros uma vez por toque.
         ler() {
             const vale = acao => Number(apertadas.has(acao) || tocadas.has(acao));
+            const dedos = toque?.ler();
             const comandos = {
-                direcao: vale('direita') - vale('esquerda'),
-                abaixar: vale('abaixar') > 0,
-                pular,
-                abaixou,
+                direcao: vale('direita') - vale('esquerda') || (dedos?.direcao ?? 0),
+                abaixar: vale('abaixar') > 0 || Boolean(dedos?.abaixar),
+                pular: pular || Boolean(dedos?.pular),
+                abaixou: abaixou || Boolean(dedos?.abaixou),
                 recomecar,
                 pausar,
             };
