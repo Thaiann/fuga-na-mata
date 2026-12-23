@@ -208,7 +208,7 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 9B: README e versão final no github.io.** README revisado, com prints em `docs/imagens/` e lista de funcionalidades; envio da `main`, com o ok do usuário na hora; conferência no celular dele. README pronto em 23/12/2026; faltam o envio da `main` e a conferência no celular.
+- [x] **Etapa 9B: README e versão final no github.io.** Entregou o README com imagens em `docs/imagens/` e lista de funcionalidades, e a versão final no ar (23/12/2026). No celular do usuário: 78 quadros por segundo em 1min27, com a noite no caminho, sem engasgos nem travadas; não precisou otimizar.
   - Pronto quando: o README tem os prints, e a versão final abre e se joga pelo github.io no PC e no celular do usuário. No celular, uma partida com `?medir` confirma a fluidez; só se otimiza se a média ficar abaixo de 55 quadros por segundo ou se ele sentir travar.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: P (trabalho) / P (uso do plano).
