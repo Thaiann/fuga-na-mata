@@ -15,16 +15,17 @@ Arquivo novo entra aqui, com uma linha.
   - `js/gravador.js`: modo de teste ligado por `?gravar` no endereço: resume cada partida (batidas, teclas, quadros lentos) para ajustar a dificuldade, com o botão "Copiar dados".
   - `js/controles.js`: teclas viram comandos (`direcao`, `pular` e `recomecar`); o toque do celular entra aqui no futuro.
   - `js/cena.js`: desenho em 3D no estilo HD-2D: horizonte, luz, chão em pedaços, obstáculos, câmera e bichos.
-  - `js/hd2d.js`: o estilo HD-2D: modelo 3D que vira sprite de pixel art, e a lente (desfoque, brilho, cores e bordas).
+  - `js/hd2d.js`: o estilo HD-2D: modelo 3D que vira pixel art (animado, para os bichos; parado, para a floresta), e a lente (desfoque, brilho, cores e bordas).
   - `js/nitidez.js`: a resolução do desenho, que cai se os quadros demorarem e volta quando se firmam.
-  - `js/bosque.js`: o material do chão, o horizonte (serra e céu) e a floresta. O jogo usa os dois primeiros; a floresta só aparece no `estilo.html` até a etapa 4B.
+  - `js/bosque.js`: o material do chão, o horizonte (serra e céu) e os modelos 3D das plantas e pedras.
+  - `js/floresta.js`: a floresta em pixel art: fotografa os modelos do `bosque.js` e planta árvores, moitas, pedras, capim e flores ao longo da pista. As quantidades e distâncias ficam no topo.
   - `js/texturas.js`: texturas desenhadas em código (grama, terra, casca, folhas, céu).
   - `js/modelagem.js`: peças comuns dos bichos: corpo arredondado com ossos, tubos, olhos e pose das pernas.
   - `js/cervo.js` e `js/onca.js`: os modelos e as poses (correr, pular; o cervo também fica tonto).
   - `js/perseguicao.js`: onde a onça aparece conforme a distância e o salto dela sobre os obstáculos. Só números, sem desenho.
   - `js/placar.js`: o que fica por cima do desenho: tempo, velocidade, corações, recorde, medidor da onça e aviso de captura.
-  - `js/obstaculos-provisorios.js`: obstáculos e bichos de formas simples, até a etapa 4B.
-- Páginas de conferência, fora do jogo: `modelos.html` (`js/modelos.js`, `css/modelos.css`), para ver os bichos de perto, e `estilo.html` (`js/estilo.js`), com a floresta em movimento.
+  - `js/obstaculos-provisorios.js`: obstáculos e bichos de formas simples, até a etapa 4C.
+- Páginas de conferência, fora do jogo: `modelos.html` (`js/modelos.js`, `css/modelos.css`), para ver os bichos de perto, e `estilo.html` (`js/estilo.js`), um passeio pela floresta do jogo, sem obstáculos nem onça.
 - `bibliotecas/three/`: Three.js 0.188 (`build/` do pacote oficial do npm, sem mudanças) e o `LICENSE` dele, que precisa ficar junto.
 - `testes.html`: mini executor de testes, sem dependências. Carrega os arquivos de `testes/` que estão na lista `ARQUIVOS`.
 - `testes/`: um arquivo de testes por assunto.
@@ -42,6 +43,7 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/testador-etapa-3c.js`: escapar do bicho pulando ou só desviando, de qualquer saída e velocidade, e o salto da onça sem tranco.
   - `testes/testador-etapa-3d.js`: até os 5 minutos: passagem, colisão, bichos, pista esticada, morros que escondem e o salto da onça.
   - `testes/testador-etapa-3e.js`: a terceira batida em quadros longos e na grama, a tontura no último coração e o placar de verdade em duas partidas.
+  - `testes/floresta.js`: árvore, moita e pedra nunca nascem onde o cervo corre, e a mesma pista tem a mesma floresta.
   - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão nem obstáculos entre partidas (a aparência é da prova visual).
 - `ferramentas/`: scripts de apoio.
   - `ferramentas/rodar-testes.ps1`: abre o `testes.html` no Chrome sem janela e mostra o resultado (0 = ok, 1 = falhou, 2 = não deu para rodar).

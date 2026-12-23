@@ -1,4 +1,4 @@
-// Obstáculos provisórios, de formas simples. A arte final vem na etapa 4B.
+// Obstáculos provisórios, de formas simples. A arte final vem na etapa 4C.
 
 import {
     BoxGeometry, CircleGeometry, CylinderGeometry, DodecahedronGeometry, Group, Mesh, MeshLambertMaterial,

@@ -93,10 +93,22 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 4B: floresta e obstáculos.** Cenário dos lados da trilha e obstáculos com a arte final, no estilo HD-2D (era a etapa 6; veio para antes da abertura com o ok do usuário).
-  - Pronto quando: árvores, mato, flores, bichos e obstáculos finais aparecem na pista sorteada, a cerca de 60 quadros por segundo no PC do usuário; os testes passam, e o console fica sem erros em 375 e 1280 px.
+- [x] **Etapa 4B: floresta em pixel art no jogo.** Entregou a floresta e o chão no traço dos bichos, na pista sorteada, sem mudança súbita e com a vista aberta nas curvas fechadas. Pedido: árvores, moitas, pedras, capim, flores e chão no traço do cervo e da onça, na pista sorteada (escolha do usuário depois do teste no `estilo.html`).
+  - Pronto quando:
+    - a floresta aparece na pista sorteada, e nada muda de forma nem surge de repente;
+    - o jogo roda a cerca de 60 quadros por segundo no PC do usuário, também em alta velocidade;
+    - os obstáculos continuam visíveis a tempo;
+    - o usuário jogou e aprovou;
+    - os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 4C: obstáculos e bichos em pixel art.** Galho, laguinho e pedra no mesmo traço, sem mudar o tamanho que bate; coelho em pixel art, com as orelhas mais próximas da altura que bate; bichinhos dos lados da trilha.
+  - Pronto quando: tudo isso aparece na pista, a cerca de 60 quadros por segundo no PC do usuário; o usuário jogou e aprovou; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / M (uso do plano).
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.

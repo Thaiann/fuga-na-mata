@@ -1,6 +1,6 @@
 // Texturas do cenário, pintadas em código. As de chão, casca e pedra se repetem sem emenda.
 
-import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from '../bibliotecas/three/three.module.js';
+import { CanvasTexture, NearestFilter, RepeatWrapping, SRGBColorSpace } from '../bibliotecas/three/three.module.js';
 
 export function criarSorteio(semente) {
     let a = semente >>> 0;
@@ -62,6 +62,24 @@ function virarTextura(tela, repete = true) {
     textura.anisotropy = 8;
     if (repete) textura.wrapS = textura.wrapT = RepeatWrapping;
     return textura;
+}
+
+// A mesma textura com poucos pontos quadrados e poucos tons, como nos bichos.
+export function pixelar(textura, lado, tons = 9) {
+    const [tela, ctx] = criarTela(lado);
+    ctx.imageSmoothingEnabled = false;       // a média dos pontos apagaria as folhas do capim e as pedrinhas
+    ctx.drawImage(textura.image, 0, 0, lado, lado);
+    const imagem = ctx.getImageData(0, 0, lado, lado);
+    const { data } = imagem;
+    for (let q = 0; q < data.length; q += 4) {
+        const luz = Math.max(data[q], data[q + 1], data[q + 2], 1);
+        const escala = Math.round(luz / 255 * tons) / tons * 255 / luz;
+        for (let c = 0; c < 3; c++) data[q + c] *= escala;
+    }
+    ctx.putImageData(imagem, 0, 0);
+    const nova = virarTextura(tela);
+    nova.magFilter = NearestFilter;
+    return nova;
 }
 
 const rgb = hexadecimal => [hexadecimal >> 16, hexadecimal >> 8 & 255, hexadecimal & 255];
@@ -175,13 +193,15 @@ export function texturaDeRuido() {
 }
 
 // Um ramo cheio de folhas, em fundo transparente.
+// Folhas graúdas, para ainda parecerem folhas em pixel art.
 export function texturaDeFolhas() {
     const [tela, ctx] = criarTela(256);
     const sortear = criarSorteio(61);
-    for (let i = 0; i < 190; i++) {
+    const quantas = 46;
+    for (let i = 0; i < quantas; i++) {
         const [angulo, longe] = [sortear(0, Math.PI * 2), Math.sqrt(sortear()) * 100];
-        const tamanho = sortear(11, 20);
-        const luz = 34 + i / 190 * 40 + sortear(-7, 7);
+        const tamanho = sortear(23, 42);
+        const luz = 34 + i / quantas * 40 + sortear(-7, 7);
         ctx.save();
         ctx.translate(128 + Math.cos(angulo) * longe, 128 + Math.sin(angulo) * longe);
         ctx.rotate(angulo + sortear(-0.9, 0.9));
@@ -256,31 +276,5 @@ export function texturaDeCeu() {
             }
         }
     }
-    return virarTextura(tela, false);
-}
-
-// Mancha redonda e macia (partículas) e facho de luz que some nas bordas.
-export function texturaDeBrilho() {
-    const [tela, ctx] = criarTela(64);
-    const brilho = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    brilho.addColorStop(0, 'rgba(255, 255, 255, 1)');
-    brilho.addColorStop(0.3, 'rgba(255, 255, 255, 0.6)');
-    brilho.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = brilho;
-    ctx.fillRect(0, 0, 64, 64);
-    return virarTextura(tela, false);
-}
-
-export function texturaDeFacho() {
-    const [tela, ctx] = criarTela(128, 256);
-    const imagem = ctx.createImageData(128, 256);
-    const ruido = criarRuido(91, 5, 3);
-    for (let y = 0, q = 0; y < 256; y++) for (let x = 0; x < 128; x++, q += 4) {
-        const lados = Math.sin(x / 127 * Math.PI) ** 2;
-        const pontas = Math.sin(Math.min(1, y / 255) * Math.PI) ** 0.8;
-        const valor = lados * pontas * (0.35 + ruido(x / 128, 0.3) * 0.9) * 255;
-        imagem.data.set([valor, valor, valor, 255], q);
-    }
-    ctx.putImageData(imagem, 0, 0);
     return virarTextura(tela, false);
 }

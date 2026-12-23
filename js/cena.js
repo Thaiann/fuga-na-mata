@@ -8,6 +8,7 @@ import {
 import { criarHorizonte, materialDoChao } from './bosque.js';
 import { criarModeloDoCervo } from './cervo.js';
 import { criarLente, criarSprite } from './hd2d.js';
+import { criarFloresta } from './floresta.js';
 import { criarNitidez } from './nitidez.js';
 import { criarFabricaDeObstaculos } from './obstaculos-provisorios.js';
 import { criarModeloDaOnca } from './onca.js';
@@ -70,6 +71,15 @@ function vertice(linha, coluna, s) {
         linha.y + colina,
         linha.z + Math.sin(linha.rumo) * perto,
     );
+}
+
+// Ponto do terreno a tantos metros do centro, na altura exata do chão desenhado.
+export function lugarNoChao(pista, s, lateral, afunda = 0) {
+    const linha = pista.ponto(Math.max(0, s));
+    const c = COLUNAS.findIndex(coluna => coluna >= lateral);
+    const [de, ate] = [COLUNAS[c - 1], COLUNAS[c]];
+    const lugar = vertice(linha, de, s).lerp(vertice(linha, ate, s), (lateral - de) / (ate - de));
+    return { x: lugar.x, y: lugar.y - afunda, z: lugar.z };
 }
 
 function criarPedaco(pista, numero, material) {
@@ -151,6 +161,8 @@ export function criarCena(canvas) {
     let fase = 0;                        // das pernas, em radianos
 
     const materialChao = materialDoChao(MEIA_LARGURA, 0.45);
+    const floresta = criarFloresta(renderizador);
+    cena.add(floresta.grupo);
     const pedacos = new Map();
     const fabrica = criarFabricaDeObstaculos();
     const obstaculosDesenhados = new Map();
@@ -166,6 +178,7 @@ export function criarCena(canvas) {
         cena.remove(...obstaculosDesenhados.values());
         pedacos.clear();
         obstaculosDesenhados.clear();
+        floresta.limpar(novaPista);
         [pista, obstaculos] = [novaPista, novosObstaculos];
         abertura = 0;
         onca.esconder();
@@ -302,6 +315,7 @@ export function criarCena(canvas) {
         tempo += dt;
         atualizarNevoa(visao);
         atualizarChao(cervo.s, visao);
+        floresta.atualizar(cervo.s, visao, pista, (...onde) => lugarNoChao(pista, ...onde));
         atualizarObstaculos(cervo.s, visao);
         onca.atualizar(cervo, distancia, obstaculos, dt);
         atualizarCamera(cervo, chao);

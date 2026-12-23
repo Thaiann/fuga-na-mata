@@ -101,13 +101,25 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 
 ## Estilo do jogo (etapa 4, 23/12/2026)
 
-- **Visual HD-2D, inspirado no Dragon Quest III HD-2D Remake:** só os bichos são pixel art com contorno; o cenário é 3D detalhado, com sombra, brilho, névoa, bordas escuras e desfoque de miniatura. Porquê: escolha do usuário; o filtro de pixel na tela inteira foi reprovado. Tudo é criado em código, sem arte de terceiros.
+- **Visual HD-2D, inspirado no Dragon Quest III HD-2D Remake:** os bichos (e, desde a 4B, a floresta e o chão) são pixel art com contorno, num cenário com sombra, brilho, névoa, bordas escuras e desfoque de miniatura. Porquê: escolha do usuário; o filtro de pixel na tela inteira foi reprovado. Tudo é criado em código, sem arte de terceiros.
 - **Os bichos são modelos 3D desenhados pequenos (120 pontos, 14 vezes por segundo) e mostrados como sprite.** Porquê: dá o aspecto de pixel art em qualquer ângulo e pose, sem desenhar quadro a quadro. O corpo e os chifres do modelo fazem a sombra.
 - **Só o cervo fica tonto.** Porquê: decisão do usuário; a onça nunca bate, ela salta os obstáculos.
 - **Câmera a 11 m (eram 6), com ângulo de 46 graus (eram 68).** Porquê: é o que dá o ar de maquete. O obstáculo longe aparece ~1,6 vez maior que antes; regras, névoa e velocidade não mudaram.
 - **Pouco desfoque ao longe no jogo.** Porquê: os obstáculos precisam aparecer a tempo.
 - **Alvo de ~60 quadros por segundo no computador do usuário (vídeo integrado).** O desenho tem um teto de ~850 mil pontos, e a nitidez cai sozinha se os quadros demorarem e volta aos poucos quando eles se firmam. Porquê: a primeira versão do estilo ficou lenta no computador dele.
-- **Aviso de "Carregando…" na abertura (~2 s no computador do usuário).** Porquê: texturas e bichos são calculados em código antes do primeiro quadro; sem o aviso, pareceria travado.
+- **Aviso de "Carregando…" na abertura (~2 s no computador do usuário; ~2,7 s desde a etapa 4B, com a floresta).** Porquê: texturas e bichos são calculados em código antes do primeiro quadro; sem o aviso, pareceria travado.
 - **As pernas têm um ritmo máximo.** Porquê: seguindo a velocidade, virariam um borrão.
 - **Com "menos movimento" ligado no sistema, a tontura balança menos e as estrelinhas não giram.** Porquê: acessibilidade.
 - **Etapa 4 dividida em 4 e 4B (floresta e obstáculos, antiga 6), antes da abertura.** Porquê: o usuário quis o estilo no jogo todo, e a floresta é a maior parte dele.
+
+## Floresta em pixel art (etapa 4B, 23/12/2026)
+
+- **Árvores, moitas, pedras, capim, flores e chão no traço do cervo e da onça.** Porquê: escolha do usuário, depois de comparar com a floresta 3D detalhada no `estilo.html`; ela também pesava mais no computador dele.
+- **Cada planta é uma figura plana, a mesma de perto e de longe.** Porquê: na versão anterior, a troca da foto pela árvore 3D fazia as árvores mudarem de forma de repente.
+- **As plantas nascem além da névoa.** Porquê: nada pode surgir de repente.
+- **Árvore, moita e pedra só a partir de ~11,5 m do centro da trilha.** Porquê: o cervo chega a 10 m, e pedra perto da beira pareceria obstáculo; as do cenário também são pequenas e têm musgo.
+- **Nas curvas fechadas, nenhuma árvore ou moita fica na linha de visão de ~1,1 s à frente.** Porquê: do lado de dentro da curva, elas tapariam os obstáculos.
+- **Só as árvores da beira, perto do cervo, fazem sombra.** Porquê: o usuário pediu menos sombras, e elas pesam.
+- **A mesma pista tem sempre a mesma floresta.** Porquê: `?semente=` repete tudo, para conferir um defeito.
+- **Faixas do chão mais fortes.** Porquê: sumiam no meio dos pontos do pixel art, e são elas que dão a sensação de velocidade.
+- **Etapa 4B dividida em 4B (floresta) e 4C (obstáculos e bichos).** Porquê: o usuário testa a fluidez antes de os obstáculos mudarem.

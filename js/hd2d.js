@@ -3,7 +3,7 @@
 // 2) criarLente soma brilho, desfoque de perto e de longe, cores vivas e bordas escurecidas.
 
 import {
-    DepthTexture, DirectionalLight, HalfFloatType, HemisphereLight, LinearFilter, Mesh,
+    DepthTexture, DirectionalLight, HalfFloatType, HemisphereLight, LinearFilter, LinearMipmapLinearFilter, Mesh,
     NearestFilter, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderTarget,
 } from '../bibliotecas/three/three.module.js';
 
@@ -15,15 +15,45 @@ const QUADROS = 14;                      // desenhos por segundo, como numa anim
 
 const passar = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
+// O traço comum a tudo que é pixel art: tons em degraus, como numa paleta pequena, e contorno por fora e por dentro.
+// Espera os uniforms imagem e fundura, e o varying vUv. salto: metros de fundura que já pedem contorno por dentro.
+const tracoDePixel = ({ largura, altura, alcance, salto, contorno, dentro }) => `
+    uniform sampler2D imagem; uniform sampler2D fundura; varying vec2 vUv;
+    const vec2 p = vec2(1.0 / ${largura}.0, 1.0 / ${altura}.0);
+    vec4 ler(vec2 d) { return texture2D(imagem, vUv + d * p); }
+    float longe(vec2 d) { return texture2D(fundura, vUv + d * p).r * ${alcance.toFixed(1)}; }
+    void main() {
+        vec4 c = ler(vec2(0.0));
+        vec4 vizinho = max(max(ler(vec2(1.0, 0.0)), ler(vec2(-1.0, 0.0))), max(ler(vec2(0.0, 1.0)), ler(vec2(0.0, -1.0))));
+        if (c.a < 0.5 && vizinho.a < 0.5) discard;
+        vec3 tinta;
+        if (c.a < 0.5) {
+            tinta = vizinho.rgb * ${contorno} + vec3(0.006, 0.003, 0.006);
+        } else {
+            vec3 s = pow(clamp(c.rgb, 0.0, 1.0), vec3(1.0 / 2.2));
+            float luz = max(max(s.r, s.g), max(s.b, 0.001));
+            s *= (floor(luz * 8.0 + 0.5) / 8.0) / luz;
+            tinta = pow(s, vec3(2.2));
+            // Contorno por dentro: perna na frente da barriga, cabeça na frente do corpo.
+            float d = longe(vec2(0.0));
+            float degrau = max(max(d - longe(vec2(1.0, 0.0)), d - longe(vec2(-1.0, 0.0))), max(d - longe(vec2(0.0, 1.0)), d - longe(vec2(0.0, -1.0))));
+            if (degrau > ${salto.toFixed(2)}) tinta *= ${dentro.toFixed(2)};
+        }
+        gl_FragColor = vec4(tinta, 1.0);
+    }`;
+
+const luzesDoEstudio = () => {
+    const sol = new DirectionalLight(0xfff0d8, 1.9);
+    sol.position.set(-0.7, 1, 0.45);
+    return [new HemisphereLight(0xf2f8ff, 0xa08a78, 1.7), sol];
+};
+
 export function criarSprite(modelo) {
     const alvo = new WebGLRenderTarget(PONTOS, PONTOS, {
         type: HalfFloatType, minFilter: NearestFilter, magFilter: NearestFilter, depthTexture: new DepthTexture(PONTOS, PONTOS),
     });
     const estudio = new Scene();
-    estudio.add(new HemisphereLight(0xf2f8ff, 0xa08a78, 1.7));
-    const sol = new DirectionalLight(0xfff0d8, 1.9);
-    sol.position.set(-0.7, 1, 0.45);
-    estudio.add(sol);
+    estudio.add(...luzesDoEstudio());
     const camera = new OrthographicCamera(-LADO / 2, LADO / 2, LADO / 2, -LADO / 2, 0.1, VISTA * 2);
 
     const figura = new Mesh(new PlaneGeometry(LADO, LADO), new ShaderMaterial({
@@ -32,31 +62,9 @@ export function criarSprite(modelo) {
             fundura: { value: alvo.depthTexture },
         },
         vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-        fragmentShader: `
-            uniform sampler2D imagem; uniform sampler2D fundura; varying vec2 vUv;
-            const float p = 1.0 / ${PONTOS}.0;
-            vec4 ler(vec2 d) { return texture2D(imagem, vUv + d * p); }
-            float longe(vec2 d) { return texture2D(fundura, vUv + d * p).r * ${(VISTA * 2).toFixed(1)}; }
-            void main() {
-                vec4 c = ler(vec2(0.0));
-                vec4 vizinho = max(max(ler(vec2(1.0, 0.0)), ler(vec2(-1.0, 0.0))), max(ler(vec2(0.0, 1.0)), ler(vec2(0.0, -1.0))));
-                if (c.a < 0.5 && vizinho.a < 0.5) discard;
-                vec3 tinta;
-                if (c.a < 0.5) {
-                    tinta = vizinho.rgb * vec3(0.05, 0.035, 0.05) + vec3(0.006, 0.003, 0.006);
-                } else {
-                    // Tons em degraus, como numa paleta pequena.
-                    vec3 s = pow(clamp(c.rgb, 0.0, 1.0), vec3(1.0 / 2.2));
-                    float luz = max(max(s.r, s.g), max(s.b, 0.001));
-                    s *= (floor(luz * 8.0 + 0.5) / 8.0) / luz;
-                    tinta = pow(s, vec3(2.2));
-                    // Contorno por dentro: perna na frente da barriga, cabeça na frente do corpo.
-                    float d = longe(vec2(0.0));
-                    float salto = max(max(d - longe(vec2(1.0, 0.0)), d - longe(vec2(-1.0, 0.0))), max(d - longe(vec2(0.0, 1.0)), d - longe(vec2(0.0, -1.0))));
-                    if (salto > 0.2) tinta *= 0.22;
-                }
-                gl_FragColor = vec4(tinta, 1.0);
-            }`,
+        fragmentShader: tracoDePixel({
+            largura: PONTOS, altura: PONTOS, alcance: VISTA * 2, salto: 0.2, contorno: 'vec3(0.05, 0.035, 0.05)', dentro: 0.22,
+        }),
     }));
 
     // Na cena, o modelo 3D fica invisível e só faz a sombra: assim ela tem o formato e o movimento certos.
@@ -117,6 +125,47 @@ export function criarSprite(modelo) {
     }
 
     return { figura, atualizar, mostrar };
+}
+
+// Coisa parada (árvore, pedra, moita) em pixel art, com os pontos do mesmo tamanho dos do cervo.
+// É desenhada uma vez só; devolve a textura. largura e altura em metros; base: metros abaixo do chão.
+export function fotografarEmPixel(renderizador, modelo, { largura, altura, base = 0.2, salto = 0.5, contorno = 'vec3(0.05, 0.035, 0.05)', dentro = 0.4 }) {
+    const [LONGE, INCLINACAO] = [40, 0.14];
+    const pontos = [largura, altura].map(lado => Math.round(lado * PONTOS / LADO));
+    const crua = new WebGLRenderTarget(...pontos, {
+        type: HalfFloatType, minFilter: NearestFilter, magFilter: NearestFilter, depthTexture: new DepthTexture(...pontos),
+    });
+    // De longe a média dos pontos evita que a figura cintile; de perto, os pontos ficam quadrados.
+    const pronta = new WebGLRenderTarget(...pontos, {
+        type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: NearestFilter, depthBuffer: false,
+    });
+    const estudio = new Scene();
+    estudio.add(...luzesDoEstudio(), modelo);
+    const camera = new OrthographicCamera(-largura / 2, largura / 2, altura / 2, -altura / 2, 0.1, LONGE * 2);
+    const meio = altura / 2 - base;
+    camera.position.set(0, meio + Math.sin(INCLINACAO) * LONGE, Math.cos(INCLINACAO) * LONGE);
+    camera.lookAt(0, meio, 0);
+
+    const tela = new Scene();
+    const folha = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
+        uniforms: { imagem: { value: crua.texture }, fundura: { value: crua.depthTexture } },
+        vertexShader: passar, depthTest: false, depthWrite: false,
+        fragmentShader: tracoDePixel({ largura: pontos[0], altura: pontos[1], alcance: LONGE * 2, salto, contorno, dentro }),
+    }));
+    folha.frustumCulled = false;
+    tela.add(folha);
+
+    renderizador.setClearColor(0x000000, 0);
+    for (const [alvo, cena, olho] of [[crua, estudio, camera], [pronta, tela, new OrthographicCamera()]]) {
+        renderizador.setRenderTarget(alvo);
+        renderizador.clear();
+        renderizador.render(cena, olho);
+    }
+    renderizador.setRenderTarget(null);
+    crua.dispose();
+    folha.geometry.dispose();
+    folha.material.dispose();
+    return pronta.texture;
 }
 
 // fundoMacio: o quanto o que está longe perde o foco (0 a 1).
