@@ -48,7 +48,8 @@ export const ATRAS_DA_ONCA = { s: INICIO - 5.5, lateral: 0.7, altura: 3.6 };
 export const TCHIBUM = 2.25;             // a onça escorrega para dentro do laguinho
 export const SACUDIDA = [2.65, 3.6];     // e sai dele se sacudindo
 export const [LAGUINHO] = ENFEITES;
-const BOTE = [1.2, 2.1];
+export const BOTE = [1.2, 2.1];
+export const REBOLADO_DO_BOTE = 0.3;     // ela se ajeita na moita
 const ESCORREGAO = 0.6;
 const POUSO = INICIO + 0.6;              // onde o cervo estava
 const PULINHO = [1.28, DISPARADA];       // do cervo, no lugar, quando a vê
@@ -85,7 +86,7 @@ export function assustar(t, antes, corrido = 0) {
             rumo: ONCA.rumo * (1 - escorregou),
             altura: antes.altura * (1 - suave([0, 0.35], t)) + 1.9 * arco(BOTE, t),
             subida: 1 - 2 * noBote,
-            rebolado: Math.max(antes.rebolado * (1 - suave([0, 0.3], t)), suave([0.3, 0.5], t) - suave([1.05, BOTE[0]], t)),
+            rebolado: Math.max(antes.rebolado * (1 - suave([0, 0.3], t)), suave([REBOLADO_DO_BOTE, 0.5], t) - suave([1.05, BOTE[0]], t)),
             mergulho: suave([BOTE[1] - 0.05, TCHIBUM], t) - suave([2.5, 2.7], t),
             sacudida: suave([SACUDIDA[0], SACUDIDA[0] + 0.1], t) - suave([SACUDIDA[1] - 0.2, SACUDIDA[1]], t),
         },

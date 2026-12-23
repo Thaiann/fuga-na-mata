@@ -19,7 +19,7 @@ import { criarModeloDaOnca } from './onca.js';
 import { criarPerseguicao, rastroDaOnca } from './perseguicao.js';
 import { MEIA_LARGURA, PASSO, RUMO_MAXIMO } from './pista.js';
 import { criarRespingo } from './respingo.js';
-import { VELOCIDADE_INICIAL, visaoEm } from './ritmo.js';
+import { passadasPorSegundo, VELOCIDADE_INICIAL, visaoEm } from './ritmo.js';
 
 // O terreno vai bem além da névoa, também para trás: com a trilha virada e o ângulo aberto,
 // a borda dele fica mais perto da câmera. A névoa próxima faz os obstáculos surgirem ~3,4 s antes
@@ -52,9 +52,6 @@ const FUNDO_MACIO = 0.15;                // pouco desfoque longe: os obstáculos
 
 const SOL = new Vector3(-26, 38, 10);    // de onde vem a luz, em relação ao cervo: não muda ao longo do dia, para a sombra não tremer
 const SOMBRA = { alcance: 34, pontos: 1024 };
-
-// As pernas seguem a velocidade só até certo ponto: além dele, virariam um borrão.
-const PASSADAS = { minimo: 1.4, maximo: 3.1, porVelocidade: 0.035 };     // por segundo
 
 // Colunas do chão, do centro para fora. Até PERTO, a linha é perpendicular à trilha;
 // depois segue o eixo x, para o chão não dobrar sobre si mesmo nas curvas.
@@ -368,8 +365,7 @@ export function criarCena(canvas) {
     function atualizarCervo(partida, chao, dt, papel) {
         const { cervo } = partida;
         const andando = Math.min(1, cervo.velocidade / 12) * (partida.capturado ? 0 : 1);
-        const passadas = Math.min(PASSADAS.maximo, PASSADAS.minimo + cervo.velocidade * PASSADAS.porVelocidade);
-        fase += dt * passadas * Math.PI * 2 * andando;
+        fase += dt * passadasPorSegundo(cervo.velocidade) * Math.PI * 2 * andando;
         agachado += (Number(cervo.abaixado) - agachado) * (1 - Math.exp(-RAPIDEZ_AO_ABAIXAR * dt));
         const calmo = menosMovimento.matches;
         const desvio = Math.atan2(cervo.velocidadeLateral, Math.max(cervo.velocidade, 8));

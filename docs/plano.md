@@ -186,13 +186,21 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 8: som.** Música e efeitos criados em código.
-  - Pronto quando: música, floresta e efeitos reagem ao jogo, com botão de mudo.
+- [x] **Etapa 8A: efeitos, floresta e mudo.** Entregou um som para cada acontecimento do jogo, a mata de dia e de noite, e o botão de mudo (com a tecla M), tudo criado em código (dividida da antiga etapa 8, com o ok do usuário). Aprovada de ouvido no PC; falta ouvir no celular.
+  - Pronto quando: cada acontecimento tem seu som, a floresta muda do dia para a noite, o mudo funciona e fica salvo, os testes passam e o usuário aprova de ouvido no PC e no celular.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim (botão de mudo).
+- [ ] **Etapa 8B: música e volta à tela inicial.** Tema próprio, criado em código, calmo na tela inicial; acelera e ganha instrumentos com a onça perto, fica mais suave à noite e tem um final curto na captura.
+  - Botão "Tela inicial" na pausa e na captura (pedido do usuário): a cena do laguinho recomeça, com o recorde atualizado, e "Jogar" mostra o susto de novo. Sair pela pausa abandona a partida, que não conta para o recorde.
+  - Pronto quando: a música toca sem emenda, reage à onça e à noite, obedece ao mudo e à pausa; o botão volta à tela inicial, com a música dela, e cabe no celular pequeno sem cobrir o cervo nem o placar; os testes passam e o usuário aprova de ouvido.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim (botão "Tela inicial").
 - [ ] **Etapa 9: acabamento e versão final.** Ajuste da dificuldade, desempenho, README e a versão final no github.io (a primeira sai na 5C).
   - Pronto quando: a dificuldade foi ajustada com o usuário, o jogo roda fluido no PC e no celular dele, o README tem prints e a versão final abre e se joga pelo github.io nos dois.
   - Teto: no máximo 3 tentativas para o mesmo erro.

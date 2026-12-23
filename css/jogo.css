@@ -63,8 +63,8 @@ body {
     height: 100cqh;
 }
 
-/* Madeira: a plaquinha do placar, os cartões, o botão de pausa e as frases da tela inicial. */
-.placar, .aviso, .pausar, .convite p {
+/* Madeira: a plaquinha do placar, os cartões, os botões de pausa e de som e as frases da tela inicial. */
+.placar, .aviso, .pausar, .som, .convite p {
     border: 3px solid #2a1408;
     border-radius: 10px;
     color: #fff6dc;
@@ -183,8 +183,8 @@ body {
     content: "· ";
 }
 
-/* Sem o jogo, a tela inicial não pode receber o foco por baixo do aviso. */
-body:has(.erro:not([hidden])) .inicio {
+/* Sem o jogo, a tela inicial e o botão de som não podem receber o foco por baixo do aviso. */
+body:has(.erro:not([hidden])) :is(.inicio, .som) {
     display: none;
 }
 
@@ -198,7 +198,7 @@ body:has(.erro:not([hidden])) .inicio {
     }
 }
 
-.pausar {
+.pausar, .som {
     position: fixed;
     top: calc(12px + var(--recorte));
     left: 12px;
@@ -208,11 +208,31 @@ body:has(.erro:not([hidden])) .inicio {
     cursor: pointer;
 }
 
-.pausar:hover, .botao:hover {
+/* Ao lado da pausa; na tela inicial, no lugar dela. Não anda ao pausar: um segundo toque ali desligaria o som. */
+.som {
+    left: 68px;
+}
+
+.inicio:not([hidden]) ~ .som {
+    left: 12px;
+}
+
+.som .ligado, .som .desligado {
+    fill: none;
+    stroke: #fff6dc;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}
+
+.som[aria-pressed=true] .desligado, .som[aria-pressed=false] .ligado {
+    display: none;
+}
+
+.pausar:hover, .som:hover, .botao:hover {
     filter: brightness(1.12);
 }
 
-.pausar svg {
+.pausar svg, .som svg {
     display: block;
     fill: #fff6dc;
 }
@@ -514,7 +534,7 @@ body:has(.aviso:not([hidden])) .cara-da-onca {
     background: linear-gradient(#f3dcae, #d3a468);
 }
 
-.botao:focus-visible, .pausar:focus-visible {
+.botao:focus-visible, .pausar:focus-visible, .som:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 3px;
 }

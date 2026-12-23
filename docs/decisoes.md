@@ -223,3 +223,16 @@ Os números ficam em `js/ceu.js`.
 - **As figuras planas são escurecidas por uma cor que as multiplica.** Porquê: elas não recebem a luz da cena; só o chão e o laguinho recebem.
 - **A direção da luz não muda, só a cor e a força.** Porquê: com o sol andando, as sombras tremeriam.
 - **A lua nasce por trás da serra e se põe ali.** Porquê: aparecendo aos poucos no lugar, ela ficava como um fantasma no pôr do sol.
+
+## Som: efeitos, floresta e mudo (etapa 8A, 23/12/2026)
+
+- **Etapa 8 dividida em 8A (efeitos, floresta e mudo) e 8B (música).** Porquê: a música depende muito do gosto do usuário, e ele a julga separada.
+- **Web Audio, que já vem no navegador, sem biblioteca.** Porquê: os sons são simples. O Tone.js também cria som, mas seria mais uma biblioteca para carregar; o Howler.js serve para tocar arquivos prontos, e o projeto não usa nenhum. Fontes: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices, https://tonejs.github.io/ e https://github.com/goldfire/howler.js
+- **O som só começa no primeiro clique, toque ou tecla.** Porquê: é regra dos navegadores.
+- **A coruja pia ~1,3 s antes de chegar, e a onça rosna mais vezes quanto mais perto.** Porquê: o som avisa do perigo. Os dois já estão à vista nessa hora, e as regras não mudaram.
+- **Cada obstáculo tem a sua batida, e todas terminam no mesmo "tóin" de tontura.** Porquê: tom de comédia.
+- **O galope segue as pernas do desenho, que têm um ritmo máximo.** Porquê: som e imagem andam juntos.
+- **Na pausa só soam os botões e a contagem; fora da janela, nada.** Porquê: quem pausa quer silêncio.
+- **O botão de som fica ao lado da pausa (na tela inicial, no canto) e não anda quando o jogo pausa.** Porquê: um segundo toque no mesmo lugar desligaria o som sem querer.
+- **O mudo fica salvo no navegador.** Porquê: quem joga sem som não precisa desligar de novo.
+- **Se o áudio falhar, o jogo segue sem som.** Porquê: o jogo não pode parar por isso.

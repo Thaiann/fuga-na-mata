@@ -28,3 +28,7 @@ export const visaoEm = s => Math.max(VISAO_MINIMA, velocidadeDaTrilha(s) * SEGUN
 // Acima da velocidade de referência, curvas e morros esticam junto com ela: continuam durando
 // o mesmo tempo. Sem isso, passariam rápido demais para a curva puxar o cervo.
 export const escalaDaPista = s => Math.max(1, velocidadeDaTrilha(s) / VELOCIDADE_DE_REFERENCIA);
+
+// Passadas do cervo por segundo: seguindo a velocidade sem teto, as pernas virariam um borrão. O desenho e o som do galope as usam.
+const PASSADAS = { minimo: 1.4, maximo: 3.1, porVelocidade: 0.035 };
+export const passadasPorSegundo = velocidade => Math.min(PASSADAS.maximo, PASSADAS.minimo + velocidade * PASSADAS.porVelocidade);

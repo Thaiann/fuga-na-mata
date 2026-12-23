@@ -11,7 +11,8 @@ import { criarPartida } from './partida.js';
 import { criarPista } from './pista.js';
 import { criarPlacar } from './placar.js';
 import { criarRecorde } from './recorde.js';
-import { criarTelas } from './telas.js';
+import { criarSom } from './som.js';
+import { criarTelas, ligarBotaoDeSom } from './telas.js';
 
 // ?semente=123 repete a mesma pista (para conferir um defeito); sem isso, cada partida sorteia a sua.
 const endereco = new URLSearchParams(location.search);
@@ -27,15 +28,19 @@ function iniciar() {
     const placar = criarPlacar(document, fluxo.recomecar);
     const telas = criarTelas(document, fluxo);
     const recorde = criarRecorde();
+    const som = criarSom();
     const medidor = endereco.has('medir') ? criarMedidor(document, cena) : null;       // ?medir mostra a fluidez na tela
     const menosMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
     let partida;
+    let obstaculos;
+    let meta;                                  // o recorde a bater nesta partida; pista repetida não vale recorde
 
     function novaPartida() {
         const semente = escolherSemente();
-        const obstaculos = criarObstaculos(semente);
+        obstaculos = criarObstaculos(semente);
         const pista = criarPista(semente);
         recorde.novo = false;
+        meta = sementeFixa ? 0 : recorde.melhor;
         partida = criarPartida(pista, obstaculos);
         cena.comecar(pista, obstaculos);
     }
@@ -48,6 +53,7 @@ function iniciar() {
     };
 
     novaPartida();
+    ligarBotaoDeSom(document, som);
     cena.ajustarTamanho();
     window.addEventListener('resize', cena.ajustarTamanho);
     telas.atualizar(recorde.melhor);
@@ -83,6 +89,9 @@ function iniciar() {
         cena.desenhar(partida, congelado ? 0 : dt, tempoDoSusto());
         placar.atualizar(partida, recorde, !sementeFixa);
         telas.atualizar(recorde.melhor);
+        som.atualizar({
+            partida, obstaculos, fluxo, susto: tempoDoSusto(), calmo: menosMovimento.matches, meta, recordeNovo: recorde.novo,
+        }, congelado ? 0 : dt);
         medidor?.anotar(tela === 'corrida' && antes === 'corrida', dt, performance.now() - inicio, agora);
     });
 }

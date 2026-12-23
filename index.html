@@ -6,7 +6,7 @@
     <meta name="description" content="Jogo de corrida em 3D: um cervo foge de uma onça por uma trilha na floresta.">
     <title>Fuga na Mata</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="css/jogo.css?v=7bffaede">
+    <link rel="stylesheet" href="css/jogo.css?v=afdc8321">
     <script>
         // Fica na página, e não num arquivo: precisa funcionar mesmo se os arquivos do jogo não chegarem.
         // Um deles faltando ou com erro impede o jogo de começar, e o "Carregando…" ficaria para sempre.
@@ -27,17 +27,20 @@
     { "imports": {
         "./bibliotecas/three/three.core.js": "./bibliotecas/three/three.core.js?v=d1b39908",
         "./bibliotecas/three/three.module.js": "./bibliotecas/three/three.module.js?v=39285d39",
-        "./js/abertura.js": "./js/abertura.js?v=d12953e2",
+        "./js/abertura.js": "./js/abertura.js?v=905dd3d2",
         "./js/bichinhos.js": "./js/bichinhos.js?v=7a7e62d2",
         "./js/bosque.js": "./js/bosque.js?v=8ea93837",
-        "./js/cena.js": "./js/cena.js?v=68d2c3f7",
+        "./js/cena.js": "./js/cena.js?v=7681b7f3",
         "./js/cervo.js": "./js/cervo.js?v=05119b4d",
         "./js/ceu.js": "./js/ceu.js?v=3d92c5e1",
         "./js/controles.js": "./js/controles.js?v=2068885a",
         "./js/desenhos-do-placar.js": "./js/desenhos-do-placar.js?v=c57d53d9",
+        "./js/efeitos.js": "./js/efeitos.js?v=80695993",
+        "./js/escuta.js": "./js/escuta.js?v=6ec4e4c7",
         "./js/floresta.js": "./js/floresta.js?v=7306ddba",
         "./js/fluxo.js": "./js/fluxo.js?v=9376c5e0",
         "./js/hd2d.js": "./js/hd2d.js?v=bdc8a92b",
+        "./js/mata.js": "./js/mata.js?v=8c26b360",
         "./js/medidor.js": "./js/medidor.js?v=46f2b740",
         "./js/modelagem.js": "./js/modelagem.js?v=b3f667d4",
         "./js/movimento.js": "./js/movimento.js?v=0cd3a233",
@@ -52,13 +55,14 @@
         "./js/placar.js": "./js/placar.js?v=33a1f8fb",
         "./js/recorde.js": "./js/recorde.js?v=064ca667",
         "./js/respingo.js": "./js/respingo.js?v=cef29a51",
-        "./js/ritmo.js": "./js/ritmo.js?v=99fe3503",
-        "./js/telas.js": "./js/telas.js?v=8ab6e514",
+        "./js/ritmo.js": "./js/ritmo.js?v=bfd2e297",
+        "./js/som.js": "./js/som.js?v=4bbd7fa9",
+        "./js/telas.js": "./js/telas.js?v=379dc28d",
         "./js/texturas.js": "./js/texturas.js?v=b3059a40",
         "./js/toque.js": "./js/toque.js?v=2b6d72f1"
     } }
     </script>
-    <script type="module" src="js/principal.js?v=650a614d"></script>
+    <script type="module" src="js/principal.js?v=d8c5a5be"></script>
 </head>
 <body>
     <canvas id="jogo" role="img" aria-label="Um cervo e uma onça numa trilha na floresta"></canvas>
@@ -131,12 +135,19 @@
         <div class="convite">
             <p class="recorde-inicio" id="recorde-inicio" hidden></p>
             <button type="button" class="botao" id="jogar">Jogar</button>
-            <p class="ajuda no-teclado"><span>Setas para os lados desviam</span> <span>Espaço ou seta para cima pula</span> <span>Seta para baixo abaixa</span> <span>P pausa</span></p>
+            <p class="ajuda no-teclado"><span>Setas para os lados desviam</span> <span>Espaço ou seta para cima pula</span> <span>Seta para baixo abaixa</span> <span>P pausa</span> <span>M liga e desliga o som</span></p>
             <p class="ajuda no-toque"><span>Deslize para os lados: desvia</span> <span>Para cima: pula</span> <span>Para baixo: abaixa</span></p>
         </div>
     </main>
     <button type="button" class="pausar" id="pausar" aria-label="Pausar" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+    </button>
+    <button type="button" class="som" id="som" aria-label="Som" aria-pressed="true" title="Som (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l6-5v16l-6-5H3z"/>
+            <path class="ligado" d="M16 8.5q3 3.5 0 7M18.5 5.5q6 6.5 0 13"/>
+            <path class="desligado" d="M16.5 9l5 6M21.5 9l-5 6"/>
+        </svg>
     </button>
     <div class="placar" id="placar" hidden>
         <svg class="raminho" viewBox="-40 -40 80 60" aria-hidden="true"><use href="#raminho"/></svg>
