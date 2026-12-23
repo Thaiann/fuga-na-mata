@@ -2,14 +2,15 @@
 // Lê a partida, nunca muda as regras dela.
 
 import {
-    BufferAttribute, BufferGeometry, DirectionalLight, Fog, Group, HemisphereLight, Mesh, PCFShadowMap, PerspectiveCamera,
-    Scene, Vector3, WebGLRenderer,
+    BufferAttribute, BufferGeometry, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, PCFShadowMap, PerspectiveCamera,
+    Scene, SRGBColorSpace, Vector3, WebGLRenderer,
 } from '../bibliotecas/three/three.module.js';
 import {
     ARVORE, assustar, ATRAS_DA_ONCA, cameraDaAbertura, CERVO, encenar, ENFEITES, fimDoSusto, LAGUINHO, ONCA,
 } from './abertura.js';
 import { criarHorizonte, materialDoChao } from './bosque.js';
 import { criarModeloDoCervo } from './cervo.js';
+import { ceuAos } from './ceu.js';
 import { criarLente, criarSprite } from './hd2d.js';
 import { criarFloresta } from './floresta.js';
 import { criarNitidez } from './nitidez.js';
@@ -33,7 +34,6 @@ const ATRAS_OBSTACULOS = 18;             // logo atrás da câmera
 const PASSOS_POR_PEDACO = 32;
 const PEDACO = PASSOS_POR_PEDACO * PASSO;
 const PASSOS_POR_FAIXA = 4;              // faixas claras e escuras, como no Top Gear
-const NEVOA = 0xb5dce4;
 const HORIZONTE = 900;                   // até onde a câmera enxerga: a serra começa a 370 m, e o céu fica a 640
 const SERRA = 370;
 
@@ -50,7 +50,7 @@ const ACOMPANHA = 0.5;                   // no susto, parte do que o cervo corre
 const FOCO_MINIMO = 6;                   // metros: quando a câmera passa por cima da onça, a lente a larga
 const FUNDO_MACIO = 0.15;                // pouco desfoque longe: os obstáculos precisam aparecer
 
-const SOL = new Vector3(-26, 38, 10);    // de onde vem a luz, em relação ao cervo
+const SOL = new Vector3(-26, 38, 10);    // de onde vem a luz, em relação ao cervo: não muda ao longo do dia, para a sombra não tremer
 const SOMBRA = { alcance: 34, pontos: 1024 };
 
 // As pernas seguem a velocidade só até certo ponto: além dele, virariam um borrão.
@@ -153,9 +153,10 @@ export function criarCena(canvas) {
     renderizador.shadowMap.type = PCFShadowMap;
     renderizador.info.autoReset = false;       // conta todos os desenhos do quadro, não só o último
     const cena = new Scene();
-    cena.fog = new Fog(NEVOA);           // as distâncias mudam a cada quadro
-    cena.add(new HemisphereLight(0xd6ecff, 0x7d8f52, 2.1));
-    const sol = new DirectionalLight(0xffe2ae, 4.2);
+    const naTela = (cor, [r, g, b]) => cor.setRGB(r, g, b, SRGBColorSpace);
+    cena.fog = new Fog(naTela(new Color(), ceuAos(0).nevoa));      // as distâncias e a cor mudam a cada quadro
+    const [ambiente, sol] = [new HemisphereLight(), new DirectionalLight()];      // as cores e a força vêm de js/ceu.js
+    const [luzDaMata, luzDoDestaque] = [new Color(), new Color()];
     sol.castShadow = true;
     sol.shadow.mapSize.setScalar(SOMBRA.pontos);
     Object.assign(sol.shadow.camera, {
@@ -163,8 +164,8 @@ export function criarCena(canvas) {
     });
     sol.shadow.bias = -0.0006;
     sol.shadow.normalBias = 0.05;
-    const horizonte = criarHorizonte(NEVOA);
-    cena.add(sol, sol.target, horizonte);
+    const { grupo: horizonte, pintar: pintarHorizonte } = criarHorizonte(cena.fog.color);
+    cena.add(ambiente, sol, sol.target, horizonte);
 
     const camera = new PerspectiveCamera(ANGULO, 1, 0.5, HORIZONTE);
     const lente = criarLente(renderizador, FUNDO_MACIO);
@@ -173,7 +174,7 @@ export function criarCena(canvas) {
     let abertura = 0;                    // graus somados pela velocidade
 
     const [cervoDesenhado, oncaDesenhada] = [criarModeloDoCervo(), criarModeloDaOnca()];
-    const [spriteDoCervo, spriteDaOnca] = [criarSprite(cervoDesenhado), criarSprite(oncaDesenhada)];
+    const [spriteDoCervo, spriteDaOnca] = [cervoDesenhado, oncaDesenhada].map(modelo => criarSprite(modelo, luzDoDestaque));
     cena.add(spriteDoCervo.figura, spriteDaOnca.figura);
     [cervoDesenhado.grupo.name, oncaDesenhada.grupo.name] = ['cervo', 'onca'];
     const onca = criarPerseguicao();
@@ -183,10 +184,10 @@ export function criarCena(canvas) {
     let agachado = 0;                    // de 0 a 1: o cervo se abaixa em alguns quadros, sem tranco
 
     const materialChao = materialDoChao(MEIA_LARGURA, 0.45);
-    const floresta = criarFloresta(renderizador);
+    const floresta = criarFloresta(renderizador, luzDaMata);
     cena.add(floresta.grupo);
     const pedacos = new Map();
-    const fabrica = criarFabricaDeObstaculos(renderizador);
+    const fabrica = criarFabricaDeObstaculos(renderizador, luzDoDestaque);
     const obstaculosDesenhados = new Map();
     let pista;
     let obstaculos;
@@ -242,6 +243,19 @@ export function criarCena(canvas) {
         const escala = Math.max(1, Math.max(visao + ALEM_DA_NEVOA, visao * NO_CANTO) / SERRA);
         horizonte.scale.setScalar(escala);
         camera.far = HORIZONTE * escala;
+    }
+
+    function atualizarLuz(tempoDaPartida) {
+        const agora = ceuAos(tempoDaPartida);
+        naTela(cena.fog.color, agora.nevoa);
+        naTela(sol.color, agora.sol);
+        sol.intensity = agora.forcaDoSol;
+        naTela(ambiente.color, agora.ambiente[0]);
+        naTela(ambiente.groundColor, agora.ambiente[1]);
+        ambiente.intensity = agora.forcaDoAmbiente;
+        luzDaMata.fromArray(agora.mata);
+        luzDoDestaque.fromArray(agora.destaque);
+        pintarHorizonte(agora, cena.fog.color);
     }
 
     function atualizarObstaculos(cervo, visao) {
@@ -422,7 +436,7 @@ export function criarCena(canvas) {
 
     // susto: segundos desde o "Jogar"; 0 na tela inicial, e null na corrida sem a cena da abertura.
     function desenhar(partida, dt, susto = null) {
-        const { cervo, distancia } = partida;
+        const { cervo, distancia, tempo: corridos = 0 } = partida;
         const naCena = susto !== null && susto < fimDoSusto(menosMovimento.matches);
         const chao = pista.ponto(cervo.s);
         const visao = visaoEm(cervo.s);
@@ -430,6 +444,7 @@ export function criarCena(canvas) {
         nitidez.anotar(dt);
         tempo += dt;
         atualizarNevoa(visao);
+        atualizarLuz(corridos);
         atualizarChao(cervo.s, visao);
         floresta.atualizar(cervo.s, visao, pista, (...onde) => lugarNoChao(pista, ...onde));
         if (!menosMovimento.matches) floresta.animar(tempo);

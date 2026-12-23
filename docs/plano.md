@@ -179,7 +179,7 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 7: dia e noite.** Céu e luz variando durante a partida.
+- [x] **Etapa 7: dia e noite.** Entregou o dia, o entardecer, a noite com lua e estrelas e o amanhecer, numa volta de 1min30 de corrida. Pedido: céu e luz variando durante a partida.
   - Pronto quando: o céu e a luz mudam aos poucos, e os obstáculos continuam visíveis à noite.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: P (trabalho) / P (uso do plano).

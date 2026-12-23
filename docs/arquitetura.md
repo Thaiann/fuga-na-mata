@@ -23,9 +23,10 @@ Arquivo novo entra aqui, com uma linha.
   - `js/hd2d.js`: o estilo HD-2D: modelo 3D que vira pixel art (animado, para os bichos; parado, para a floresta), e a lente (desfoque, brilho, cores e bordas).
   - `js/nitidez.js`: a resolução do desenho, que cai se os quadros demorarem e volta quando se firmam.
   - `js/medidor.js`: com `?medir` no endereço, mostra a fluidez na tela (quadros por segundo, engasgos, processador e nitidez). Nada é salvo nem enviado.
+  - `js/ceu.js`: dia e noite. As cores do céu, da névoa e da luz, e o quanto a mata e os obstáculos escurecem, em cada segundo da corrida; quem aplica é a cena.
   - `js/bosque.js`: o material do chão, o horizonte (serra e céu) e os modelos 3D das plantas e pedras.
   - `js/floresta.js`: a floresta em pixel art: fotografa os modelos do `bosque.js` e põe árvores, moitas, pedras, capim, flores e bichinhos ao longo da pista. As quantidades e distâncias ficam no topo.
-  - `js/texturas.js`: texturas desenhadas em código (grama, terra, casca, folhas, laguinho, céu).
+  - `js/texturas.js`: texturas desenhadas em código (grama, terra, casca, folhas, laguinho, céu, lua).
   - `js/modelagem.js`: peças comuns dos bichos: corpo arredondado com ossos, tubos, olhos e pose das pernas.
   - `js/cervo.js` e `js/onca.js`: os modelos e as poses (correr, pular; o cervo também se abaixa, fica tonto, bebe água e se assusta; a onça se ajeita para o bote, mergulha e se sacode).
   - `js/perseguicao.js`: onde a onça aparece conforme a distância e o salto dela sobre os obstáculos. Só números, sem desenho.
@@ -49,6 +50,7 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/onca.js`: a onça aparece, some, salta e pousa.
   - `testes/nitidez.js`: a nitidez cai, volta e não oscila, em monitores e computadores diferentes, e não fica presa quando a carga ou o limite de quadros muda.
   - `testes/medidor.js`: as contas do medidor de fluidez.
+  - `testes/ceu.js`: a volta do dia fecha sem salto, os obstáculos se destacam à noite, e a partida nova começa de dia.
   - `testes/versao.js`: a versão de cada arquivo no `index.html` está em dia, e nenhum arquivo do jogo ficou sem ela.
   - `testes/testador-etapa-2.js`: casos difíceis achados pelo testador (pulo no mato, pista de 40 km, reação atrasada).
   - `testes/testador-etapa-3a.js`: escapar das moitas de qualquer ponto da trilha com 250 ms de reação, e 50 km com quadros irregulares.

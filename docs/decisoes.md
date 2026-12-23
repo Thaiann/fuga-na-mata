@@ -212,3 +212,14 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **O medidor (`?medir`) mostra a fluidez na tela, sem salvar nem enviar nada.** Porquê: o desempenho no celular só se sabe no aparelho de verdade.
 - **O histórico do Git foi para o GitHub como estava.** Porquê: só tem um caminho de pasta, sem senha nem e-mail pessoal.
 - **Nenhum modo mais leve para o celular.** Porquê: o do usuário (Android, placa Mali-G720) fez 78 quadros por segundo de média em 2:33 de corrida, sem engasgos e com a nitidez no máximo.
+
+## Dia e noite (etapa 7, 23/12/2026)
+
+Os números ficam em `js/ceu.js`.
+
+- **Um dia inteiro dura 1min30 de corrida:** dia até 25 s, noite de 46 s a 1min10, amanhecer aos 1min20. Porquê: as partidas são rápidas, e assim uma partida comum já vê o entardecer.
+- **Quem manda é o tempo da partida:** a tela inicial e toda partida nova são de dia, e a pausa para o céu.
+- **A noite é clara e azulada, e os bichos e os obstáculos escurecem menos que a mata.** Porquê: o obstáculo precisa ser visto a tempo; as regras e o recorde não mudaram.
+- **As figuras planas são escurecidas por uma cor que as multiplica.** Porquê: elas não recebem a luz da cena; só o chão e o laguinho recebem.
+- **A direção da luz não muda, só a cor e a força.** Porquê: com o sol andando, as sombras tremeriam.
+- **A lua nasce por trás da serra e se põe ali.** Porquê: aparecendo aos poucos no lugar, ela ficava como um fantasma no pôr do sol.

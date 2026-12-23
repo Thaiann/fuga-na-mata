@@ -1,6 +1,6 @@
 // Texturas do cenário, pintadas em código. As de chão, casca e pedra se repetem sem emenda.
 
-import { CanvasTexture, NearestFilter, RepeatWrapping, SRGBColorSpace } from '../bibliotecas/three/three.module.js';
+import { CanvasTexture, NearestFilter, NoColorSpace, RepeatWrapping, SRGBColorSpace } from '../bibliotecas/three/three.module.js';
 
 export function criarSorteio(semente) {
     let a = semente >>> 0;
@@ -259,13 +259,19 @@ export function texturaDeFlor() {
     return virarTextura(tela, false);
 }
 
+// O céu guarda números, e não cores, porque elas mudam ao longo do dia (js/bosque.js). Vermelho: o tom da nuvem, da
+// sombra ao claro; verde: onde há nuvem; azul: estrelas.
 export function texturaDeCeu() {
     const [tela, ctx] = criarTela(2048, 1024);
     const sortear = criarSorteio(82);
-    const fundo = ctx.createLinearGradient(0, 0, 0, 1024);
-    for (const [parada, tinta] of [[0, '#1767c9'], [0.45, '#3f9ae6'], [0.75, '#8fd0f4'], [1, '#d8f0f4']]) fundo.addColorStop(parada, tinta);
-    ctx.fillStyle = fundo;
+    const sortearEstrela = criarSorteio(83);
+    ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, 2048, 1024);
+    for (let n = 0; n < 420; n++) {
+        const lado = sortearEstrela() < 0.12 ? 4 : sortearEstrela() < 0.5 ? 3 : 2;
+        ctx.fillStyle = `rgb(0, 0, ${Math.round(sortearEstrela(110, 255))})`;
+        ctx.fillRect(Math.floor(sortearEstrela(0, 2044)), Math.floor(sortearEstrela(0, 900)), lado, lado);
+    }
     // Cada nuvem: bolas de sombra azulada e, por cima e mais para o alto, bolas claras.
     for (let n = 0; n < 11; n++) {
         const [x, y, largura] = [sortear(0, 2048), sortear(200, 840), sortear(80, 210)];
@@ -273,7 +279,7 @@ export function texturaDeCeu() {
             const lado = sortear(-1, 1);
             return [x + lado * largura, y - sortear(0, 1) * (1 - lado * lado) * largura * 0.42, sortear(0.12, 0.26) * largura * (1.15 - Math.abs(lado) * 0.7)];
         });
-        for (const [dy, escala, tinta] of [[10, 1.04, '#9cc3e6'], [0, 0.96, '#d6e9f7'], [-9, 0.8, '#ffffff']]) {
+        for (const [dy, escala, tinta] of [[10, 1.04, '#00ff00'], [0, 0.96, '#96ff00'], [-9, 0.8, '#ffff00']]) {
             ctx.fillStyle = tinta;
             for (const [bx, by, raio] of bolas) for (const volta of [-2048, 0, 2048]) {      // sem emenda na volta do céu
                 ctx.beginPath();
@@ -282,7 +288,26 @@ export function texturaDeCeu() {
             }
         }
     }
-    return virarTextura(tela, false);
+    const textura = virarTextura(tela, false);
+    textura.colorSpace = NoColorSpace;
+    return textura;
+}
+
+// Lua cheia em pixel art, com crateras.
+export function texturaDeLua() {
+    const LADO = 40;
+    const [tela, ctx] = criarTela(LADO);
+    const crateras = [[-0.35, -0.3, 0.24], [0.3, 0.1, 0.3], [-0.2, 0.45, 0.18], [0.35, -0.5, 0.14], [-0.6, 0.15, 0.12]];
+    for (let j = 0; j < LADO; j++) for (let i = 0; i < LADO; i++) {
+        const [x, y] = [i, j].map(ponto => (ponto + 0.5) / LADO * 2 - 1);
+        if (Math.hypot(x, y) > 0.98) continue;
+        const naCratera = crateras.some(([cx, cy, raio]) => Math.hypot(x - cx, y - cy) < raio);
+        ctx.fillStyle = naCratera ? '#d5d9e6' : Math.hypot(x + 0.25, y + 0.25) > 0.95 ? '#dfe3ee' : '#fffbe6';
+        ctx.fillRect(i, j, 1, 1);
+    }
+    const textura = virarTextura(tela, false);
+    textura.magFilter = NearestFilter;
+    return textura;
 }
 
 // Laguinho visto de cima, em pixel art: barro na margem, beira clara, água em degraus de azul e vitórias-régias.

@@ -112,7 +112,8 @@ function comecoDe(numero) {
     return comecos[numero];
 }
 
-export function criarFloresta(renderizador) {
+// luz: a cor que multiplica todas as plantas e bichinhos, e que muda ao longo do dia.
+export function criarFloresta(renderizador, luz = new Color(1, 1, 1)) {
     const grupo = new Group();
     grupo.name = 'floresta';
     const especies = [];
@@ -151,6 +152,8 @@ export function criarFloresta(renderizador) {
         const especie = criarEspecie(nome, [folha, material], BICHINHOS[nome].vagas, ORDEM.folha, cores);
         return { ...especie, ...BICHINHOS[nome], material, quadros, porSegundo };
     });
+
+    for (const { material } of especies) material.color = luz;
 
     // As figuras são planas: quem faz a sombra é um modelo 3D simples, que não aparece.
     const invisivel = materialDeSombra();

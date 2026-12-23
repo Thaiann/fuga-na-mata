@@ -3,11 +3,11 @@
 
 import {
     BackSide, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, Group, IcosahedronGeometry, Mesh,
-    MeshBasicMaterial, MeshLambertMaterial, RepeatWrapping, Vector3,
+    MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, RepeatWrapping, ShaderMaterial, Vector3,
 } from '../bibliotecas/three/three.module.js';
 import { suave } from './modelagem.js';
 import {
-    criarRuido, criarSorteio, pixelar, texturaDeCeu, texturaDeGrama, texturaDePedra, texturaDeRuido, texturaDeTerra,
+    criarRuido, criarSorteio, pixelar, texturaDeCeu, texturaDeGrama, texturaDeLua, texturaDePedra, texturaDeRuido, texturaDeTerra,
 } from './texturas.js';
 
 const LADO_EM_PONTOS = 256;              // a textura do chão cobre 8 m: 32 pontos por metro, como o cervo
@@ -196,17 +196,45 @@ export function criarTufo() {
     return geometriaDe(dados);
 }
 
-// Serra com neve e céu com nuvens, em volta de tudo: acompanham a câmera e servem para qualquer rumo.
+// As cores vêm de js/ceu.js como a tela as mostra (sRGB) e se misturam assim, como numa pintura.
+const FRAGMENTO_DO_CEU = `
+    uniform sampler2D desenho; uniform vec3 ceu[4]; uniform vec3 nuvem[2]; uniform float noite; varying vec2 vUv;
+    void main() {
+        float desce = 1.0 - vUv.y;
+        vec3 c = mix(ceu[0], ceu[1], clamp(desce / 0.45, 0.0, 1.0));
+        c = mix(c, ceu[2], clamp((desce - 0.45) / 0.3, 0.0, 1.0));
+        c = mix(c, ceu[3], clamp((desce - 0.75) / 0.25, 0.0, 1.0));
+        vec3 d = texture2D(desenho, vec2(vUv.x * -3.0, vUv.y)).rgb;
+        c += d.b * noite * vec3(0.95, 0.95, 0.85);
+        c = mix(c, mix(nuvem[0], nuvem[1], d.r / max(d.g, 0.001)), d.g);
+        gl_FragColor = vec4(pow(c, vec3(2.2)), 1.0);
+    }`;
+// giro: radianos à direita do rumo da largada. altura: do centro dela, atrás da serra (escondida) e no alto.
+const LUA = { giro: 0.2, longe: 600, altura: [-60, 158], lado: 62 };
+
+// Serra com neve e céu com nuvens e lua, em volta de tudo: acompanham a câmera e servem para qualquer rumo.
+// nevoa: a cor dela de dia, com que o pé da serra se confunde.
 export function criarHorizonte(nevoa) {
     const grupo = new Group();
     const textura = texturaDeCeu();
     textura.wrapS = RepeatWrapping;
-    textura.repeat.set(-3, 1);
+    const cores = n => ({ value: Array.from({ length: n }, () => new Color()) });
+    const uniforms = { desenho: { value: textura }, ceu: cores(4), nuvem: cores(2), noite: { value: 0 } };
     const ceu = new Mesh(new CylinderGeometry(640, 640, 520, 48, 1, true),
-        new MeshBasicMaterial({ map: textura, fog: false, depthWrite: false, side: BackSide }));
+        new ShaderMaterial({
+            uniforms, fragmentShader: FRAGMENTO_DO_CEU, depthWrite: false, side: BackSide,
+            vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        }));
     ceu.position.y = 215;
     ceu.renderOrder = ORDEM.ceu;
     grupo.add(ceu);
+
+    // Sempre desenhada, transparente e escondida de dia: a placa já a tem pronta quando anoitece.
+    const lua = new Mesh(new PlaneGeometry(LUA.lado, LUA.lado),
+        new MeshBasicMaterial({ map: texturaDeLua(), transparent: true, opacity: 0, fog: false, depthWrite: false }));
+    lua.position.set(Math.sin(LUA.giro) * LUA.longe, LUA.altura[0], -Math.cos(LUA.giro) * LUA.longe);
+    lua.rotation.y = -LUA.giro;
+    grupo.add(lua);
 
     const [ruido, fino] = [criarRuido(701, 9, 6), criarRuido(702, 24, 4)];
     const [colunas, linhas] = [320, 26];
@@ -237,5 +265,16 @@ export function criarHorizonte(nevoa) {
     serra.renderOrder = ORDEM.serra;
     grupo.add(serra);
     for (const parte of grupo.children) parte.frustumCulled = false;
-    return grupo;
+
+    // agora: o céu de js/ceu.js; corDaNevoa: a de agora. A serra muda junto com ela, para o pé não se destacar.
+    function pintar(agora, corDaNevoa) {
+        for (const nome of ['ceu', 'nuvem']) agora[nome].forEach((cor, i) => uniforms[nome].value[i].fromArray(cor));
+        uniforms.noite.value = agora.noite;
+        // A lua nasce por trás da serra e se põe ali, já inteira: meio apagada, pareceria um fantasma no pôr do sol.
+        lua.position.y = LUA.altura[0] + (LUA.altura[1] - LUA.altura[0]) * agora.noite;
+        lua.material.opacity = Math.min(1, agora.noite * 5);
+        serra.material.color.setRGB(corDaNevoa.r / longe.r, corDaNevoa.g / longe.g, corDaNevoa.b / longe.b);
+    }
+
+    return { grupo, pintar };
 }

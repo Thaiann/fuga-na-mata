@@ -3,7 +3,7 @@
 // 2) criarLente soma brilho, desfoque de perto e de longe, cores vivas e bordas escurecidas.
 
 import {
-    DepthTexture, DirectionalLight, DoubleSide, HalfFloatType, HemisphereLight, LinearFilter, LinearMipmapLinearFilter, Mesh,
+    Color, DepthTexture, DirectionalLight, DoubleSide, HalfFloatType, HemisphereLight, LinearFilter, LinearMipmapLinearFilter, Mesh,
     MeshBasicMaterial, NearestFilter, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderTarget,
 } from '../bibliotecas/three/three.module.js';
 
@@ -17,9 +17,9 @@ const QUADROS = 14;                      // desenhos por segundo, como numa anim
 const passar = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
 // O traço comum a tudo que é pixel art: tons em degraus, como numa paleta pequena, e contorno por fora e por dentro.
-// Espera os uniforms imagem e fundura, e o varying vUv. salto: metros de fundura que já pedem contorno por dentro.
+// Espera os uniforms imagem, fundura e luz (que multiplica as cores), e o varying vUv. salto: metros de fundura que já pedem contorno por dentro.
 const tracoDePixel = ({ largura, altura, alcance, salto, contorno, dentro }) => `
-    uniform sampler2D imagem; uniform sampler2D fundura; varying vec2 vUv;
+    uniform vec3 luz; uniform sampler2D imagem; uniform sampler2D fundura; varying vec2 vUv;
     const vec2 p = vec2(1.0 / ${largura}.0, 1.0 / ${altura}.0);
     vec4 ler(vec2 d) { return texture2D(imagem, vUv + d * p); }
     float longe(vec2 d) { return texture2D(fundura, vUv + d * p).r * ${alcance.toFixed(1)}; }
@@ -40,7 +40,7 @@ const tracoDePixel = ({ largura, altura, alcance, salto, contorno, dentro }) => 
             float degrau = max(max(d - longe(vec2(1.0, 0.0)), d - longe(vec2(-1.0, 0.0))), max(d - longe(vec2(0.0, 1.0)), d - longe(vec2(0.0, -1.0))));
             if (degrau > ${salto.toFixed(2)}) tinta *= ${dentro.toFixed(2)};
         }
-        gl_FragColor = vec4(tinta, 1.0);
+        gl_FragColor = vec4(tinta * luz, 1.0);
     }`;
 
 const luzesDoEstudio = () => {
@@ -49,7 +49,8 @@ const luzesDoEstudio = () => {
     return [new HemisphereLight(0xf2f8ff, 0xa08a78, 1.7), sol];
 };
 
-export function criarSprite(modelo) {
+// luz: a cor que o multiplica, e que muda ao longo do dia.
+export function criarSprite(modelo, luz) {
     const alvo = new WebGLRenderTarget(PONTOS, PONTOS, {
         type: HalfFloatType, minFilter: NearestFilter, magFilter: NearestFilter, depthTexture: new DepthTexture(PONTOS, PONTOS),
     });
@@ -61,6 +62,7 @@ export function criarSprite(modelo) {
         uniforms: {
             imagem: { value: alvo.texture },
             fundura: { value: alvo.depthTexture },
+            luz: { value: luz },
         },
         vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: tracoDePixel({
@@ -149,7 +151,7 @@ export function fotografarEmPixel(renderizador, modelo, { largura, altura, base 
 
     const tela = new Scene();
     const folha = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
-        uniforms: { imagem: { value: crua.texture }, fundura: { value: crua.depthTexture } },
+        uniforms: { imagem: { value: crua.texture }, fundura: { value: crua.depthTexture }, luz: { value: new Color(1, 1, 1) } },
         vertexShader: passar, depthTest: false, depthWrite: false,
         fragmentShader: tracoDePixel({ largura: pontos[0], altura: pontos[1], alcance: LONGE * 2, salto, contorno, dentro }),
     }));

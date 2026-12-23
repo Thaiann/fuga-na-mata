@@ -2,7 +2,7 @@
 // e o desenho o acompanha: o galho e a moita são fotos de modelos 3D, o laguinho é pintado no chão.
 
 import {
-    CylinderGeometry, Group, IcosahedronGeometry, Mesh, MeshLambertMaterial, PlaneGeometry,
+    Color, CylinderGeometry, Group, IcosahedronGeometry, Mesh, MeshLambertMaterial, PlaneGeometry,
 } from '../bibliotecas/three/three.module.js';
 import { criarCoelhos, criarCorujas } from './bichinhos.js';
 import { criarCopa, criarMiolo, materialDePlanta } from './bosque.js';
@@ -106,7 +106,8 @@ function limpar(modelo) {
 }
 
 // Folhas e materiais são compartilhados; cada obstáculo só tem as próprias malhas.
-export function criarFabricaDeObstaculos(renderizador) {
+// luz: a cor que multiplica as figuras, e que muda ao longo do dia; o laguinho recebe a luz da cena, como o chão.
+export function criarFabricaDeObstaculos(renderizador, luz = new Color(1, 1, 1)) {
     const [casca, folhagem] = [texturaDeCasca(), texturaDeFolhas()];
     const moitas = MOITA.metades.flatMap(metade => [611, 612].map(semente => {
         const { map, ...resto } = fotografarMoita(renderizador, semente, metade, folhagem);
@@ -128,6 +129,9 @@ export function criarFabricaDeObstaculos(renderizador) {
 
     const { folha: folhaDaCoruja, quadros: fotosDaCoruja } = criarCorujas(renderizador);
     const batidaDaCoruja = fotosDaCoruja.map(foto => materialDeFigura(foto));
+    const figuras = [...moitas, ...galhos].map(({ material }) => material);
+    for (const { sentado, quadros } of materiaisDoCoelho) figuras.push(sentado, ...quadros);
+    for (const material of [...figuras, ...batidaDaCoruja]) material.color = luz;
 
     const invisivel = materialDeSombra();
     const [bola, tronco] = [new IcosahedronGeometry(1, 1), new CylinderGeometry(1, 1, 2, 8).rotateZ(Math.PI / 2)];
