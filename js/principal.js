@@ -1,5 +1,6 @@
 // Junta tudo: cria a partida e roda um quadro por vez.
 
+import { DISPARADA, forcaDasSetas } from './abertura.js';
 import { criarCena } from './cena.js';
 import { criarControles } from './controles.js';
 import { criarFluxo } from './fluxo.js';
@@ -23,6 +24,7 @@ function iniciar() {
     const placar = criarPlacar(document, fluxo.recomecar);
     const telas = criarTelas(document, fluxo);
     const recorde = criarRecorde();
+    const menosMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
     let partida;
 
     function novaPartida() {
@@ -34,30 +36,43 @@ function iniciar() {
         cena.comecar(pista, obstaculos);
     }
 
+    // Em que segundo da abertura a cena está: 0 na tela inicial; null quando a corrida é só a corrida.
+    const tempoDoSusto = () => {
+        if (fluxo.tela === 'inicio') return 0;
+        if (fluxo.tela === 'susto') return fluxo.susto;
+        return fluxo.emCena ? DISPARADA + partida.tempo : null;
+    };
+
     novaPartida();
     cena.ajustarTamanho();
     window.addEventListener('resize', cena.ajustarTamanho);
     telas.atualizar(recorde.melhor);
+    window.addEventListener('pointerdown', fluxo.pularCena);
     window.addEventListener('blur', fluxo.pausar);
     document.addEventListener('visibilitychange', () => { if (document.hidden) fluxo.pausar(); });
-    cena.desenhar(partida, 0, true);           // o primeiro desenho é demorado: fica antes de o tempo contar
+    cena.desenhar(partida, 0, 0);              // o primeiro desenho é demorado: fica antes de o tempo contar
 
     let anterior;
     cena.renderizador.setAnimationLoop(agora => {
         const comandos = controles.ler();
         const dt = (agora - (anterior ?? agora)) / 1000;
         anterior = agora;
+        const antes = fluxo.tela;
         fluxo.comandar(comandos);
         fluxo.avancar(dt);
         const { tela } = fluxo;
-        if (tela === 'corrida') partida.avancar(comandos, dt);
+        // A tecla que trouxe até aqui (a que pulou o susto, por exemplo) não vira um pulo do cervo.
+        if (tela === 'corrida' && antes === 'corrida') {
+            const forca = fluxo.emCena ? forcaDasSetas(tempoDoSusto(), menosMovimento.matches) : 1;
+            partida.avancar({ ...comandos, direcao: comandos.direcao * forca }, dt);
+        }
         if (tela === 'corrida' && partida.capturado) {
             fluxo.capturar();
             // Pista repetida pelo endereço dá para decorar: não vale recorde.
             if (!sementeFixa) recorde.registrar(partida.tempo);
         }
         const congelado = tela === 'pausa' || tela === 'contagem';
-        cena.desenhar(partida, congelado ? 0 : dt, tela === 'inicio');
+        cena.desenhar(partida, congelado ? 0 : dt, tempoDoSusto());
         placar.atualizar(partida, recorde);
         telas.atualizar(recorde.melhor);
     });

@@ -1,5 +1,6 @@
 // Testes das telas: o que leva de uma a outra, a contagem da volta da pausa e os botões na página de verdade.
 
+import { DISPARADA } from '../js/abertura.js';
 import { CONTAGEM, criarFluxo, TEMPO_DO_NUMERO } from '../js/fluxo.js';
 import { criarTelas } from '../js/telas.js';
 
@@ -10,6 +11,7 @@ function montar() {
     const p = () => fluxo.comandar({ pausar: true });
     return { fluxo, enter, p, partidas: () => partidas };
 }
+const assistir = fluxo => { for (let i = 0; i < 300 && fluxo.tela === 'susto'; i++) fluxo.avancar(1 / 60); };
 const contar = fluxo => { for (let i = 0; i < 300 && fluxo.tela === 'contagem'; i++) fluxo.avancar(1 / 60); };
 
 export default function registrar({ teste, igual }) {
@@ -19,6 +21,7 @@ export default function registrar({ teste, igual }) {
         const anotar = () => passos.push(fluxo.tela);
         p(); anotar();                               // P não faz nada na tela inicial
         enter(); anotar();
+        assistir(fluxo); anotar();
         enter(); anotar();                           // nem Enter na corrida
         p(); anotar();
         p(); anotar();
@@ -29,13 +32,14 @@ export default function registrar({ teste, igual }) {
         p(); anotar();                               // depois da captura não há o que pausar
         igual(partidas(), 0, 'até aqui, a mesma partida:');
         enter(); anotar();
-        igual(passos, ['inicio', 'inicio', 'corrida', 'corrida', 'pausa', 'contagem', 'corrida', 'contagem', 'captura', 'captura', 'corrida']);
+        igual(passos, ['inicio', 'inicio', 'susto', 'corrida', 'corrida', 'pausa', 'contagem', 'corrida', 'contagem', 'captura', 'captura', 'corrida']);
         igual(partidas(), 1);
     });
 
     teste('fluxo: a contagem mostra 3, 2, 1, e um quadro longo não a engole', () => {
         const { fluxo } = montar();
         fluxo.jogar();
+        assistir(fluxo);
         fluxo.pausar();
         fluxo.continuar();
         const numeros = [fluxo.numero];
@@ -56,6 +60,7 @@ export default function registrar({ teste, igual }) {
     teste('fluxo: pausar durante a contagem volta para a pausa, e a contagem recomeça inteira', () => {
         const { fluxo } = montar();
         fluxo.jogar();
+        assistir(fluxo);
         fluxo.pausar();
         fluxo.continuar();
         for (let i = 0; i < 60; i++) fluxo.avancar(1 / 60);
@@ -65,11 +70,73 @@ export default function registrar({ teste, igual }) {
         igual(fluxo.numero, 3);
     });
 
+    teste('fluxo: o susto dura até a disparada, e só depois dele a corrida ainda está na cena', () => {
+        const { fluxo, partidas } = montar();
+        fluxo.jogar();
+        let tempo = 0;
+        while (fluxo.tela === 'susto' && tempo < 10) {
+            fluxo.avancar(1 / 60);
+            tempo += 1 / 60;
+        }
+        igual([fluxo.tela, fluxo.emCena, partidas()], ['corrida', true, 0]);
+        igual(Math.abs(tempo - DISPARADA) < 0.05, true, `${tempo} s:`);
+        fluxo.pausar();
+        fluxo.continuar();
+        contar(fluxo);
+        igual([fluxo.tela, fluxo.emCena], ['corrida', true], 'pausar no giro da câmera não o corta:');
+        fluxo.capturar();
+        fluxo.recomecar();
+        igual([fluxo.tela, fluxo.emCena], ['corrida', false], 'jogar de novo, sem a cena:');
+    });
+
+    teste('fluxo: tecla, clique ou toque pula o susto, menos o clique duplo no Jogar', () => {
+        for (const comando of [{ direcao: -1 }, { direcao: 1 }, { pular: true }, { recomecar: true }, null]) {
+            const { fluxo, partidas } = montar();
+            const pular = () => comando ? fluxo.comandar(comando) : fluxo.pularCena();
+            pular();
+            if (!comando?.recomecar) igual(fluxo.tela, 'inicio', 'na tela inicial, não vale:');
+            fluxo.jogar();
+            pular();
+            igual(fluxo.tela, 'susto', 'logo depois do clique:');
+            for (let i = 0; i < 30; i++) fluxo.avancar(1 / 60);
+            fluxo.comandar({ direcao: 0, pular: false, recomecar: false, pausar: false });
+            igual(fluxo.tela, 'susto', 'sem tecla:');
+            pular();
+            igual([fluxo.tela, fluxo.emCena, partidas()], ['corrida', false, 0]);
+        }
+    });
+
+    teste('fluxo: a seta que já vinha apertada no clique não pula o susto; soltar e apertar de novo, sim', () => {
+        const { fluxo } = montar();
+        fluxo.comandar({ direcao: 1 });
+        fluxo.jogar();
+        for (let i = 0; i < 40; i++) {
+            fluxo.comandar({ direcao: 1 });
+            fluxo.avancar(1 / 60);
+        }
+        igual(fluxo.tela, 'susto');
+        fluxo.comandar({ direcao: 0 });
+        fluxo.comandar({ direcao: 1 });
+        igual(fluxo.tela, 'corrida');
+    });
+
+    teste('fluxo: pausar no susto volta direto para a corrida, com a contagem', () => {
+        const { fluxo, p, partidas } = montar();
+        fluxo.jogar();
+        p();
+        igual([fluxo.tela, fluxo.emCena], ['pausa', false]);
+        p();
+        igual(fluxo.tela, 'contagem');
+        contar(fluxo);
+        igual([fluxo.tela, fluxo.emCena, partidas()], ['corrida', false, 0]);
+    });
+
     teste('fluxo: recomeçar da pausa faz outra partida, sem contagem', () => {
         const { fluxo, partidas } = montar();
         fluxo.recomecar();
         igual([fluxo.tela, partidas()], ['inicio', 0], 'na tela inicial, não vale:');
         fluxo.jogar();
+        assistir(fluxo);
         fluxo.pausar();
         fluxo.recomecar();
         igual([fluxo.tela, partidas()], ['corrida', 1]);
@@ -88,6 +155,9 @@ export default function registrar({ teste, igual }) {
         igual(visiveis(), ['inicio']);
         igual(pagina.querySelector('#recorde-inicio').textContent, 'Recorde: 1:23');
         clicar('jogar');
+        igual(visiveis(), [], 'no susto, só a cena:');
+        assistir(fluxo);
+        telas.atualizar(0);
         igual(visiveis(), ['placar', 'pausar']);
         clicar('pausar');
         igual(visiveis(), ['placar', 'pausa']);

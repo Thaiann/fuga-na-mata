@@ -6,9 +6,10 @@ Arquivo novo entra aqui, com uma linha.
 - `css/jogo.css`: estilos da página.
 - `js/`: o jogo. A lógica (pista, movimento, obstáculos e partida) não conhece o desenho; a cena e o placar só a leem.
   - `js/principal.js`: cria cada partida (e a próxima, no "jogar de novo") e roda um quadro por vez. `?semente=123` no endereço repete a mesma pista.
-  - `js/fluxo.js`: em que tela o jogo está (início, corrida, pausa, contagem, captura) e o que leva de uma a outra. Só lógica.
+  - `js/fluxo.js`: em que tela o jogo está (início, susto, corrida, pausa, contagem, captura) e o que leva de uma a outra. Só lógica.
   - `js/telas.js`: mostra a tela do `fluxo.js` na página e liga os botões dela.
-  - `js/abertura.js`: a cena da tela inicial: lugares, câmera e o vaivém do cervo e da onça. Só números, sem desenho.
+  - `js/abertura.js`: a cena da tela inicial: lugares, câmera e o vaivém do cervo e da onça; e o susto, do "Jogar" até a câmera chegar atrás do cervo. Os tempos ficam no topo de cada parte. Só números, sem desenho.
+  - `js/respingo.js`: as gotas do laguinho quando a onça cai nele e se sacode.
   - `js/ritmo.js`: quanto a corrida acelera e aperta com a distância: velocidade, aperto (retas e intervalos menores), alcance da visão e escala das curvas.
   - `js/pista.js`: pista sorteada sem fim (centro da trilha, curvas e morros).
   - `js/movimento.js`: corrida, desvio, puxão da curva, lentidão fora da trilha e pulo. Os números de ajuste ficam no topo.
@@ -23,7 +24,7 @@ Arquivo novo entra aqui, com uma linha.
   - `js/floresta.js`: a floresta em pixel art: fotografa os modelos do `bosque.js` e põe árvores, moitas, pedras, capim, flores e bichinhos ao longo da pista. As quantidades e distâncias ficam no topo.
   - `js/texturas.js`: texturas desenhadas em código (grama, terra, casca, folhas, laguinho, céu).
   - `js/modelagem.js`: peças comuns dos bichos: corpo arredondado com ossos, tubos, olhos e pose das pernas.
-  - `js/cervo.js` e `js/onca.js`: os modelos e as poses (correr, pular; o cervo também fica tonto e bebe água; a onça se ajeita para o bote).
+  - `js/cervo.js` e `js/onca.js`: os modelos e as poses (correr, pular; o cervo também fica tonto, bebe água e se assusta; a onça se ajeita para o bote, mergulha e se sacode).
   - `js/perseguicao.js`: onde a onça aparece conforme a distância e o salto dela sobre os obstáculos. Só números, sem desenho.
   - `js/placar.js`: o que fica por cima do desenho: tempo, velocidade, corações, recorde, medidor da onça e aviso de captura.
   - `js/obstaculos-desenhados.js`: o desenho do galho, do laguinho, da moita e do coelho, em pixel art, do tamanho que bate em `js/obstaculos.js`.
@@ -34,7 +35,7 @@ Arquivo novo entra aqui, com uma linha.
 - `testes/`: um arquivo de testes por assunto.
   - `testes/pista.js`, `testes/movimento.js` e `testes/controles.js`: a lógica.
   - `testes/fluxo.js`: as telas pelo teclado e pelos botões do `index.html`, e a contagem.
-  - `testes/abertura.js`: a onça se esconde a tempo, os dois cabem em qualquer tela e nada da cena sobra na corrida.
+  - `testes/abertura.js`: a onça se esconde a tempo, os dois cabem em qualquer tela, nada da cena sobra na corrida; e o susto emenda nela sem tranco, com o cervo sempre na tela.
   - `testes/ritmo.js`: o que se enxerga à frente, e retas e intervalos que encurtam.
   - `testes/obstaculos.js`: sorteio e passagem, com um jogador simulado que corre dezenas de pistas sem bater.
   - `testes/partida.js`: regras da partida e o placar.

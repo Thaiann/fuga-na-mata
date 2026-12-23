@@ -128,8 +128,9 @@ export function criarModeloDaOnca() {
         { quadril: osso[`coxa${nome}`], joelho: osso[`canela${nome}`], pe: osso[`peTras${nome}`], dianteira: false, lado },
     ]);
 
+    // mergulho, de 0 a 1: de barriga e de cara, com as patas esticadas. sacudida, de 0 a 1: para tirar a água do pelo.
     // correndo, voo e rebolado (a garupa se ajeita para o bote) vão de 0 a 1; subida, de 1 (saindo do chão) a -1 (caindo). tempo em segundos.
-    function posar({ tempo, fase, correndo, voo, subida, rebolado = 0 }) {
+    function posar({ tempo, fase, correndo, voo, subida, rebolado = 0, mergulho = 0, sacudida = 0 }) {
         const galope = correndo * (1 - voo);
         const onda = Math.sin(fase);
         posarPernas(pernas, { fase, correndo, voo, subida, alcance: 0.9 });
@@ -139,6 +140,14 @@ export function criarModeloDaOnca() {
         osso.garupa.rotation.set(-galope * 0.28 * onda, 0, rebolado * 0.22 * Math.sin(tempo * 16));
         osso.pescoco.rotation.x = -galope * 0.12 * onda - voo * 0.1;
         osso.cabeca.rotation.x = -galope * 0.05 * onda;
+        const treme = sacudida * Math.sin(tempo * 27);
+        osso.corpo.position.y -= 0.42 * mergulho;
+        osso.corpo.rotation.set(osso.corpo.rotation.x - 0.24 * mergulho, 0, treme * 0.3);
+        osso.cabeca.rotation.z = -treme * 0.7;
+        if (mergulho) for (const { quadril, joelho, pe, dianteira } of pernas) {
+            const esticada = [dianteira ? 1.5 : -1.2, 0, 0];
+            [quadril, joelho, pe].forEach((junta, i) => { junta.rotation.x += (esticada[i] - junta.rotation.x) * mergulho; });
+        }
         const balanco = Math.sin(tempo * 2.2) * 0.2 * (1 - correndo) + Math.sin(fase * 0.5) * 0.16 * correndo;
         ['rabo1', 'rabo2', 'rabo3', 'rabo4'].forEach((nome, i) => {
             osso[nome].rotation.y = balanco * (1 + i * 0.35);

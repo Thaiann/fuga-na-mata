@@ -5,7 +5,9 @@ import {
     BufferAttribute, BufferGeometry, DirectionalLight, Fog, Group, HemisphereLight, Mesh, PCFShadowMap, PerspectiveCamera,
     Scene, Vector3, WebGLRenderer,
 } from '../bibliotecas/three/three.module.js';
-import { ARVORE, cameraDaAbertura, CERVO, encenar, ENFEITES, ONCA } from './abertura.js';
+import {
+    ARVORE, assustar, ATRAS_DA_ONCA, cameraDaAbertura, CERVO, encenar, ENFEITES, fimDoSusto, LAGUINHO, ONCA,
+} from './abertura.js';
 import { criarHorizonte, materialDoChao } from './bosque.js';
 import { criarModeloDoCervo } from './cervo.js';
 import { criarLente, criarSprite } from './hd2d.js';
@@ -15,6 +17,7 @@ import { criarFabricaDeObstaculos } from './obstaculos-desenhados.js';
 import { criarModeloDaOnca } from './onca.js';
 import { criarPerseguicao, rastroDaOnca } from './perseguicao.js';
 import { MEIA_LARGURA, PASSO, RUMO_MAXIMO } from './pista.js';
+import { criarRespingo } from './respingo.js';
 import { VELOCIDADE_INICIAL, visaoEm } from './ritmo.js';
 
 // O terreno vai bem além da névoa, também para trás: com a trilha virada e o ângulo aberto,
@@ -42,6 +45,8 @@ const ANGULO_VELOCIDADE = 0.2;           // a mais, por m/s ganho desde a largad
 const ANGULO_GANHO_MAXIMO = 14;
 const RECUO_DA_ONCA = 1.8;               // metros a mais para trás, com a onça na tela
 const RAPIDEZ_DO_ANGULO = 3.7;           // por segundo
+const ACOMPANHA = 0.5;                   // no susto, parte do que o cervo corre que a câmera de lado anda também
+const FOCO_MINIMO = 6;                   // metros: quando a câmera passa por cima da onça, a lente a larga
 const FUNDO_MACIO = 0.15;                // pouco desfoque longe: os obstáculos precisam aparecer
 
 const SOL = new Vector3(-26, 38, 10);    // de onde vem a luz, em relação ao cervo
@@ -184,7 +189,9 @@ export function criarCena(canvas) {
     let pista;
     let obstaculos;
     let preparada = false;
-    let enfeites = null;                 // o laguinho, a moita e a árvore da tela inicial, enquanto ela aparece
+    let enfeites = null;                 // o laguinho, a moita e a árvore da tela inicial, enquanto a cena dela dura
+    const respingo = criarRespingo();
+    let espreita = encenar(0);           // a pose da tela inicial: o susto parte dela
 
     // Troca de pista: a cena (e o WebGL) continua a mesma de uma partida para outra.
     function comecar(novaPista, novosObstaculos) {
@@ -220,6 +227,8 @@ export function criarCena(canvas) {
             desenhado.position.y = lugarNoChao(pista, enfeite.s, enfeite.lateral).y;
             return desenhado;
         }));
+        respingo.malha.position.copy(lugarNoChao(pista, LAGUINHO.s, LAGUINHO.lateral));
+        enfeites.add(respingo.malha);
         cena.add(enfeites);
     }
 
@@ -270,25 +279,48 @@ export function criarCena(canvas) {
         }
     }
 
-    function atualizarCamera(cervo, chao, dt) {
+    // As vistas: de onde a câmera olha, para onde e com que ângulo.
+    function vistaDaCorrida(cervo, chao, dt) {
         const atras = pista.ponto(cervo.s - CAMERA_ATRAS - RECUO_DA_ONCA * onca.presenca());
         const frente = pista.ponto(cervo.s + 12);
         const lateral = cervo.lateral * 0.8;
-        camera.position.set(
+        abertura = abrirAngulo(abertura, cervo.velocidade, dt);
+        const olho = new Vector3(
             atras.x + Math.cos(atras.rumo) * lateral,
             Math.max(atras.y, chao.y) + CAMERA_ALTURA + cervo.altura * 0.25,
             atras.z + Math.sin(atras.rumo) * lateral,
         );
-        camera.lookAt(
+        const alvo = new Vector3(
             frente.x + Math.cos(frente.rumo) * lateral * 0.7,
             frente.y + 1.5,
             frente.z + Math.sin(frente.rumo) * lateral * 0.7,
         );
-        abertura = abrirAngulo(abertura, cervo.velocidade, dt);
-        aplicarCamera(anguloBase + abertura);
+        return { olho, alvo, angulo: anguloBase + abertura };
     }
 
-    function aplicarCamera(angulo) {
+    // andou: metros para a frente, a acompanhar o cervo que dispara.
+    function vistaDeLado(andou = 0) {
+        const { s, lateral, altura, alvo, angulo } = cameraDaAbertura(camera.aspect);
+        const [olho, meio] = [lugarNoChao(pista, s + andou, lateral), lugarNoChao(pista, alvo.s + andou, alvo.lateral)];
+        return { olho: new Vector3(olho.x, olho.y + altura, olho.z), alvo: new Vector3(meio.x, meio.y + alvo.altura, meio.z), angulo };
+    }
+
+    // Atrás da onça, olhando para o meio do caminho entre ela e o cervo.
+    function vistaDeTras(s) {
+        const olho = lugarNoChao(pista, ATRAS_DA_ONCA.s, ATRAS_DA_ONCA.lateral);
+        const meio = lugarNoChao(pista, (LAGUINHO.s + s) / 2, LAGUINHO.lateral / 2);
+        return {
+            olho: new Vector3(olho.x, olho.y + ATRAS_DA_ONCA.altura, olho.z), alvo: new Vector3(meio.x, meio.y + 1.2, meio.z), angulo: anguloBase,
+        };
+    }
+
+    const misturar = (a, b, quanto) => ({
+        olho: a.olho.lerp(b.olho, quanto), alvo: a.alvo.lerp(b.alvo, quanto), angulo: a.angulo + (b.angulo - a.angulo) * quanto,
+    });
+
+    function aplicarVista({ olho, alvo, angulo }) {
+        camera.position.copy(olho);
+        camera.lookAt(alvo);
         camera.fov = angulo;
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
@@ -313,23 +345,24 @@ export function criarCena(canvas) {
         ponto.x + Math.cos(ponto.rumo) * lateral, ponto.y, ponto.z + Math.sin(ponto.rumo) * lateral,
     );
 
-    function atualizarBichos(partida, chao, dt) {
+    // papel: no susto, o que a cena soma ao cervo da partida.
+    function atualizarCervo(partida, chao, dt, papel) {
         const { cervo } = partida;
         const andando = Math.min(1, cervo.velocidade / 12) * (partida.capturado ? 0 : 1);
         const passadas = Math.min(PASSADAS.maximo, PASSADAS.minimo + cervo.velocidade * PASSADAS.porVelocidade);
         fase += dt * passadas * Math.PI * 2 * andando;
         const calmo = menosMovimento.matches;
         const desvio = Math.atan2(cervo.velocidadeLateral, Math.max(cervo.velocidade, 8));
+        const altura = Math.max(cervo.altura, papel?.altura ?? 0);
+        const subida = papel && altura > cervo.altura ? papel.subida : cervo.velocidadeVertical / 9;
         spriteDoCervo.atualizar(renderizador, cena, camera, {
-            lugar: naTrilha(chao, cervo.lateral), rumo: -(chao.rumo + desvio), inclinacao: Math.atan(chao.inclinacao), altura: cervo.altura, tempo,
+            lugar: naTrilha(chao, cervo.lateral + (papel?.lateral ?? 0)), rumo: (papel?.rumo ?? 0) - chao.rumo - desvio,
+            inclinacao: Math.atan(chao.inclinacao), altura, tempo,
         }, agora => cervoDesenhado.posar({
             tempo: agora, fase, correndo: andando, calmo,
-            voo: Math.min(1, cervo.altura * 2.5), subida: Math.max(-1, Math.min(1, cervo.velocidadeVertical / 9)),
-            tonto: Math.min(1, cervo.tonto * 3),
+            voo: Math.min(1, altura * 2.5), subida: Math.max(-1, Math.min(1, subida)),
+            tonto: Math.min(1, cervo.tonto * 3), bebendo: papel?.bebendo, susto: papel?.susto,
         }));
-
-        spriteDaOnca.mostrar(onca.visivel);
-        if (onca.visivel) desenharOnca();
     }
 
     function desenharOnca() {
@@ -344,22 +377,31 @@ export function criarCena(canvas) {
 
     // A tela inicial: a câmera de lado, o cervo no laguinho e a onça à espreita.
     function atualizarAbertura() {
-        const { s, lateral, altura, alvo, angulo } = cameraDaAbertura(camera.aspect);
-        const [olho, meio] = [lugarNoChao(pista, s, lateral), lugarNoChao(pista, alvo.s, alvo.lateral)];
-        camera.position.set(olho.x, olho.y + altura, olho.z);
-        camera.lookAt(meio.x, meio.y + alvo.altura, meio.z);
-        aplicarCamera(angulo);
-
+        aplicarVista(vistaDeLado());
         const calmo = menosMovimento.matches;
-        const cenaAgora = encenar(tempo, calmo);
+        espreita = encenar(tempo, calmo);
         const parado = { fase: 0, correndo: 0, voo: 0, subida: 0 };
         spriteDoCervo.atualizar(renderizador, cena, camera, {
             lugar: lugarNoChao(pista, CERVO.s, CERVO.lateral), rumo: CERVO.rumo, altura: 0, tempo,
-        }, agora => cervoDesenhado.posar({ ...parado, tempo: agora, tonto: 0, calmo, bebendo: cenaAgora.bebendo }));
+        }, agora => cervoDesenhado.posar({ ...parado, tempo: agora, tonto: 0, calmo, bebendo: espreita.bebendo }));
+        encenarOnca({ ...ONCA, ...espreita, subida: 0 });
+    }
+
+    function encenarOnca({ s, lateral, rumo, altura, ...pose }) {
         spriteDaOnca.mostrar(true);
-        spriteDaOnca.atualizar(renderizador, cena, camera, {
-            lugar: lugarNoChao(pista, ONCA.s, ONCA.lateral), rumo: ONCA.rumo, altura: cenaAgora.altura, tempo,
-        }, agora => oncaDesenhada.posar({ ...parado, tempo: agora, rebolado: cenaAgora.rebolado }));
+        spriteDaOnca.atualizar(renderizador, cena, camera, { lugar: lugarNoChao(pista, s, lateral), rumo, altura, tempo },
+            agora => oncaDesenhada.posar({ ...pose, tempo: agora, fase: 0, correndo: 0, voo: Math.max(0, Math.min(1, altura * 1.5)) }));
+    }
+
+    // Do clique em "Jogar" até a câmera chegar atrás do cervo.
+    function atualizarSusto(partida, chao, dt, susto) {
+        const papeis = assustar(susto, espreita, partida.cervo.s - CERVO.s);
+        const deLado = vistaDeLado((partida.cervo.s - CERVO.s) * ACOMPANHA);
+        const deTras = misturar(deLado, vistaDeTras(partida.cervo.s), papeis.paraTras);
+        aplicarVista(misturar(deTras, vistaDaCorrida(partida.cervo, chao, dt), papeis.alcance));
+        atualizarCervo(partida, chao, dt, papeis.cervo);
+        encenarOnca({ ...papeis.onca, rebolado: menosMovimento.matches ? 0 : papeis.onca.rebolado });
+        return papeis.cervo;
     }
 
     function ajustarTamanho() {
@@ -372,9 +414,10 @@ export function criarCena(canvas) {
         anguloBase = Math.min(ANGULO_EM_PE, Math.max(ANGULO, vertical));
     }
 
-    // naAbertura: a tela inicial, antes de a partida andar.
-    function desenhar(partida, dt, naAbertura = false) {
+    // susto: segundos desde o "Jogar"; 0 na tela inicial, e null na corrida sem a cena da abertura.
+    function desenhar(partida, dt, susto = null) {
         const { cervo, distancia } = partida;
+        const naCena = susto !== null && susto < fimDoSusto(menosMovimento.matches);
         const chao = pista.ponto(cervo.s);
         const visao = visaoEm(cervo.s);
         renderizador.info.reset();
@@ -385,30 +428,38 @@ export function criarCena(canvas) {
         floresta.atualizar(cervo.s, visao, pista, (...onde) => lugarNoChao(pista, ...onde));
         if (!menosMovimento.matches) floresta.animar(tempo);
         atualizarObstaculos(cervo.s, visao);
-        porEnfeites(naAbertura);
+        porEnfeites(naCena);
         atualizarSol(chao, chao.rumo);
-        if (naAbertura) {
+        let papel = null;
+        if (naCena && susto > 0) {
+            papel = atualizarSusto(partida, chao, dt, susto);
+        } else if (naCena) {
             atualizarAbertura();
+            papel = CERVO;
         } else {
             onca.atualizar(cervo, distancia, obstaculos, dt);
-            atualizarCamera(cervo, chao, dt);
-            atualizarBichos(partida, chao, dt);
+            aplicarVista(vistaDaCorrida(cervo, chao, dt));
+            atualizarCervo(partida, chao, dt);
+            spriteDaOnca.mostrar(onca.visivel);
+            if (onca.visivel) desenharOnca();
         }
-        const lateral = naAbertura ? CERVO.lateral : cervo.lateral;
-        floresta.cervoVisto.copy(naTrilha(chao, lateral)).setY(chao.y + cervo.altura + 1).applyMatrix4(camera.matrixWorldInverse);
-        const foco = camera.position.distanceTo(spriteDoCervo.figura.position);
+        if (naCena) respingo.atualizar(susto, camera);
+        floresta.cervoVisto.copy(naTrilha(chao, cervo.lateral + (papel?.lateral ?? 0))).setY(chao.y + cervo.altura + 1).applyMatrix4(camera.matrixWorldInverse);
+        const longe = ({ figura }) => camera.position.distanceTo(figura.position);
+        // No susto, a lente segue o bicho mais próximo: a onça na água não pode ficar borrada.
+        const foco = susto > 0 && naCena ? Math.min(longe(spriteDoCervo), Math.max(FOCO_MINIMO, longe(spriteDaOnca))) : longe(spriteDoCervo);
         if (!preparada) {
             // Tudo o que só aparece mais tarde é desenhado uma vez aqui: a placa se prepara, e a corrida não trava.
             preparada = true;
             const amostras = fabrica.criarAmostras(chao);
             cena.add(...amostras);
-            if (!naAbertura) {
+            if (!naCena) {
                 spriteDaOnca.mostrar(true);
                 Object.assign(onca, { s: cervo.s, lateral: cervo.lateral });
                 desenharOnca();
             }
             lente.desenhar(cena, camera, foco);
-            if (!naAbertura) spriteDaOnca.mostrar(onca.visivel);
+            if (!naCena) spriteDaOnca.mostrar(onca.visivel);
             cena.remove(...amostras);
         }
         lente.desenhar(cena, camera, foco);
@@ -416,5 +467,5 @@ export function criarCena(canvas) {
         obstaculos.descartarAntesDe(cervo.s - Math.max(ATRAS_OBSTACULOS, rastroDaOnca(cervo.s)));
     }
 
-    return { ajustarTamanho, comecar, desenhar, renderizador };
+    return { ajustarTamanho, camera, comecar, desenhar, renderizador };
 }

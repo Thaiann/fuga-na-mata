@@ -136,8 +136,8 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 5A: o susto.** Pedido: ao clicar em "Jogar", o cervo repara na onça, se assusta e dispara, e ela corre atrás, em tom de comédia, a partir da cena do laguinho.
-  - Itens: a câmera vai da cena até atrás do cervo; o tempo e os obstáculos só começam aí; tecla ou toque pula a cena; o "jogar de novo" vai direto para a corrida; com "menos movimento" no sistema, um corte simples no lugar do giro da câmera.
+- [x] **Etapa 5A: o susto.** Entregou a cena entre o "Jogar" e a corrida (bote, escapada, tchibum e a câmera girando sem corte) e o título com o A mais aberto e o MATA com folhas e raminhos. Pedido: ao clicar em "Jogar", a onça dá o bote para pular em cima do cervo; ele se assusta e dispara, e ela escorrega para dentro do laguinho (o tchibum) e sai se sacudindo, em tom de comédia (ideia do usuário; o tchibum, com o ok dele).
+  - Itens: a câmera vai da cena até atrás do cervo, sem corte; o tempo conta desde a disparada, ainda durante o giro; tecla, clique ou toque pula a cena até a disparada; o "jogar de novo" vai direto para a corrida; com "menos movimento" no sistema, um corte simples no lugar do giro da câmera.
   - Pronto quando: a cena passa inteira e pode ser pulada; a corrida começa sem tranco; o usuário aprovou a cena; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).

@@ -119,6 +119,7 @@ export function criarModeloDoCervo() {
     const { grupo, osso, prender } = criarCorpo({ ossos, partes, pintar, raioDaMancha, corDaMancha: CREME });
     const orelhas = [];
     const pupilas = [];
+    const olhos = [];
     for (const lado of [-1, 1]) {
         orelhas.push(prender(criarOrelha(lado), 'cabeca', lado * 0.15, 2.2, -0.88));
         prender(criarChifre(lado), 'cabeca', lado * 0.075, 2.26, -0.93);
@@ -126,6 +127,7 @@ export function criarModeloDoCervo() {
         olho.rotation.y = -lado * 0.5;
         prender(olho, 'cabeca', lado * 0.115, 2.14, -1.1);
         pupilas.push(pupila);
+        olhos.push(olho);
     }
     const nariz = new Mesh(new SphereGeometry(0.062, 18, 14), new MeshLambertMaterial({ color: 0x2a1a14 }));
     nariz.scale.set(1.15, 0.8, 0.75);
@@ -140,9 +142,10 @@ export function criarModeloDoCervo() {
         { quadril: osso[`coxa${nome}`], joelho: osso[`canela${nome}`], pe: osso[`peTras${nome}`], dianteira: false, lado },
     ]);
 
+    // susto, de 0 a 1: olhos arregalados, orelhas em pé e pescoço esticado.
     // bebendo, de 0 a 1: focinho na água e patas da frente abertas.
     // calmo: menos balanço, para quem pede menos movimento no sistema. correndo, voo e tonto vão de 0 a 1; subida, de 1 (saindo do chão) a -1 (caindo). tempo em segundos.
-    function posar({ tempo, fase, correndo, voo, subida, tonto, calmo = false, bebendo = 0 }) {
+    function posar({ tempo, fase, correndo, voo, subida, tonto, calmo = false, bebendo = 0, susto = 0 }) {
         const galope = correndo * (1 - voo);
         const onda = Math.sin(fase);
         const forca = tonto * (calmo ? 0.25 : 1);
@@ -152,7 +155,7 @@ export function criarModeloDoCervo() {
         osso.corpo.rotation.set(galope * 0.07 * onda + voo * subida * 0.22, 0, zonzo * 0.14);
         osso.peito.rotation.x = galope * 0.1 * onda;
         osso.garupa.rotation.x = -galope * 0.2 * onda;
-        osso.pescoco.rotation.set(-galope * (0.22 + 0.12 * onda) - voo * 0.15, 0, zonzo * 0.2);
+        osso.pescoco.rotation.set(-galope * (0.22 + 0.12 * onda) - voo * 0.15 + susto * 0.3, 0, zonzo * 0.2);
         osso.cabeca.rotation.set(
             galope * (0.2 + 0.05 * onda) + forca * 0.18 * Math.cos(tempo * 7),
             forca * 0.25 * Math.cos(tempo * 5),
@@ -162,12 +165,14 @@ export function criarModeloDoCervo() {
         else pernas.forEach(({ quadril }) => { quadril.rotation.z = 0; });
         osso.rabo.rotation.set(0.1 + galope * 0.2 * Math.cos(fase), 0, Math.sin(tempo * 9) * 0.12);
         orelhas.forEach((orelha, i) => {
-            orelha.rotation.x = 0.1 + correndo * 0.35;
-            orelha.rotation.z = (i ? -1 : 1) * (1.05 + galope * 0.12 * Math.cos(fase) + tonto * 0.5);
+            orelha.rotation.x = 0.1 + correndo * 0.35 * (1 - susto);
+            orelha.rotation.z = (i ? -1 : 1) * (1.05 - susto * 0.75 + galope * 0.12 * Math.cos(fase) + tonto * 0.5);
         });
         pupilas.forEach((pupila, i) => {
             const giro = tempo * 9 * (i ? 1 : -1);
             pupila.rotation.set(Math.sin(giro) * 0.4 * forca, Math.cos(giro) * 0.4 * forca, 0);
+            pupila.scale.setScalar(1 - susto * 0.3);
+            olhos[i].scale.setScalar(1 + susto * 0.6);
         });
         estrelas.visible = tonto > 0;
         estrelas.rotation.y = calmo ? 0 : tempo * 5;

@@ -155,7 +155,18 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **Etapa 5 dividida em 5 (telas) e 5A (o susto).** Porquê: são duas entregas independentes, e o usuário testa uma de cada vez.
 - **A tela inicial é uma cena viva: o cervo bebe num laguinho, e a onça espreita atrás de uma moita e de uma árvore.** Porquê: ideia do usuário; o susto da 5A parte dela. Quando o cervo levanta a cabeça, a onça se abaixa: é a graça da cena.
 - **A cena fica na própria pista, onde o cervo larga.** Porquê: não há nada a carregar ao clicar em "Jogar", e a 5A pode seguir dela para a corrida sem trocar de cenário.
-- **O título é um letreiro de desenho animado, com letras traçadas em código:** "FUGA" com as pintas da onça e "MATA" com os chifres do cervo. Porquê: pedido do usuário, e nenhuma fonte de terceiros entra no projeto.
+- **O título é um letreiro de desenho animado, com letras traçadas em código:** "FUGA" com as pintas da onça e "MATA" com os chifres do cervo, folhas estampadas e raminhos com as frutinhas da moita (desde a 5A: só o degradê parecia chapado). Porquê: pedido do usuário, e nenhuma fonte de terceiros entra no projeto.
 - **A pausa volta com uma contagem 3-2-1, e trocar de janela também pausa.** Porquê: o jogo é rápido demais para voltar de repente.
 - **A ajuda das teclas aparece no início e na pausa, e não mais na corrida.** Porquê: libera a tela enquanto se joga.
 - **Na captura, nenhum botão vem selecionado.** Porquê: quem ainda aperta o pulo recomeçaria sem querer; Enter recomeça.
+
+## O susto (etapa 5A, 23/12/2026)
+
+- **A onça dá o bote por cima da moita, o cervo escapa saltando o laguinho, e ela escorrega para dentro dele e sai se sacudindo.** Porquê: o bote é ideia do usuário; o tchibum, escolha dele, dá o tom de comédia e explica por que ela larga 30 m atrás.
+- **O tempo conta desde a disparada, ainda com a câmera girando (~2,6 s). O pulo já vale; as setas ganham força aos poucos, enquanto a câmera chega atrás do cervo.** Com a força toda antes disso, ele sairia da tela. Porquê: a largada fica igual à do "jogar de novo", e o recorde continua justo. O primeiro obstáculo só chega ~2 s depois do giro.
+- **Quem corre na cena é o cervo da partida;** a cena só o desenha um pouco para o lado e acima do chão, até ele chegar ao meio da trilha. Porquê: não há emenda para dar tranco.
+- **A câmera passa por trás da onça antes de alcançar o cervo.** Porquê: indo direto para trás do cervo, a sacudida ficava fora da tela.
+- **Tecla, clique ou toque pula a cena até a disparada, menos nos primeiros 0,4 s.** Porquê: o clique duplo no "Jogar" a pularia sem querer; depois da disparada, as teclas já são do jogo.
+- **Pausar antes da disparada (ou trocar de janela) volta direto para a corrida, com a contagem.** Porquê: retomar a cena no meio não teria graça.
+- **"Jogar de novo" e "Recomeçar" não repetem a cena.** Porquê: as partidas são rápidas.
+- **Com "menos movimento" no sistema, a câmera corta para a corrida na disparada, e as setas já valem inteiras.** Porquê: acessibilidade; sem o giro, não há o que esperar. O tchibum não aparece.

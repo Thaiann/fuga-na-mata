@@ -35,16 +35,29 @@
                         <stop offset="0" stop-color="#ffe25e"/><stop offset="1" stop-color="#ff8a1f"/>
                     </linearGradient>
                     <linearGradient id="cor-da-mata" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="110">
-                        <stop offset="0" stop-color="#e4f76a"/><stop offset="1" stop-color="#3fae3a"/>
+                        <stop offset="0" stop-color="#eefc62"/><stop offset=".5" stop-color="#7fd63c"/><stop offset="1" stop-color="#1f9440"/>
                     </linearGradient>
                     <pattern id="pintas" width="34" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
                         <g fill="#6b3208"><ellipse cx="8" cy="8" rx="4.6" ry="3.4"/><ellipse cx="25" cy="22" rx="4.2" ry="3.2"/><circle cx="22" cy="5" r="1.8"/><circle cx="7" cy="22" r="2"/></g>
                     </pattern>
+                    <pattern id="folhagem" width="40" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+                        <g fill="#17702f"><path d="M3 12Q9 1 21 5 17 17 3 12Z"/><path d="M36 20Q38 31 27 35 21 25 36 20Z"/><path d="M6 24Q14 21 17 29 9 33 6 24Z"/></g>
+                        <path d="M5 11 17 7M34 22 28 32M28 8Q32 4 36 8 32 12 28 8Z" fill="#f4ff9c" stroke="#b9ef6a" stroke-width="1.3"/>
+                    </pattern>
+                    <g id="ramo">
+                        <path d="M0 0Q-4-20-24-22-22-2 0 0Z"/><path d="M0 0Q4-24 26-26 24-3 0 0Z"/>
+                    </g>
+                    <g id="frutinhas"><circle cx="-3" cy="2" r="6"/><circle cx="8" cy="4" r="5"/></g>
+                    <g id="raminho">
+                        <g fill="#2a1408" stroke="#2a1408" stroke-width="13"><use href="#ramo"/><use href="#frutinhas"/></g>
+                        <use href="#ramo" fill="#58c43a"/><path d="M-3-3-18-17M3-3 20-20" stroke="#d6f77c" stroke-width="2.5"/>
+                        <use href="#frutinhas" fill="#f0332a"/><path d="M-5 0h.01M6.5 2.5h.01" stroke="#ffd0c4" stroke-width="3"/>
+                    </g>
                     <g id="fuga">
                         <path transform="translate(0 12) rotate(-9 40 50)" d="M20 92 17 14 64 10M19 52 52 49"/>
                         <path transform="translate(88 2) rotate(4 40 50)" d="M12 12 14 58Q17 92 41 92 67 91 67 58L69 10"/>
                         <path transform="translate(186 0) rotate(-4 40 50)" d="M70 26Q58 8 38 12 11 18 12 53 14 92 44 91 71 88 70 58L46 59"/>
-                        <path transform="translate(280 10) rotate(8 40 50)" d="M8 92 40 10 74 92M22 64 61 64"/>
+                        <path transform="translate(280 10) rotate(8 40 50)" d="M4 92 29 20Q41 0 53 20L78 92M14 71 68 71"/>
                     </g>
                     <g id="na">
                         <path d="M10 90V46M10 62Q22 42 36 48 46 53 46 90"/>
@@ -52,9 +65,9 @@
                     </g>
                     <g id="mata">
                         <path transform="translate(0 4) rotate(-5 45 50)" d="M8 92 16 14 46 62 76 14 84 92"/>
-                        <path transform="translate(104 0) rotate(5 40 50)" d="M8 92 40 10 74 92M22 64 61 64"/>
-                        <path transform="translate(190 2) rotate(-6 40 50)" d="M6 14 76 11M41 13 42 92"/>
-                        <path transform="translate(270 4) rotate(7 40 50)" d="M8 92 40 10 74 92M22 64 61 64"/>
+                        <path transform="translate(111 0) rotate(5 40 50)" d="M4 92 29 20Q41 0 53 20L78 92M14 71 68 71"/>
+                        <path transform="translate(196 2) rotate(-6 40 50)" d="M6 14 76 11M41 13 42 92"/>
+                        <path transform="translate(275 4) rotate(7 40 50)" d="M4 92 29 20Q41 0 53 20L78 92M14 71 68 71"/>
                     </g>
                     <path id="chifres" d="M14 0Q2-18-10-22M4-12Q8-24 4-34M-4-20Q-10-32-20-34M76-4Q88-22 100-26M86-16Q82-28 86-38M94-23Q100-36 110-38"/>
                 </defs>
@@ -71,8 +84,11 @@
                     <use href="#chifres" class="fundo fino"/>
                     <use href="#mata" class="fundo" y="7"/><use href="#mata" class="fundo"/>
                     <use href="#chifres" class="galhada"/>
-                    <use href="#mata" stroke="url(#cor-da-mata)"/>
+                    <use href="#mata" stroke="url(#cor-da-mata)"/><use href="#mata" stroke="url(#folhagem)"/>
                     <use href="#mata" class="brilho" x="-4" y="-6"/>
+                    <use href="#raminho" transform="translate(276 8) rotate(24)"/>
+                    <use href="#raminho" transform="translate(4 98) rotate(-62) scale(.85)"/>
+                    <use href="#raminho" transform="translate(352 100) rotate(70) scale(.9)"/>
                 </g>
             </svg>
         </h1>
