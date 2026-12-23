@@ -13,6 +13,7 @@ O andamento detalhado fica no PROGRESSO.md (só local, fora do Git).
 As regras desses arquivos valem tanto quanto as daqui; só ficam separadas para não carregar tudo sempre.
 
 - `docs/plano.md`: **antes de começar ou planejar uma etapa** (a ideia do jogo, o que falta decidir e as etapas).
+- `docs/historico.md`: **só para tirar uma dúvida sobre etapa fechada**; não ler no começo da etapa (o detalhe de cada etapa feita).
 - `docs/arquitetura.md`: **antes de procurar onde algo mora no código ou de criar/mover um arquivo** (o que cada arquivo faz).
 - `docs/decisoes.md`: **antes de mudar algo já decidido** (decisão nova entra lá, com o porquê).
 - `docs/automacoes.md`: **antes de mexer em testes, hooks ou subagentes** (o que roda sozinho e o que vem da configuração global).

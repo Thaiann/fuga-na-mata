@@ -1,0 +1,192 @@
+# Histórico das etapas: Fuga na Mata
+
+Detalhe das etapas fechadas, em ordem, como estava no `docs/plano.md`. Não ler no começo da etapa; só para tirar uma dúvida sobre etapa fechada. O `/fechar-etapa` acrescenta no fim. Arquivo público: sem dado pessoal.
+
+- [x] **Etapa 1: definir o plano com o usuário.** Entregou a escolha do Three.js, as 7 decisões do jogo e as etapas 2 a 9. Pedido: pesquisa curta da tecnologia 3D, resposta a cada decisão em aberto e lista das próximas etapas neste arquivo.
+  - Pronto quando: todas as decisões em aberto têm resposta registrada em `docs/decisoes.md`, e as próximas etapas estão aqui, cada uma com pronto quando, teto, tamanho, testador e prova visual, com o ok do usuário.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / P (uso do plano).
+  - Testador: não entra.
+  - Prova visual: não.
+- [x] **Etapa 2: trilha e movimento.** Entregou a trilha sorteada com curvas e morros, e um cervo provisório que desvia e pula. Pedido: Three.js no projeto (com o `LICENSE`), câmera atrás do cervo, trilha com curvas e morros, controles separados do resto do código.
+  - Pronto quando:
+    - o cervo provisório corre, desvia e pula numa trilha com curvas e morros;
+    - a pista muda a cada partida e sempre tem passagem: nesta etapa, dá para ficar na trilha em qualquer curva sorteada;
+    - a curva puxa o cervo para fora;
+    - fora da trilha, ele fica mais lento;
+    - os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 3A: jogar até ser capturado.** Entregou a partida completa com formas simples, da largada à captura e ao "jogar de novo". Pedido: obstáculos parados (galho, laguinho e pedra), velocidade crescente, batida, tontura, distância da onça, captura, placar e jogar de novo, com formas simples.
+  - Pronto quando: dá para jogar do início à captura e recomeçar; toda pista sorteada nos testes tem passagem até na velocidade máxima; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: entra.
+  - `/code-review`: sim.
+  - Prova visual: sim.
+- [x] **Etapa 3B: velocidade e dificuldade.** Entregou o jogo de 30 a 65 m/s, com câmera mais perto e fileiras de várias pedras; os números são provisórios, e o ajuste fino fica para quando entrarem a onça e os bichos (decisão do usuário depois de jogar). Pedido: jogo mais rápido, com a sensação de velocidade do jogo do dinossauro do Chrome, e mais difícil (pedidos do usuário depois de jogar a 3A).
+  - Pronto quando: o usuário jogou e aprovou a velocidade e a dificuldade; toda pista sorteada nos testes tem passagem até na velocidade máxima; pular sem olhar dura no máximo ~30 s na mediana da simulação; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / P (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 3C: onça, bichos e recorde.** Entregou coelhos cruzando, a onça na tela e o recorde salvo, com o jogo de 44 a 95 m/s e o modo de teste `?gravar`; a aprovação da dificuldade passou para a 3D (pedido do usuário). Pedido: onça provisória na parte de baixo da tela quando está perto, animais cruzando a trilha e o melhor tempo salvo no navegador.
+  - Pronto quando: a onça aparece e some conforme a distância; os animais cruzam sem fechar a passagem; o recorde continua salvo ao reabrir o jogo; pular sem olhar dura no máximo ~30 s na mediana da simulação; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / M (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 3D: dificuldade pelos dados das partidas.** Entregou a velocidade que nunca estabiliza (~94 m/s em 1min30, ~121 em 2 min), mais curvas, a névoa que se afasta, a onça mais tempo na tela e a velocidade no placar. Pedido: analisar as partidas que o usuário gravou no modo `?gravar` e acertar velocidade, tempo de reação, curva e o tempo da onça na tela.
+  - Ordem: analisar os dados antes de mudar qualquer número (a semente só refaz a pista com os números em que a partida foi jogada); mostrar o que causou as batidas; propor o ajuste; o usuário joga de novo.
+  - Pronto quando: a causa de cada batida gravada foi explicada; o usuário jogou e aprovou a velocidade e a dificuldade; toda pista sorteada nos testes tem passagem até os 4 minutos de partida; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 rodadas de ajuste, e 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / P (uso do plano).
+  - Testador: entra se o ajuste mudar o sorteio ou o movimento.
+  - `/code-review`: não.
+  - Prova visual: sim, se mudar algo na tela.
+- [x] **Etapa 3E: vida do cervo.** Entregou os três corações (a terceira batida acaba com a partida), a barra da onça em verde, amarelo e vermelho, a grama um pouco mais cara e o recorde zerado. Pedido: três corações na tela, com só 3 chances de bater e continuar correndo (pedido do usuário).
+  - Regras decididas com o usuário: em `docs/decisoes.md`.
+  - Pronto quando: os corações aparecem na tela, cada batida apaga um, e a partida acaba pela regra combinada; "jogar de novo" devolve os três; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / P (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 4: cervo, onça e estilo HD-2D no jogo.** Entregou os dois em pixel art, com o cenário, a luz, a lente e a câmera do novo estilo, fluido no PC do usuário. Pedido: modelos e animações criados em código, e o visual do Dragon Quest III HD-2D Remake (escolha do usuário): bichos em pixel art num cenário 3D detalhado, com luz, sombra e lente de miniatura.
+  - Pronto quando:
+    - os dois têm modelo próprio e animação de correr e pular, e o cervo, também de ficar tonto (a onça não bate em nada);
+    - o jogo roda a cerca de 60 quadros por segundo no PC do usuário, na janela que ele usa;
+    - o usuário jogou e aprovou;
+    - os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 4B: floresta em pixel art no jogo.** Entregou a floresta e o chão no traço dos bichos, na pista sorteada, sem mudança súbita e com a vista aberta nas curvas fechadas. Pedido: árvores, moitas, pedras, capim, flores e chão no traço do cervo e da onça, na pista sorteada (escolha do usuário depois do teste no `estilo.html`).
+  - Pronto quando:
+    - a floresta aparece na pista sorteada, e nada muda de forma nem surge de repente;
+    - o jogo roda a cerca de 60 quadros por segundo no PC do usuário, também em alta velocidade;
+    - os obstáculos continuam visíveis a tempo;
+    - o usuário jogou e aprovou;
+    - os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 4C: obstáculos e bichos em pixel art.** Entregou galho, laguinho, moita (no lugar da pedra, a pedido do usuário) e coelho em pixel art, sem mudar o tamanho que bate, e esquilos, passarinhos e borboletas dos lados. Pedido: galho, laguinho e pedra no mesmo traço; coelho com as orelhas mais próximas da altura que bate; bichinhos dos lados da trilha.
+  - Pronto quando: tudo isso aparece na pista, a cerca de 60 quadros por segundo no PC do usuário; o usuário jogou e aprovou; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 4D: pendências de tela e desenho.** Entregou os itens abaixo corrigidos: nada trava quando a onça surge, nada tapa o cervo nem a trilha, e o cenário não mostra bordas. Pedido: corrigir as pendências antes de seguir (dividido em 4D e 4E com ok do usuário).
+  - Itens: tranco na primeira vez que a onça aparece; cartão de captura sobre o placar em 375 px; copa que tapa o cervo na beira do mato ou um obstáculo em curva fechada; plantas que surgiriam à vista depois de ~5 minutos; borda do chão em tela 21:9; ângulo da câmera que abre mais rápido em 144 Hz; casos raros da nitidez; botões de vista do `modelos.html` ao arrastar, e `role="img"` nele e no `estilo.html`.
+  - Pronto quando: cada item está conferido na tela ou por teste; o usuário jogou e aprovou; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 4E: pendências de lógica e robustez.** Entregou os itens abaixo corrigidos: toque curto que conta, aviso quando o jogo não carrega, recorde adulterado ignorado e tempo de pousar depois do laguinho, sem o modo `?gravar`. Pedido: corrigir as pendências de lógica antes de seguir.
+  - Itens: toque curto na seta que se perde; "Carregando…" para sempre se um arquivo falhar; recorde absurdo aceito; retirar o modo `?gravar` inteiro (o usuário não precisa mais dele); `descartarAntesDe(NaN)` sem validação; folga de pouso depois do laguinho; teste que aceita até 0,8 s no mato para escapar; dados pessoais em `docs/fechar-etapa.md`.
+  - Pronto quando: cada defeito corrigido tem um teste que o pega; nada do `?gravar` sobra no jogo; os testes passam.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / M (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: só do aviso de erro ao carregar.
+- [x] **Etapa 5: telas.** Entregou a tela inicial com a cena do laguinho e o letreiro de cartoon, a pausa com contagem e os botões que funcionam no toque. Pedido: telas de início, pausa e captura, com botões que funcionam no toque (dividida em 5 e 5A com ok do usuário).
+  - Itens: tela inicial com o nome do jogo no alto e uma cena animada (o cervo bebe num laguinho e a onça espreita atrás dele, meio escondida por uma moita e uma árvore, ideia do usuário), recorde, ajuda das teclas e "Jogar"; pausa no P, no botão da tela e ao trocar de janela, com contagem 3-2-1 na volta; botões do tamanho do dedo.
+  - Pronto quando: a cena do laguinho aparece animada; dá para iniciar, pausar, continuar, recomeçar e jogar de novo, no teclado e no toque simulado; o tempo não anda na pausa; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 5A: o susto.** Entregou a cena entre o "Jogar" e a corrida (bote, escapada, tchibum e a câmera girando sem corte) e o título com o A mais aberto e o MATA com folhas e raminhos. Pedido: ao clicar em "Jogar", a onça dá o bote para pular em cima do cervo; ele se assusta e dispara, e ela escorrega para dentro do laguinho (o tchibum) e sai se sacudindo, em tom de comédia (ideia do usuário; o tchibum, com o ok dele).
+  - Itens: a câmera vai da cena até atrás do cervo, sem corte; o tempo conta desde a disparada, ainda durante o giro; tecla, clique ou toque pula a cena até a disparada; o "jogar de novo" vai direto para a corrida; com "menos movimento" no sistema, um corte simples no lugar do giro da câmera.
+  - Pronto quando: a cena passa inteira e pode ser pulada; a corrida começa sem tranco; o usuário aprovou a cena; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 5A2: placar com o charme do jogo.** Entregou a plaquinha de madeira, os algarismos do título, os corações que se partem e a trilha com a onça chegando no cervo, os metros num balão em cima dela, sem a velocidade; pausa, cartões e botões no mesmo estilo. Pedido: deixar mais bonita a parte da tela que mostra a vida e o tempo, simples demais perto do resto (pedido do usuário). Vem antes da 5B porque ela arruma a tela do celular em volta do placar.
+  - Itens (ideias iniciais, a confirmar no plano curto): plaquinha de madeira com folhas; corações em pixel art, que se partem na batida; tempo no estilo das letras do título, com destaque ao passar do recorde; a distância da onça como uma trilha, com a carinha dela chegando perto da do cervo; botão de pausa e cartões de pausa e captura no mesmo estilo.
+  - Só visual: as regras do jogo não mudam.
+  - Pronto quando: o placar novo mostra tudo o que o atual mostra e se lê bem durante a corrida; o usuário jogou e aprovou; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 5A3: o pássaro que obriga a abaixar.** Entregou a seta para baixo, a coruja que só se vence abaixando (a partir de 1.500 m) e, a pedido do usuário depois de jogar, obstáculos mais frequentes desde o começo. Pedido: um obstáculo novo, um pássaro voando (passarinho, coruja ou parecido), que só se vence abaixando, para o jogo exigir mais reflexo (ideia do usuário). Vem antes da 5B porque o toque do celular precisa do gesto de abaixar.
+  - Itens: seta para baixo abaixa o cervo, com pose própria; o pássaro no traço do jogo, visível a tempo e fácil de distinguir do que se pula; o sorteio garante tempo de pousar antes de abaixar; ajuda das teclas atualizada.
+  - A decidir no plano curto: qual pássaro, a partir de que ponto da partida ele aparece, se dá para desviar dele ou só abaixar, se a seta para baixo no ar derruba o cervo mais rápido, e se o recorde recomeça do zero (o jogo fica mais difícil).
+  - Pronto quando: o cervo abaixa e passa por baixo do pássaro, e bate se correr em pé ou pular; toda pista sorteada nos testes tem passagem até os 5 minutos de partida; o usuário jogou e aprovou a dificuldade; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 5B: toque e tela do celular.** Entregou o jogo inteiro por deslize (para os lados desvia, para cima pula, para baixo abaixa) e, no celular, sempre em pé; as duas coisas mudaram a pedido do usuário depois de jogar no celular, no lugar de segurar um lado da tela e do modo deitado previstos abaixo. Pedido: o jogo publicado abre também no celular, então o toque vem antes da publicação (dividida em 5B e 5C com ok do usuário).
+  - Itens: desviar segurando o lado esquerdo ou direito da tela, e pulo e abaixar por gesto ou botão; tela em pé e deitada, sem rolar nem dar zoom; ajuda com os controles de toque no lugar das teclas.
+  - Pronto quando: dá para jogar uma partida inteira só com toque simulado no navegador, em pé e deitado; no computador nada muda; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 5C: primeira publicação e desempenho no celular.** Entregou o jogo no ar em https://thaiann.github.io/fuga-na-mata/, com versão em cada arquivo e o medidor de fluidez (`?medir`); no celular do usuário, 78 quadros por segundo, sem engasgos, então o modo mais leve não foi preciso; o jeito de pular já tinha ficado decidido na 5B. Pedido: testar direto no github.io, sem liberar o Wi-Fi local (escolha do usuário).
+  - Itens: primeira publicação no github.io; escolha do jeito de pular, com o usuário testando; desempenho medido no aparelho dele, com modo mais leve se precisar.
+  - Antes de publicar: conferir os dados pessoais nos arquivos e no histórico do Git, e ter o ok do usuário para criar o repositório público e enviar a `main`.
+  - Pronto quando: o jogo abre no github.io; o usuário joga uma partida inteira no celular dele, fluida, e aprova; no computador nada muda; os testes passam.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 7: dia e noite.** Entregou o dia, o entardecer, a noite com lua e estrelas e o amanhecer, numa volta de 1min30 de corrida. Pedido: céu e luz variando durante a partida.
+  - Pronto quando: o céu e a luz mudam aos poucos, e os obstáculos continuam visíveis à noite.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / P (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 8A: efeitos, floresta e mudo.** Entregou um som para cada acontecimento do jogo, a mata de dia e de noite, e o botão de mudo (com a tecla M), tudo criado em código (dividida da antiga etapa 8, com o ok do usuário). Aprovada de ouvido no PC; falta ouvir no celular.
+  - Pronto quando: cada acontecimento tem seu som, a floresta muda do dia para a noite, o mudo funciona e fica salvo, os testes passam e o usuário aprova de ouvido no PC e no celular.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim (botão de mudo).
+- [x] **Etapa 8B: música e volta à tela inicial.** Entregue e aprovada pelo usuário no PC, com mais corujas e coelhos, rugido na captura e recorde zerado, a pedido dele; falta ouvir no celular. Tema próprio, criado em código, calmo na tela inicial; acelera e ganha instrumentos com a onça perto, fica mais suave à noite e tem um final curto na captura.
+  - Botão "Tela inicial" na pausa e na captura (pedido do usuário): a cena do laguinho recomeça, com o recorde atualizado, e "Jogar" mostra o susto de novo. Sair pela pausa abandona a partida, que não conta para o recorde.
+  - Pronto quando: a música toca sem emenda, reage à onça e à noite, obedece ao mudo e à pausa; o botão volta à tela inicial, com a música dela, e cabe no celular pequeno sem cobrir o cervo nem o placar; os testes passam e o usuário aprova de ouvido.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim (botão "Tela inicial").
+- [x] **Etapa 9A: ajustes finais do jogo.** Entregou a correção de três defeitos pequenos: o botão de som encostado no título e no placar em celular estreito, o mudo no meio do final da captura e a seta para baixo reapertada na pausa (dividida da antiga etapa 9, com o ok do usuário). A dificuldade fica como está: o usuário a achou no ponto.
+  - Pronto quando: os três defeitos estão corrigidos, e os testes passam.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / M (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [x] **Etapa 9B: README e versão final no github.io.** Entregou o README com imagens em `docs/imagens/` e lista de funcionalidades, e a versão final no ar (23/12/2026). No celular do usuário: 78 quadros por segundo em 1min27, com a noite no caminho, sem engasgos nem travadas; não precisou otimizar.
+  - Pronto quando: o README tem os prints, e a versão final abre e se joga pelo github.io no PC e no celular do usuário. No celular, uma partida com `?medir` confirma a fluidez; só se otimiza se a média ficar abaixo de 55 quadros por segundo ou se ele sentir travar.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / P (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
