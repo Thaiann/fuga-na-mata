@@ -1,4 +1,4 @@
-// Testes escritos pelo subagente testador na etapa 3C: bicho sempre evitável, e a onça ao lado das pedras.
+// Testes escritos pelo subagente testador na etapa 3C: bicho sempre evitável, e a onça ao lado das moitas.
 
 import { criarObstaculos } from '../js/obstaculos.js';
 import { saltoDaOnca } from '../js/perseguicao.js';
@@ -8,7 +8,7 @@ import { distanciaAos, velocidadeDaTrilha } from '../js/ritmo.js';
 
 const QUADROS = [1 / 60, 1 / 30, 1 / 144, 0.05, 0.1];    // irregulares
 const REACAO = 0.25;
-const pedra = { id: 1, s: 100, tipo: 'pedra', lateral: 0, meiaLargura: 1, meioComprimento: 0.8, altura: 2.4 };
+const moita = { id: 1, s: 100, tipo: 'moita', lateral: 0, meiaLargura: 1, meioComprimento: 0.8, altura: 2.4 };
 
 // O estado do cervo ao deixar a fileira, no pior momento; fator: parte da velocidade normal que ele tem.
 function saida(fileira, lateral, inercia, fator) {
@@ -20,7 +20,7 @@ function saida(fileira, lateral, inercia, fator) {
     if (noCaminho.tipo === 'laguinho') {
         return { ...base, s: s - noCaminho.meioComprimento - 0.5, altura: 0.06, velocidadeVertical: 10.3, noAr: true };
     }
-    return { ...base, s, velocidade: base.velocidade / 2, tonto: 1.5 };      // bateu na pedra
+    return { ...base, s, velocidade: base.velocidade / 2, tonto: 1.5 };      // bateu na moita
 }
 
 // alvo null: não aperta nada. atraso: quanto mais devagar o cervo vinha, mais o bicho já andou.
@@ -69,8 +69,8 @@ export default function registrar({ teste, igual }) {
         igual(distraidos > 50, true, `${distraidos} batidas de quem não faz nada:`);
     });
 
-    teste('testador: ao passar do lado de uma pedra, 2 cm para o lado não jogam a onça para o alto de um quadro para outro', () => {
-        const obstaculos = { entre: () => [pedra] };
+    teste('testador: ao passar do lado de uma moita, 2 cm para o lado não jogam a onça para o alto de um quadro para outro', () => {
+        const obstaculos = { entre: () => [moita] };
         const [dentro, fora] = [saltoDaOnca(100, 1.59, obstaculos), saltoDaOnca(100, 1.61, obstaculos)];
         igual(Math.abs(dentro - fora) < 1, true, `de ${fora} m para ${dentro} m:`);
     });

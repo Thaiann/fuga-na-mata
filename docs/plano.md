@@ -17,7 +17,7 @@ O que o usuário já pediu:
 - **Som:** agradável, com clima de floresta, e dinâmico.
 - **Arte e som próprios:** criados pelo Claude, em código. Nada de terceiros, baixado ou pago.
 - **Tecnologia:** a mais adequada e atual para esse tipo de jogo; a escolha é do Claude, com pesquisa antes.
-- **Plataforma:** navegador primeiro. Celular no futuro, com o jogo completo; vale prever isso desde o começo.
+- **Plataforma:** navegador primeiro. Celular pelo próprio navegador, desde a etapa 5B.
 
 ## Decidido na etapa 1
 
@@ -105,18 +105,43 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 4C: obstáculos e bichos em pixel art.** Galho, laguinho e pedra no mesmo traço, sem mudar o tamanho que bate; coelho em pixel art, com as orelhas mais próximas da altura que bate; bichinhos dos lados da trilha.
+- [x] **Etapa 4C: obstáculos e bichos em pixel art.** Entregou galho, laguinho, moita (no lugar da pedra, a pedido do usuário) e coelho em pixel art, sem mudar o tamanho que bate, e esquilos, passarinhos e borboletas dos lados. Pedido: galho, laguinho e pedra no mesmo traço; coelho com as orelhas mais próximas da altura que bate; bichinhos dos lados da trilha.
   - Pronto quando: tudo isso aparece na pista, a cerca de 60 quadros por segundo no PC do usuário; o usuário jogou e aprovou; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: P (trabalho) / M (uso do plano).
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 5: abertura e telas.** Susto inicial em tom de comédia e as telas do jogo.
-  - Pronto quando: funcionam o susto inicial, o início, a pausa, a captura e o "jogar de novo".
+- [ ] **Etapa 4D: pendências de tela e desenho.** Pedido: corrigir as pendências antes de seguir (dividido em 4D e 4E com ok do usuário).
+  - Itens: tranco na primeira vez que a onça aparece; cartão de captura sobre o placar em 375 px; copa que tapa o cervo na beira do mato ou um obstáculo em curva fechada; plantas que surgiriam à vista depois de ~5 minutos; borda do chão em tela 21:9; ângulo da câmera que abre mais rápido em 144 Hz; casos raros da nitidez; botões de vista do `modelos.html` ao arrastar, e `role="img"` nele e no `estilo.html`.
+  - Pronto quando: cada item está conferido na tela ou por teste; o usuário jogou e aprovou; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).
   - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 4E: pendências de lógica e robustez.**
+  - Itens: toque curto na seta que se perde; "Carregando…" para sempre se um arquivo falhar; recorde absurdo aceito; retirar o modo `?gravar` inteiro (o usuário não precisa mais dele); `descartarAntesDe(NaN)` sem validação; folga de pouso depois do laguinho; teste que aceita até 0,8 s no mato para escapar; dados pessoais em `docs/fechar-etapa.md`.
+  - Pronto quando: cada defeito corrigido tem um teste que o pega; nada do `?gravar` sobra no jogo; os testes passam.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / M (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: só do aviso de erro ao carregar.
+- [ ] **Etapa 5: abertura e telas.** Susto inicial em tom de comédia e as telas do jogo, já com botões que funcionam no toque.
+  - Pronto quando: funcionam o susto inicial, o início, a pausa, a captura e o "jogar de novo", no teclado e no toque.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 5B: jogar no celular, já no github.io.** Pedido: o jogo publicado abre também no celular, então o toque vem antes da publicação; testar direto no endereço publicado, sem liberar o Wi-Fi local (escolha do usuário).
+  - Itens: desviar segurando o lado esquerdo ou direito da tela, e pulo por gesto ou botão, a escolher no teste; tela em pé e deitada, sem rolar nem dar zoom; ajuda com os controles de toque no lugar das teclas; desempenho medido no aparelho do usuário, com modo mais leve se precisar; primeira publicação no github.io.
+  - Antes de publicar: conferir os dados pessoais nos arquivos e no histórico do Git, e ter o ok do usuário para criar o repositório público e enviar a `main`.
+  - Pronto quando: o jogo abre no github.io; o usuário joga uma partida inteira no celular dele, fluida, e aprova; no computador nada muda; os testes passam.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: entra.
   - `/code-review`: não.
   - Prova visual: sim.
 - [ ] **Etapa 7: dia e noite.** Céu e luz variando durante a partida.
@@ -133,12 +158,12 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim (botão de mudo).
-- [ ] **Etapa 9: acabamento e publicação.** Ajuste da dificuldade, desempenho, README e o jogo no github.io.
-  - Pronto quando: a dificuldade foi ajustada com o usuário, o jogo roda fluido no PC dele, o README tem prints e o jogo abre pelo endereço do github.io.
+- [ ] **Etapa 9: acabamento e versão final.** Ajuste da dificuldade, desempenho, README e a versão final no github.io (a primeira sai na 5B).
+  - Pronto quando: a dificuldade foi ajustada com o usuário, o jogo roda fluido no PC e no celular dele, o README tem prints e a versão final abre e se joga pelo github.io nos dois.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).
   - Testador: entra.
   - `/code-review`: não.
   - Prova visual: sim.
 
-Depois da etapa 9: versão para celular, com etapas a definir com o usuário.
+Depois da etapa 9: versão para loja, se o usuário quiser.

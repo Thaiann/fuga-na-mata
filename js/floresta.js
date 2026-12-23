@@ -3,13 +3,14 @@
 // para a câmera. De perto e de longe é a mesma figura: nada muda de forma no caminho.
 
 import {
-    BufferAttribute, Color, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh,
+    BufferAttribute, Color, CylinderGeometry, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh,
     MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry,
 } from '../bibliotecas/three/three.module.js';
 import {
     BOLAS_DA_MOITA, criarCopa, criarMiolo, criarPedra, criarTronco, criarTufo, materialDePedra, materialDePlanta, ORDEM,
 } from './bosque.js';
-import { fotografarEmPixel } from './hd2d.js';
+import { criarBichinhos } from './bichinhos.js';
+import { folhaDaFigura, fotografarEmPixel, materialDeFigura, materialDeSombra } from './hd2d.js';
 import { velocidadeDaTrilha } from './ritmo.js';
 import { criarSorteio, texturaDeCapim, texturaDeCasca, texturaDeFlor, texturaDeFolhas } from './texturas.js';
 
@@ -30,25 +31,23 @@ const PEDRAS = { total: 8, de: 11.5, ate: 20 };
 const CAPIM = { total: 380, de: 5.6, ate: 20 };
 const FLORES = { total: 48, grupos: 12, de: 6.2, ate: 12 };
 
+// Bichinhos na beira do mato, fora do alcance do cervo: ali ninguém os confunde com obstáculo. Só a borboleta,
+// no ar, chega mais perto. chance: de cada vaga do canteiro ter um.
+const BICHINHOS = {
+    esquilo: { vagas: 1, chance: 0.6, de: 10.6, ate: 12.6 },
+    passarinho: { vagas: 2, chance: 0.5, de: 10.6, ate: 13 },
+    borboleta: { vagas: 3, chance: 0.6, de: 6.5, ate: 11, voo: [0.9, 1.7] },
+};
+
 const CONTORNO_DE_PLANTA = 'vec3(0.16, 0.2, 0.16)';
 
 // Figura plana, em pé, que gira para a câmera. Escala x negativa na cópia: figura espelhada.
 function criarFigura(renderizador, pecas, medidas) {
-    const { largura, altura, base = 0.2 } = medidas;
     const modelo = new Group();
     modelo.add(...pecas.map(peca => new Mesh(...peca)));
     const map = fotografarEmPixel(renderizador, modelo, medidas);
     for (const [geometria] of pecas) geometria.dispose();      // depois da foto, o modelo não ocupa mais a placa
-    const material = new MeshBasicMaterial({ map, alphaTest: 0.4, side: DoubleSide });
-    material.onBeforeCompile = shader => {
-        shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `
-            vec3 direita = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]));
-            vec4 lugar = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-            lugar.xyz += direita * position.x * instanceMatrix[0].x + vec3(0.0, position.y * instanceMatrix[1].y, 0.0);
-            vec4 mvPosition = viewMatrix * lugar;
-            gl_Position = projectionMatrix * mvPosition;`);
-    };
-    return [new PlaneGeometry(largura, altura).translate(0, altura / 2 - base, 0), material];
+    return [folhaDaFigura(medidas), materialDeFigura(map)];
 }
 
 function criarArvores(renderizador, folhas) {
@@ -134,8 +133,14 @@ export function criarFloresta(renderizador) {
     );
     const flores = criarFlores(renderizador).map(figura => criarEspecie('flor', figura, FLORES.total / 4, ORDEM.capim));
 
+    const bichinhos = criarBichinhos(renderizador).map(({ nome, folha, quadros, porSegundo, cores }) => {
+        const material = materialDeFigura(quadros[0]);
+        const especie = criarEspecie(nome, [folha, material], BICHINHOS[nome].vagas, ORDEM.folha, cores);
+        return { ...especie, ...BICHINHOS[nome], material, quadros, porSegundo };
+    });
+
     // As figuras são planas: quem faz a sombra é um modelo 3D simples, que não aparece.
-    const invisivel = new MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+    const invisivel = materialDeSombra();
     const sombras = modelos[0].sombra.map(geometria => {
         const malha = new InstancedMesh(geometria, invisivel, 2 * FILA.porLado * SOMBRA_EM);
         Object.assign(malha, { castShadow: true, frustumCulled: false, renderOrder: ORDEM.solido });
@@ -210,6 +215,10 @@ export function criarFloresta(renderizador) {
             const [s, lateral] = grupos[(i % 3) * 4 + tipo];
             return planta(Math.max(0, s + sortear(-1.1, 1.1)), lateral + Math.sign(lateral) * sortear(0, 1.6), sortear(0.85, 1.1));
         })));
+        for (const especie of bichinhos) por(especie, Array.from({ length: especie.vagas }, () => {
+            const bichinho = planta(...naBeira(especie), sortear(0.9, 1.1), especie.voo ? -sortear(...especie.voo) : 0);
+            return sortear() < especie.chance ? bichinho : null;
+        }));
     }
 
     function sombrear(primeiro) {
@@ -236,6 +245,11 @@ export function criarFloresta(renderizador) {
         if (mudou || primeiro !== sombreado) sombrear(primeiro);
     }
 
+    // As poses se alternam em todos os da espécie ao mesmo tempo: não pesa mais com mais bichos.
+    function animar(tempo) {
+        for (const { material, quadros, porSegundo } of bichinhos) material.map = quadros[Math.floor(tempo * porSegundo) % quadros.length];
+    }
+
     // Pista nova: some tudo o que foi plantado na anterior.
     function limpar(pista) {
         plantados.clear();
@@ -248,5 +262,5 @@ export function criarFloresta(renderizador) {
         }
     }
 
-    return { grupo, atualizar, limpar };
+    return { grupo, atualizar, animar, limpar };
 }

@@ -32,7 +32,7 @@ function escapa(pista, de, ate, lateral, velocidadeLateral, alvo, pulaLaguinho) 
 }
 
 export default function registrar({ teste, igual }) {
-    teste('testador: de qualquer ponto da trilha, com reação de 250 ms, dá para escapar das pedras aos 90 s e aos 4 minutos', () => {
+    teste('testador: de qualquer ponto da trilha, com reação de 250 ms, dá para escapar das moitas aos 90 s e aos 4 minutos', () => {
         for (let semente = 0; semente < 10; semente++) {
             const pista = criarPista(semente * 104729);
             const obstaculos = criarObstaculos(semente * 104729);
@@ -42,13 +42,13 @@ export default function registrar({ teste, igual }) {
                 return fileiras.slice(1).map((fileira, i) => [fileiras[i], fileira]);
             });
             for (const [de, ate] of pares) {
-                const pedras = ate.filter(({ tipo }) => tipo === 'pedra');
-                if (!pedras.length) continue;
+                const moitas = ate.filter(({ tipo }) => tipo === 'moita');
+                if (!moitas.length) continue;
                 for (let lateral = -5; lateral <= 5; lateral++) {
                     const ocupado = de[0].tipo !== 'galho'
                         && de.some(o => Math.abs(lateral - o.lateral) < o.meiaLargura + 0.35);
                     if (ocupado) continue;
-                    const lados = [lateral, ...pedras.flatMap(o => [-1, 1].map(lado => o.lateral + lado * (o.meiaLargura + 0.5)))];
+                    const lados = [lateral, ...moitas.flatMap(o => [-1, 1].map(lado => o.lateral + lado * (o.meiaLargura + 0.5)))];
                     for (const inercia of [-VELOCIDADE_LATERAL, VELOCIDADE_LATERAL]) {
                         // Quem chega à borda antes de reagir pode sair pelo mato (docs/decisoes.md).
                         const limite = inercia * lateral > 0 && Math.abs(lateral) + VELOCIDADE_LATERAL * REACAO >= 5 ? 5.6 : 5;

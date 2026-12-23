@@ -25,7 +25,7 @@ function saida(fileira, lateral, inercia) {
     if (noCaminho.tipo === 'laguinho') {
         return { ...base, s: s - noCaminho.meioComprimento - 0.5, altura: 0.06, velocidadeVertical: 10.3, noAr: true };
     }
-    return { ...base, s, velocidade: velocidade / 2, tonto: 1.5 };       // bateu na pedra
+    return { ...base, s, velocidade: velocidade / 2, tonto: 1.5 };       // bateu na moita
 }
 
 // Solta as setas durante a reação e depois vai ao alvo, contando com a inércia (maior no ar).
@@ -38,7 +38,7 @@ function tentar(pista, estado, fileira, alvo, pulaLaguinho) {
     for (let i = 0; cervo.s < fileira[0].s + 4; i++) {
         const dt = QUADROS[i % QUADROS.length];
         const falta = (fileira[0].s - cervo.s) / cervo.velocidade;
-        // Pela borda: só pisa no mato na hora de passar a pedra.
+        // Pela borda: só pisa no mato na hora de passar a moita.
         const rumo = Math.abs(alvo) > MEIA_LARGURA && falta > 0.3 ? Math.sign(alvo) * 4.6 : alvo;
         const desvio = rumo - cervo.lateral - cervo.velocidadeLateral / (cervo.noAr ? 3 : 12);
         const direcao = partida.tempo < REACAO ? 0 : Math.max(-1, Math.min(1, desvio * 4));
@@ -50,21 +50,21 @@ function tentar(pista, estado, fileira, alvo, pulaLaguinho) {
 }
 
 export default function registrar({ teste, igual }) {
-    teste('testador: do começo aos 4 minutos, depois de galho, laguinho, pedra ou batida, dá para passar a próxima fileira', () => {
-        const casos = { galho: 0, laguinho: 0, pedra: 0, batida: 0 };
+    teste('testador: do começo aos 4 minutos, depois de galho, laguinho, moita ou batida, dá para passar a próxima fileira', () => {
+        const casos = { galho: 0, laguinho: 0, moita: 0, batida: 0 };
         for (let semente = 0; semente < 8; semente++) {
             const pista = criarPista(semente * 15485863);
             const fileiras = agrupar(criarObstaculos(semente * 15485863).entre(0, distanciaAos(250)));
             for (let i = 0; i + 1 < fileiras.length; i++) {
                 const [de, ate] = [fileiras[i], fileiras[i + 1]];
-                const pedras = ate.filter(({ tipo }) => tipo === 'pedra');
-                if (!pedras.length || !TRECHOS.some(([a, b]) => de[0].s >= a && de[0].s <= b)) continue;
+                const moitas = ate.filter(({ tipo }) => tipo === 'moita');
+                if (!moitas.length || !TRECHOS.some(([a, b]) => de[0].s >= a && de[0].s <= b)) continue;
                 for (const lateral of [-4, -2, 0, 2, 4]) {
-                    const alvos = [lateral, -5.5, 5.5, ...pedras.flatMap(o => [-1, 1].map(lado => o.lateral + lado * (o.meiaLargura + 0.5)))]
+                    const alvos = [lateral, -5.5, 5.5, ...moitas.flatMap(o => [-1, 1].map(lado => o.lateral + lado * (o.meiaLargura + 0.5)))]
                         .filter(alvo => Math.abs(alvo) < MEIA_LARGURA + 0.6);
                     for (const inercia of [-12, 0, 12]) {
                         const estado = saida(de, lateral, inercia);
-                        casos[estado.tonto ? 'batida' : estado.noAr && de[0].tipo === 'laguinho' ? 'laguinho' : estado.noAr ? 'galho' : 'pedra']++;
+                        casos[estado.tonto ? 'batida' : estado.noAr && de[0].tipo === 'laguinho' ? 'laguinho' : estado.noAr ? 'galho' : 'moita']++;
                         const passou = alvos.some(alvo => [false, true].some(pula => tentar(pista, estado, ate, alvo, pula) <= MATO_MAXIMO));
                         if (!passou) throw new Error(`semente ${semente * 15485863}, fileira em ${ate[0].s} m, saindo de ${JSON.stringify(estado)}`);
                     }

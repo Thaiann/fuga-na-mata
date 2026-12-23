@@ -1,7 +1,7 @@
 // Obstáculos sorteados ao longo da pista, em fileiras. Só lógica, sem desenho.
 //
 // Sempre há passagem, de qualquer ponto da trilha: o galho se pula, o laguinho se pula ou
-// se contorna, e cada pedra tem um lado livre que dá tempo de alcançar mesmo contra a curva.
+// se contorna, e cada moita tem um lado livre que dá tempo de alcançar mesmo contra a curva.
 // Exceção rara: quem chega à borda antes de reagir pode ter de pisar no mato (docs/decisoes.md).
 // O bicho que cruza vem sozinho na fileira e é baixo: pular sempre resolve.
 
@@ -10,12 +10,12 @@ import { criarSorteio, MEIA_LARGURA } from './pista.js';
 import { apertoEm, velocidadeDaTrilha } from './ritmo.js';
 
 export const PRIMEIRA_FILEIRA = 150;
-export const MEIA_PASSAGEM = 1.6;        // toda fileira de pedras e laguinhos deixa 3,2 m livres
-export const MEIA_PEDRA_MAXIMA = 1.2;
+export const MEIA_PASSAGEM = 1.6;        // toda fileira de moitas e laguinhos deixa 3,2 m livres
+export const MEIA_MOITA_MAXIMA = 1.2;
 
 const ALTURA_GALHO = 0.7;
 const ALTURA_BICHO = 0.7;
-const ALTURA_PEDRA = 2.4;                // mais alta que o pulo: só desviando
+const ALTURA_MOITA = 2.4;                // mais alta que o pulo: só desviando
 const CHANCE_GALHO = 0.22;
 
 // Bicho cruzando: espera no mato e sai quando o cervo chega a "gatilho" metros dele. No ritmo
@@ -26,11 +26,11 @@ const CHANCE_BICHO = 0.15;
 const ENCONTRO_MAXIMO = 3;
 const VELOCIDADE_BICHO = [5.5, 7.5];     // m/s, de lado
 
-const MEIA_PEDRA_MINIMA = 0.8;
+const MEIA_MOITA_MINIMA = 0.8;
 const MEIO_LAGUINHO = [1.3, 2.2];
-const CHANCE_LAGUINHO = 0.2;             // onde ele cabe; no resto, pedra: pular sem olhar não basta
+const CHANCE_LAGUINHO = 0.2;             // onde ele cabe; no resto, moita: pular sem olhar não basta
 
-// Tempo entre fileiras, em segundos. Quando as pedras deixam a passagem longe, a fileira
+// Tempo entre fileiras, em segundos. Quando as moitas deixam a passagem longe, a fileira
 // ganha o tempo de reagir e chegar lá de qualquer ponto da trilha, contra a curva mais forte.
 const INTERVALO_MINIMO = 0.8;
 const INTERVALO_EXTRA = 0.4;             // a mais no começo; some aos poucos
@@ -38,18 +38,18 @@ const INTERVALO_SORTEADO = [0.35, 0.1];  // até quanto o sorteio soma, no come�
 const FOLGA_DO_PULO = 0.35;              // depois do galho ou do bicho, o cervo ainda está pousando
 const TEMPO_DE_REAGIR = 0.65;
 const TRAVESSIA = VELOCIDADE_LATERAL * (1 - PUXAO_MAXIMO);       // m/s de lado, contra a curva
-const FOLGA_DO_CORPO = 0.5;              // de cada lado da pedra, para o centro do cervo
+const FOLGA_DO_CORPO = 0.5;              // de cada lado da moita, para o centro do cervo
 const FRESTA = 0.7;                      // sobra menor que esta, em metros, não conta como passagem
 
-// A maior distância, de um ponto da trilha até o lugar livre de pedras mais próximo.
+// A maior distância, de um ponto da trilha até o lugar livre de moitas mais próximo.
 export function maiorDesvio(itens) {
-    const pedras = itens.filter(({ tipo }) => tipo === 'pedra').sort((a, b) => a.lateral - b.lateral);
+    const moitas = itens.filter(({ tipo }) => tipo === 'moita').sort((a, b) => a.lateral - b.lateral);
     let [maior, inicio, fim] = [0, -MEIA_LARGURA, -MEIA_LARGURA];
     const medir = () => {
         const naBorda = inicio <= -MEIA_LARGURA || fim >= MEIA_LARGURA - FRESTA;      // só dá para sair por um lado
         maior = Math.max(maior, (fim - inicio) / (naBorda ? 1 : 2));
     };
-    for (const { lateral, meiaLargura } of pedras) {
+    for (const { lateral, meiaLargura } of moitas) {
         const [de, ate] = [lateral - meiaLargura - FOLGA_DO_CORPO, lateral + meiaLargura + FOLGA_DO_CORPO];
         if (de > fim + FRESTA) {
             medir();
@@ -76,18 +76,18 @@ export function criarObstaculos(semente) {
     function incluirNoLado(inicio, fim, chanceDeMais) {
         const espaco = (fim - inicio) / 2;
         const laguinho = espaco >= MEIO_LAGUINHO[0] && sortear(0, 1) < CHANCE_LAGUINHO;
-        const [minima, maxima] = laguinho ? MEIO_LAGUINHO : [MEIA_PEDRA_MINIMA, MEIA_PEDRA_MAXIMA];
+        const [minima, maxima] = laguinho ? MEIO_LAGUINHO : [MEIA_MOITA_MINIMA, MEIA_MOITA_MAXIMA];
         const meiaLargura = sortear(minima, Math.min(maxima, espaco));
         const lateral = sortear(inicio + meiaLargura, fim - meiaLargura);
         incluir({
-            tipo: laguinho ? 'laguinho' : 'pedra',
+            tipo: laguinho ? 'laguinho' : 'moita',
             lateral,
             meiaLargura,
             meioComprimento: laguinho ? sortear(1.2, 1.9) : meiaLargura * 0.8,
-            altura: laguinho ? 0 : ALTURA_PEDRA,
+            altura: laguinho ? 0 : ALTURA_MOITA,
         });
         for (const [de, ate] of [[inicio, lateral - meiaLargura], [lateral + meiaLargura, fim]]) {
-            const cabe = ate - de >= MEIA_PEDRA_MINIMA * 2;
+            const cabe = ate - de >= MEIA_MOITA_MINIMA * 2;
             if (cabe && sortear(0, 1) < chanceDeMais) incluirNoLado(de, ate, chanceDeMais);
         }
     }
@@ -127,7 +127,7 @@ export function criarObstaculos(semente) {
             const chanceDeMais = 0.4 + 0.5 * aperto;
             incluirNoLado(...lados[0], chanceDeMais);
             const [inicio, fim] = lados[1];
-            const cabe = fim - inicio >= MEIA_PEDRA_MINIMA * 2;
+            const cabe = fim - inicio >= MEIA_MOITA_MINIMA * 2;
             if (cabe && sortear(0, 1) < chanceDeMais) incluirNoLado(inicio, fim, chanceDeMais);
         }
 

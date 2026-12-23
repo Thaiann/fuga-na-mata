@@ -165,7 +165,13 @@ export function texturaDeTerra() {
     return virarTextura(tela);
 }
 
-export function texturaDeCasca() {
+// A floresta e os obstáculos usam a mesma: é pintada uma vez só.
+const umaVez = pintar => {
+    let textura;
+    return () => textura ??= pintar();
+};
+
+export const texturaDeCasca = umaVez(() => {
     const [tela, ctx] = criarTela(512);
     const [ruido, fino] = [criarRuido(31, 4, 5), criarRuido(32, 16, 3)];
     preencher(tela, ctx, [0x2c1a10, 0x4d3020, 0x75492c, 0x9a663c, 0xbd8a54], (x, y) => {
@@ -174,7 +180,7 @@ export function texturaDeCasca() {
         return 0.15 + sulco ** 0.7 * 0.55 + (fino(x * 2, y * 0.25) - 0.5) * 0.7;
     });
     return virarTextura(tela);
-}
+});
 
 export function texturaDePedra() {
     const [tela, ctx] = criarTela(512);
@@ -277,4 +283,47 @@ export function texturaDeCeu() {
         }
     }
     return virarTextura(tela, false);
+}
+
+// Laguinho visto de cima, em pixel art: barro na margem, beira clara, água em degraus de azul e vitórias-régias.
+// margem: até onde o barro vai, com a água em 1.
+export function texturaDeLaguinho(semente, largura, altura, margem) {
+    const [tela, ctx] = criarTela(largura, altura);
+    const sortear = criarSorteio(semente);
+    const [torto, onda] = [criarRuido(semente, 4, 2), criarRuido(semente + 1, 5, 2)];
+    const folhas = [0, 1, 2].map(i => {
+        const giro = (i + sortear(-0.25, 0.25)) / 3 * Math.PI * 2 + semente;
+        return { x: Math.cos(giro) * 0.6, y: Math.sin(giro) * 0.55, raio: sortear(0.15, 0.2), corte: sortear(0, 6), comFlor: !i };
+    });
+    const daFolha = (x, y) => {
+        for (const { x: meioX, y: meioY, raio, corte, comFlor } of folhas) {
+            const [dx, dy] = [x - meioX, y - meioY];
+            const d = Math.hypot(dx, dy) / raio;
+            if (d > 1.15 || (d > 0.2 && Math.cos(Math.atan2(dy, dx) - corte) > 0.94)) continue;
+            if (comFlor && d < 0.5) return d < 0.2 ? 0xffd84a : 0xff9cc4;
+            return d > 1 ? 0x14506e : d > 0.8 ? 0x2c7a34 : 0x55b045;
+        }
+        return null;
+    };
+    const daAgua = (x, y, longe) => {
+        if (longe > 0.95) return 0xd8f6ff;
+        if (longe > 0.86) return 0x7fd6f5;
+        const brilho = onda(x * 0.35, y * 1.1);
+        if (brilho > 0.66) return 0xc4f0ff;
+        if (brilho > 0.58) return 0x58bdf0;
+        return longe > 0.6 ? 0x2f9be4 : 0x1f7fd0;
+    };
+    const imagem = ctx.createImageData(largura, altura);
+    for (let j = 0, q = 0; j < altura; j++) for (let i = 0; i < largura; i++, q += 4) {
+        const [x, y] = [((i + 0.5) / largura * 2 - 1) * margem, ((j + 0.5) / altura * 2 - 1) * margem];
+        const longe = Math.hypot(x, y) + (torto(Math.atan2(y, x) / (Math.PI * 2), 0.3) - 0.5) * 0.12;
+        const fim = margem * 0.95;
+        if (longe > fim) continue;
+        const barro = longe > fim - 0.03 ? 0x3a2414 : torto(x * 2, y * 2) > 0.55 ? 0x8a6238 : 0x67452a;
+        imagem.data.set([...rgb(longe > 1 ? barro : daFolha(x, y) ?? daAgua(x, y, longe)), 255], q);
+    }
+    ctx.putImageData(imagem, 0, 0);
+    const textura = virarTextura(tela, false);
+    textura.magFilter = NearestFilter;
+    return textura;
 }

@@ -4,7 +4,7 @@ import { WebGLRenderer } from '../bibliotecas/three/three.module.js';
 import { lugarNoChao } from '../js/cena.js';
 import { criarFloresta } from '../js/floresta.js';
 import { LIMITE_LATERAL } from '../js/movimento.js';
-import { criarPista } from '../js/pista.js';
+import { criarPista, MEIA_LARGURA } from '../js/pista.js';
 import { velocidadeDaTrilha } from '../js/ritmo.js';
 
 const VISAO = 150;
@@ -51,6 +51,21 @@ export default function registrar({ teste, igual }) {
             }
         });
         igual(menor > 3, true, `a mais próxima da linha de visão ficou a ${menor.toFixed(1)} m:`);
+    });
+
+    teste('floresta: esquilo e passarinho ficam fora do alcance do cervo, e a borboleta, fora da trilha', () => {
+        const [menor, quantos] = [{}, {}];
+        for (const semente of [1, 2, 3, 4]) correr(semente, 3000, (s, pista) => {
+            const centro = Array.from({ length: 120 }, (_, i) => pista.ponto(Math.max(0, s - 20 + i * 2)));
+            for (const nome of ['esquilo', 'passarinho', 'borboleta']) for (const [x, z] of lugaresDe(floresta, nome)) {
+                quantos[nome] = (quantos[nome] ?? 0) + 1;
+                menor[nome] = Math.min(menor[nome] ?? Infinity, ...centro.map(ponto => Math.hypot(ponto.x - x, ponto.z - z)));
+            }
+        });
+        igual(Object.keys(quantos).length, 3, 'espécies vistas:');
+        for (const [nome, minimo] of [['esquilo', LIMITE_LATERAL], ['passarinho', LIMITE_LATERAL], ['borboleta', MEIA_LARGURA]]) {
+            igual(menor[nome] > minimo, true, `${nome} a ${menor[nome].toFixed(1)} m:`);
+        }
     });
 
     teste('floresta: a mesma pista tem a mesma floresta, e a pista seguinte não herda nada', () => {

@@ -49,9 +49,9 @@ export default function registrar({ teste, igual }) {
     });
 
     teste('onça: salta por cima do obstáculo no caminho e ignora o que está ao lado', () => {
-        const pedra = { s: 100, lateral: 2, meiaLargura: 1, altura: 2.4 };
-        const obstaculos = { entre: (de, ate) => [pedra].filter(({ s }) => s >= de && s <= ate) };
-        igual(saltoDaOnca(100, 2, obstaculos) > pedra.altura, true, 'em cima:');
+        const moita = { s: 100, lateral: 2, meiaLargura: 1, altura: 2.4 };
+        const obstaculos = { entre: (de, ate) => [moita].filter(({ s }) => s >= de && s <= ate) };
+        igual(saltoDaOnca(100, 2, obstaculos) > moita.altura, true, 'em cima:');
         igual([saltoDaOnca(100, -2, obstaculos), saltoDaOnca(80, 2, obstaculos)], [0, 0], 'ao lado e longe:');
     });
 }

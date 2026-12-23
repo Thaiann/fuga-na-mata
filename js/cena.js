@@ -10,7 +10,7 @@ import { criarModeloDoCervo } from './cervo.js';
 import { criarLente, criarSprite } from './hd2d.js';
 import { criarFloresta } from './floresta.js';
 import { criarNitidez } from './nitidez.js';
-import { criarFabricaDeObstaculos } from './obstaculos-provisorios.js';
+import { criarFabricaDeObstaculos } from './obstaculos-desenhados.js';
 import { criarModeloDaOnca } from './onca.js';
 import { criarPerseguicao, rastroDaOnca } from './perseguicao.js';
 import { MEIA_LARGURA, PASSO } from './pista.js';
@@ -34,7 +34,7 @@ const SERRA = 370;
 
 // Câmera mais longe e com ângulo fechado, como numa maquete; o ângulo abre com a velocidade.
 const CAMERA_ATRAS = 11;
-const CAMERA_ALTURA = 5.2;               // mais baixa, os chifres tapam as pedras à frente
+const CAMERA_ALTURA = 5.2;               // mais baixa, os chifres tapam as moitas à frente
 const ANGULO = 46;                       // graus, na vertical
 const ANGULO_EM_PE = 74;                 // o máximo em tela em pé, antes da velocidade
 const ANGULO_VELOCIDADE = 0.2;           // a mais, por m/s ganho desde a largada
@@ -164,10 +164,11 @@ export function criarCena(canvas) {
     const floresta = criarFloresta(renderizador);
     cena.add(floresta.grupo);
     const pedacos = new Map();
-    const fabrica = criarFabricaDeObstaculos();
+    const fabrica = criarFabricaDeObstaculos(renderizador);
     const obstaculosDesenhados = new Map();
     let pista;
     let obstaculos;
+    let preparada = false;
 
     // Troca de pista: a cena (e o WebGL) continua a mesma de uma partida para outra.
     function comecar(novaPista, novosObstaculos) {
@@ -316,12 +317,21 @@ export function criarCena(canvas) {
         atualizarNevoa(visao);
         atualizarChao(cervo.s, visao);
         floresta.atualizar(cervo.s, visao, pista, (...onde) => lugarNoChao(pista, ...onde));
+        if (!menosMovimento.matches) floresta.animar(tempo);
         atualizarObstaculos(cervo.s, visao);
         onca.atualizar(cervo, distancia, obstaculos, dt);
         atualizarCamera(cervo, chao);
         atualizarSol(chao, chao.rumo);
         atualizarBichos(partida, chao, dt);
-        lente.desenhar(cena, camera, camera.position.distanceTo(spriteDoCervo.figura.position));
+        const foco = camera.position.distanceTo(spriteDoCervo.figura.position);
+        if (!preparada) {
+            preparada = true;
+            const amostras = fabrica.criarAmostras(chao);
+            cena.add(...amostras);
+            lente.desenhar(cena, camera, foco);
+            cena.remove(...amostras);
+        }
+        lente.desenhar(cena, camera, foco);
         pista.descartarAntesDe(cervo.s - ATRAS - PEDACO);
         obstaculos.descartarAntesDe(cervo.s - Math.max(ATRAS_OBSTACULOS, rastroDaOnca(cervo.s)));
     }

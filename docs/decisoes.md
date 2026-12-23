@@ -24,8 +24,8 @@ Decisão nova entra aqui com o porquê.
 ## Ordem das etapas (etapa 1, 22/12/2026)
 
 - **As regras vêm antes da arte:** o jogo fica jogável com formas simples na etapa 3. Porquê: testar cedo se é divertido, quando ainda é barato mudar.
-- **Publicação no github.io junto com a etapa 9** (decidido na etapa 2, 22/12/2026). Porquê: a primeira versão pública já sai com a arte, o som e o README prontos.
-- **Celular só depois da etapa 9,** mas os controles já nascem separados do resto do código na etapa 2. Porquê: o toque entra depois sem refazer o jogo.
+- **Publicação no github.io junto com a etapa 9** (decidido na etapa 2, 22/12/2026). Porquê: a primeira versão pública já sai com a arte, o som e o README prontos. Mudou em 23/12/2026: a primeira publicação sai na etapa 5B, para o usuário testar no celular; a versão final continua na 9.
+- **Celular só depois da etapa 9** (mudou em 23/12/2026: entra na etapa 5B, com a primeira publicação, porque o github.io abre também no celular), mas os controles já nascem separados do resto do código na etapa 2. Porquê: o toque entra depois sem refazer o jogo.
 
 ## Trilha e movimento (etapa 2, 22/12/2026)
 
@@ -107,7 +107,7 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **Câmera a 11 m (eram 6), com ângulo de 46 graus (eram 68).** Porquê: é o que dá o ar de maquete. O obstáculo longe aparece ~1,6 vez maior que antes; regras, névoa e velocidade não mudaram.
 - **Pouco desfoque ao longe no jogo.** Porquê: os obstáculos precisam aparecer a tempo.
 - **Alvo de ~60 quadros por segundo no computador do usuário (vídeo integrado).** O desenho tem um teto de ~850 mil pontos, e a nitidez cai sozinha se os quadros demorarem e volta aos poucos quando eles se firmam. Porquê: a primeira versão do estilo ficou lenta no computador dele.
-- **Aviso de "Carregando…" na abertura (~2 s no computador do usuário; ~2,7 s desde a etapa 4B, com a floresta).** Porquê: texturas e bichos são calculados em código antes do primeiro quadro; sem o aviso, pareceria travado.
+- **Aviso de "Carregando…" na abertura (~2 s no computador do usuário; ~2,7 s desde a etapa 4B, com a floresta; ~3 s desde a 4C, com os obstáculos e bichos).** Porquê: texturas e bichos são calculados em código antes do primeiro quadro; sem o aviso, pareceria travado.
 - **As pernas têm um ritmo máximo.** Porquê: seguindo a velocidade, virariam um borrão.
 - **Com "menos movimento" ligado no sistema, a tontura balança menos e as estrelinhas não giram.** Porquê: acessibilidade.
 - **Etapa 4 dividida em 4 e 4B (floresta e obstáculos, antiga 6), antes da abertura.** Porquê: o usuário quis o estilo no jogo todo, e a floresta é a maior parte dele.
@@ -123,3 +123,14 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **A mesma pista tem sempre a mesma floresta.** Porquê: `?semente=` repete tudo, para conferir um defeito.
 - **Faixas do chão mais fortes.** Porquê: sumiam no meio dos pontos do pixel art, e são elas que dão a sensação de velocidade.
 - **Etapa 4B dividida em 4B (floresta) e 4C (obstáculos e bichos).** Porquê: o usuário testa a fluidez antes de os obstáculos mudarem.
+
+## Obstáculos e bichos em pixel art (etapa 4C, 23/12/2026)
+
+- **Galho, laguinho, moita e coelho no traço do cervo, sem mudar o tamanho que bate.** Porquê: a dificuldade já foi aprovada.
+- **As poses do coelho e dos bichinhos são fotografadas uma vez, na abertura; na corrida só se troca a foto.** Porquê: eles aparecem sempre de lado; redesenhar durante a corrida, como no cervo e na onça, pesaria mais.
+- **O coelho corre com as orelhas deitadas e só as levanta parado, à espera no mato.** Porquê: antes, elas passavam de 1,7 m, e a batida vai só até 0,7 m; agora o desenho fica perto de 1 m.
+- **O coelho continua maior que o real (~1,75 m de ponta a ponta).** Porquê: menor, sumia de longe no meio do capim.
+- **As pedras da trilha viraram moitas, com o mesmo tamanho, sorteio e passagem** (o que as etapas antigas dizem das pedras vale para elas). Porquê: o usuário não achou as pedras bonitas.
+- **A moita que bate é alta, fechada e com frutinhas vermelhas.** Porquê: não se confundir com as moitas baixas do mato.
+- **O galho fica preso à trilha; as outras figuras viram para a câmera.** Porquê: ele vai de um lado ao outro, e o desenho precisa cobrir tudo o que bate.
+- **Esquilo e passarinho ficam a mais de 10,5 m do centro da trilha; borboletas, a mais de 6,5 m, no ar, e nenhuma branca.** Porquê: nada nos lados pode parecer obstáculo, nem o coelho branco.

@@ -3,8 +3,8 @@
 // 2) criarLente soma brilho, desfoque de perto e de longe, cores vivas e bordas escurecidas.
 
 import {
-    DepthTexture, DirectionalLight, HalfFloatType, HemisphereLight, LinearFilter, LinearMipmapLinearFilter, Mesh,
-    NearestFilter, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderTarget,
+    DepthTexture, DirectionalLight, DoubleSide, HalfFloatType, HemisphereLight, LinearFilter, LinearMipmapLinearFilter, Mesh,
+    MeshBasicMaterial, NearestFilter, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderTarget,
 } from '../bibliotecas/three/three.module.js';
 
 const PONTOS = 120;                      // lado do sprite, em pontos
@@ -167,6 +167,31 @@ export function fotografarEmPixel(renderizador, modelo, { largura, altura, base 
     folha.material.dispose();
     return pronta.texture;
 }
+
+// Material de figura plana, em pé. Ela gira para a câmera, a não ser que fique presa. Escala x negativa: figura espelhada.
+export function materialDeFigura(map, { presa = false } = {}) {
+    const material = new MeshBasicMaterial({ map, alphaTest: 0.4, side: DoubleSide });
+    if (presa) return material;
+    material.onBeforeCompile = shader => {
+        shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `
+            #ifdef USE_INSTANCING
+                mat4 peca = modelMatrix * instanceMatrix;
+            #else
+                mat4 peca = modelMatrix;
+            #endif
+            vec3 direita = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]));
+            vec4 lugar = vec4(peca[3].xyz + direita * position.x * peca[0].x + vec3(0.0, position.y * peca[1].y, 0.0), 1.0);
+            vec4 mvPosition = viewMatrix * lugar;
+            gl_Position = projectionMatrix * mvPosition;`);
+    };
+    return material;
+}
+
+// A folha em que a foto aparece, com o chão em y = 0.
+export const folhaDaFigura = ({ largura, altura, base = 0.2 }) => new PlaneGeometry(largura, altura).translate(0, altura / 2 - base, 0);
+
+// As figuras planas não têm volume: um modelo simples, que não aparece, faz a sombra no lugar delas.
+export const materialDeSombra = () => new MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 
 // fundoMacio: o quanto o que está longe perde o foco (0 a 1).
 export function criarLente(renderizador, fundoMacio = 0.5) {

@@ -24,7 +24,7 @@ function livres(itens) {
     return trechos;
 }
 
-// Jogador simulado: vai ao trecho livre mais próximo das pedras e pula galhos, laguinhos e bichos.
+// Jogador simulado: vai ao trecho livre mais próximo das moitas e pula galhos, laguinhos e bichos.
 // Só olha a próxima fileira, só depois de passar a anterior, e só até onde a névoa deixa ver.
 function jogar(semente, inicio, distancia) {
     const [pista, obstaculos] = [criarPista(semente), criarObstaculos(semente)];
@@ -38,7 +38,7 @@ function jogar(semente, inicio, distancia) {
     while (cervo.s < inicio + distancia && !partida.capturado && !partida.batidas) {
         const aFrente = obstaculos.entre(cervo.s - 2, cervo.s + visaoEm(cervo.s) * 0.85);       // no fim da névoa, quase não aparece
         const proxima = aFrente.filter(({ s }) => s === aFrente[0]?.s);
-        const trechos = livres(proxima.filter(({ tipo }) => tipo === 'pedra'));
+        const trechos = livres(proxima.filter(({ tipo }) => tipo === 'moita'));
         const alvo = trechos.map(([de, ate]) => {
             const folga = Math.min(0.5, (ate - de) / 2);
             return Math.max(de + folga, Math.min(ate - folga, cervo.lateral));
@@ -46,7 +46,7 @@ function jogar(semente, inicio, distancia) {
         // Conta com a inércia do desvio, como quem solta a seta um pouco antes.
         const desvio = alvo - cervo.lateral - cervo.velocidadeLateral / 12;
         const pular = proxima.some(({ s, lateral, meiaLargura, tipo }) =>
-            tipo !== 'pedra' && s > cervo.s && (s - cervo.s) / cervo.velocidade < 0.33
+            tipo !== 'moita' && s > cervo.s && (s - cervo.s) / cervo.velocidade < 0.33
             && Math.abs(cervo.lateral - lateral) < meiaLargura + (tipo === 'bicho' ? 3 : 1));
         partida.avancar({ direcao: Math.abs(desvio) < 0.08 ? 0 : Math.sign(desvio), pular }, QUADRO);
         obstaculos.descartarAntesDe(cervo.s - 12);
@@ -65,7 +65,7 @@ export default function registrar({ teste, igual }) {
 
     teste('obstáculos: os quatro tipos aparecem, e o começo da pista é livre', () => {
         const lista = criarObstaculos(3).entre(0, 5000);
-        igual([...new Set(lista.map(({ tipo }) => tipo))].sort(), ['bicho', 'galho', 'laguinho', 'pedra']);
+        igual([...new Set(lista.map(({ tipo }) => tipo))].sort(), ['bicho', 'galho', 'laguinho', 'moita']);
         igual(lista[0].s, PRIMEIRA_FILEIRA);
     });
 
@@ -99,13 +99,13 @@ export default function registrar({ teste, igual }) {
     });
 
     teste('obstáculos: o maior desvio ignora laguinhos e não conta fresta apertada como passagem', () => {
-        const pedra = (lateral, meiaLargura = 1) => ({ tipo: 'pedra', lateral, meiaLargura });
+        const moita = (lateral, meiaLargura = 1) => ({ tipo: 'moita', lateral, meiaLargura });
         const desvio = (...itens) => Number(maiorDesvio(itens).toFixed(6));
         igual(desvio({ tipo: 'laguinho', lateral: 0, meiaLargura: 2 }), 0, 'laguinho:');
-        igual(desvio(pedra(0)), 1.5, 'no meio, sai pelos dois lados:');
-        igual([desvio(pedra(-4)), desvio(pedra(4))], [2.5, 2.5], 'na borda, só por um:');
-        igual(desvio(pedra(1.6), pedra(-1.6)), 3.1, 'fresta de 0,2 m:');
-        igual(desvio(pedra(-2), pedra(2)), 1.5, 'vão largo:');
+        igual(desvio(moita(0)), 1.5, 'no meio, sai pelos dois lados:');
+        igual([desvio(moita(-4)), desvio(moita(4))], [2.5, 2.5], 'na borda, só por um:');
+        igual(desvio(moita(1.6), moita(-1.6)), 3.1, 'fresta de 0,2 m:');
+        igual(desvio(moita(-2), moita(2)), 1.5, 'vão largo:');
     });
 
     teste('obstáculos: descartar os de trás não muda os da frente', () => {

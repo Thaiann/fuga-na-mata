@@ -133,11 +133,11 @@ export default function registrar({ teste, igual }) {
             const fileiras = [...Map.groupBy(lista, ({ s }) => s).values()];
             for (let i = 1; i < fileiras.length; i++) {
                 const [de, ate] = [fileiras[i - 1], fileiras[i]];
-                const pedras = ate.filter(({ tipo }) => tipo === 'pedra');
-                if (!pedras.length) continue;
+                const moitas = ate.filter(({ tipo }) => tipo === 'moita');
+                if (!moitas.length) continue;
                 for (const lateral of [-4, 0, 4]) for (const inercia of [-12, 0, 12]) {
                     const estado = saida(de, lateral, inercia);
-                    const alvos = [lateral, 0, -5.5, 5.5, ...pedras.flatMap(o => [-1, 1].map(lado => o.lateral + lado * (o.meiaLargura + 0.5)))]
+                    const alvos = [lateral, 0, -5.5, 5.5, ...moitas.flatMap(o => [-1, 1].map(lado => o.lateral + lado * (o.meiaLargura + 0.5)))]
                         .filter(alvo => Math.abs(alvo) < MEIA_LARGURA + 0.6);
                     saidas++;
                     if (!alvos.some(alvo => [false, true].some(pula => passa(pista, estado, ate, alvo, pula)))) {
@@ -151,7 +151,7 @@ export default function registrar({ teste, igual }) {
 
     teste('testador: até os 10 minutos, com quadros irregulares, nada é atravessado sem bater', () => {
         // Os menores de cada tipo, no meio do caminho.
-        const menores = [['galho', 0.35, 0.7], ['bicho', 0.35, 0.7], ['pedra', 0.64, 2.4], ['laguinho', 1.2, 0]];
+        const menores = [['galho', 0.35, 0.7], ['bicho', 0.35, 0.7], ['moita', 0.64, 2.4], ['laguinho', 1.2, 0]];
         for (const segundos of [0, 90, 240, 600]) for (const [tipo, meioComprimento, altura] of menores) for (let i = 0; i < 30; i++) {
             const s = distanciaAos(segundos);
             const parado = { id: 1, s: s + 60 + i * 1.37, tipo, lateral: 0, meiaLargura: 0.7, meioComprimento, altura, sentido: 1, velocidade: 0, gatilho: 0 };

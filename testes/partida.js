@@ -79,11 +79,11 @@ export default function registrar({ teste, igual }) {
         igual(correr(comObstaculos(), 5).distancia, DISTANCIA_INICIAL);
     });
 
-    teste('partida: pular passa o galho e o laguinho, mas não a pedra', () => {
+    teste('partida: pular passa o galho e o laguinho, mas não a moita', () => {
         const cervo = { s: 0, lateral: 0, altura: 1.8 };
-        const pedra = { s: 0, lateral: 0, meiaLargura: 1, meioComprimento: 1, altura: 2.4 };
-        const laguinho = { ...pedra, altura: 0 };
-        igual([encosta(cervo, galho(1, 0)), encosta(cervo, laguinho), encosta(cervo, pedra)], [false, false, true]);
+        const moita = { s: 0, lateral: 0, meiaLargura: 1, meioComprimento: 1, altura: 2.4 };
+        const laguinho = { ...moita, altura: 0 };
+        igual([encosta(cervo, galho(1, 0)), encosta(cervo, laguinho), encosta(cervo, moita)], [false, false, true]);
         igual(encosta({ ...cervo, altura: 0 }, laguinho), true, 'laguinho no chão:');
     });
 
