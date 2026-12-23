@@ -59,13 +59,21 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 3C: onça, bichos e recorde.** Onça provisória na parte de baixo da tela quando está perto, animais cruzando a trilha e o melhor tempo salvo no navegador.
-  - Pronto quando: a onça aparece e some conforme a distância; os animais cruzam sem fechar a passagem; o recorde continua salvo ao reabrir o jogo; os testes passam, e o console fica sem erros em 375 e 1280 px.
+- [x] **Etapa 3C: onça, bichos e recorde.** Entregou coelhos cruzando, a onça na tela e o recorde salvo, com o jogo de 44 a 95 m/s e o modo de teste `?gravar`; a aprovação da dificuldade passou para a 3D (pedido do usuário). Pedido: onça provisória na parte de baixo da tela quando está perto, animais cruzando a trilha e o melhor tempo salvo no navegador.
+  - Pronto quando: a onça aparece e some conforme a distância; os animais cruzam sem fechar a passagem; o recorde continua salvo ao reabrir o jogo; pular sem olhar dura no máximo ~30 s na mediana da simulação; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: P (trabalho) / M (uso do plano).
   - Testador: entra.
   - `/code-review`: não.
   - Prova visual: sim.
+- [ ] **Etapa 3D: dificuldade pelos dados das partidas.** Analisar as partidas que o usuário gravou no modo `?gravar` e acertar velocidade, tempo de reação, curva e o tempo da onça na tela.
+  - Ordem: analisar os dados antes de mudar qualquer número (a semente só refaz a pista com os números em que a partida foi jogada); mostrar o que causou as batidas; propor o ajuste; o usuário joga de novo.
+  - Pronto quando: a causa de cada batida gravada foi explicada; o usuário jogou e aprovou a velocidade e a dificuldade; toda pista sorteada nos testes tem passagem até na velocidade máxima; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 rodadas de ajuste, e 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / P (uso do plano).
+  - Testador: entra se o ajuste mudar o sorteio ou o movimento.
+  - `/code-review`: não.
+  - Prova visual: sim, se mudar algo na tela.
 - [ ] **Etapa 4: cervo e onça.** Modelos e animações criados em código.
   - Pronto quando: os dois têm modelo próprio e animação de correr, pular e ficar tonto.
   - Teto: no máximo 3 tentativas para o mesmo erro.

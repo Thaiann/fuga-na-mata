@@ -1,7 +1,7 @@
 // Testes do movimento do cervo.
 
 import {
-    avancar, criarCervo, FATOR_FORA, INICIO, LIMITE_LATERAL, puxaoDaCurva, VELOCIDADE_LATERAL, velocidadeDaTrilha,
+    avancar, criarCervo, FATOR_FORA, INICIO, LIMITE_LATERAL, puxaoDaCurva, VELOCIDADE_LATERAL, VELOCIDADE_INICIAL, velocidadeDaTrilha,
 } from '../js/movimento.js';
 import { criarPista, MEIA_LARGURA } from '../js/pista.js';
 
@@ -84,7 +84,7 @@ export default function registrar({ teste, igual }) {
         for (const dt of [0, -1, NaN]) avancar(cervo, reta(), { direcao: 0, pular: false }, dt);
         igual(cervo.s, antes);
         avancar(cervo, reta(), { direcao: 0, pular: false }, 60);
-        igual(cervo.s - antes < 4, true);
+        igual(cervo.s - antes <= VELOCIDADE_INICIAL * 0.1 * 1.05, true);
     });
 
     teste('movimento: em qualquer pista sorteada dá para ficar na trilha só com as setas', () => {

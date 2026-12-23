@@ -7,13 +7,14 @@ import {
 import { criarCervoProvisorio } from './cervo-provisorio.js';
 import { VELOCIDADE_INICIAL, VELOCIDADE_MAXIMA } from './movimento.js';
 import { criarFabricaDeObstaculos } from './obstaculos-provisorios.js';
+import { criarOncaProvisoria } from './onca-provisoria.js';
 import { MEIA_LARGURA, PASSO } from './pista.js';
 
 // O terreno vai bem além da névoa, também para trás: com a trilha virada e o ângulo aberto,
-// a borda dele fica mais perto da câmera. A névoa próxima faz os obstáculos surgirem ~4 s antes
-// no começo e ~2 s antes na velocidade máxima.
+// a borda dele fica mais perto da câmera. A névoa próxima faz os obstáculos surgirem ~3,4 s antes
+// no começo e ~1,6 s antes na velocidade máxima.
 const VISAO = 512;                       // até onde a pista é desenhada
-const NEVOA = [60, 140];                 // começo e fim
+const NEVOA = [65, 150];                 // começo e fim
 const VISAO_OBSTACULOS = NEVOA[1] + 40;  // surgem já escondidos pela névoa
 const ATRAS_OBSTACULOS = 12;             // logo atrás da câmera
 const PASSOS_POR_PEDACO = 32;
@@ -28,6 +29,7 @@ const CAMERA_ALTURA = 4;                 // mais baixa, os chifres tapam as pedr
 const ANGULO = 68;                       // graus, na vertical
 const ANGULO_EM_PE = 85;                 // o máximo em tela em pé, antes da velocidade
 const ANGULO_VELOCIDADE = 12;            // a mais, na velocidade máxima
+const RECUO_DA_ONCA = 2.2;               // metros a mais para trás, com a onça na tela
 const SUAVIZAR_ANGULO = 0.06;            // parte do caminho andada por quadro
 
 // Colunas do chão, do centro para fora. Até PERTO, a linha é perpendicular à trilha;
@@ -108,11 +110,12 @@ export function criarCena(canvas) {
     let anguloBase = ANGULO;
     let abertura = 0;                    // graus somados pela velocidade
     const cervoDesenhado = criarCervoProvisorio();
-    cena.add(cervoDesenhado.grupo);
+    const oncaDesenhada = criarOncaProvisoria();
+    cena.add(cervoDesenhado.grupo, oncaDesenhada.grupo);
 
     const materialChao = new MeshLambertMaterial({ vertexColors: true });
     const pedacos = new Map();
-    const criarObstaculo = criarFabricaDeObstaculos();
+    const fabrica = criarFabricaDeObstaculos();
     const obstaculosDesenhados = new Map();
     let pista;
     let obstaculos;
@@ -128,6 +131,7 @@ export function criarCena(canvas) {
         obstaculosDesenhados.clear();
         [pista, obstaculos] = [novaPista, novosObstaculos];
         abertura = 0;
+        oncaDesenhada.esconder();
     }
 
     function atualizarObstaculos(s) {
@@ -139,8 +143,12 @@ export function criarCena(canvas) {
             obstaculosDesenhados.delete(id);
         }
         for (const obstaculo of visiveis) {
-            if (obstaculosDesenhados.has(obstaculo.id)) continue;
-            const grupo = criarObstaculo(obstaculo, pista.ponto(obstaculo.s));
+            const desenhado = obstaculosDesenhados.get(obstaculo.id);
+            if (desenhado) {
+                if (obstaculo.correndo) fabrica.posicionar(desenhado, obstaculo, pista.ponto(obstaculo.s));
+                continue;
+            }
+            const grupo = fabrica.criar(obstaculo, pista.ponto(obstaculo.s));
             obstaculosDesenhados.set(obstaculo.id, grupo);
             cena.add(grupo);
         }
@@ -164,7 +172,7 @@ export function criarCena(canvas) {
     }
 
     function atualizarCamera(cervo, chao) {
-        const atras = pista.ponto(cervo.s - CAMERA_ATRAS);
+        const atras = pista.ponto(cervo.s - CAMERA_ATRAS - RECUO_DA_ONCA * oncaDesenhada.presenca());
         const frente = pista.ponto(cervo.s + 14);
         const lateral = cervo.lateral * 0.8;
         camera.position.set(
@@ -193,11 +201,12 @@ export function criarCena(canvas) {
         anguloBase = Math.min(ANGULO_EM_PE, Math.max(ANGULO, vertical));
     }
 
-    function desenhar(cervo) {
+    function desenhar({ cervo, distancia }, dt) {
         const chao = pista.ponto(cervo.s);
         atualizarChao(cervo.s);
         atualizarObstaculos(cervo.s);
         cervoDesenhado.atualizar(cervo, chao);
+        oncaDesenhada.atualizar(cervo, distancia, pista, obstaculos, dt);
         atualizarCamera(cervo, chao);
         renderizador.render(cena, camera);
         pista.descartarAntesDe(cervo.s - ATRAS - PEDACO);

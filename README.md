@@ -2,7 +2,7 @@
 
 Jogo de corrida em 3D para navegador, inspirado no estilo do clássico Top Gear, do Super Nintendo. Você controla um cervo que foge de uma onça por uma trilha na floresta, desviando de obstáculos e pulando. O objetivo é fugir pelo maior tempo possível.
 
-**Situação:** em construção. Já dá para jogar do início à captura, com formas simples: a trilha é sorteada a cada partida, a velocidade só aumenta, e há galhos, laguinhos e pedras no caminho. Cada batida deixa o cervo tonto e aproxima a onça; quando ela chega, a partida acaba. A corrida já é rápida, com pedras lado a lado. A onça na tela, os animais cruzando e o recorde vêm a seguir, e a arte final depois.
+**Situação:** em construção. Já dá para jogar do início à captura, com formas simples: a trilha é sorteada a cada partida, a velocidade só aumenta, e há galhos, laguinhos, pedras e coelhos que cruzam a trilha. Cada batida deixa o cervo tonto e aproxima a onça, que aparece logo atrás dele; quando ela chega, a partida acaba. O melhor tempo fica salvo no navegador. O ajuste fino da dificuldade vem a seguir, e a arte final depois.
 
 **Teclas:** setas para os lados desviam; espaço ou seta para cima pula; Enter joga de novo depois da captura.
 
@@ -12,6 +12,11 @@ O projeto é estático, sem PHP e sem instalação de pacotes, mas precisa de um
 
 1. Com o WAMP ligado e um alias `/fuga-na-mata` apontando para a pasta do projeto, abra http://localhost/fuga-na-mata/.
 2. Qualquer outro servidor de arquivos estáticos também serve.
+
+## Modos de teste
+
+- `?semente=7` no endereço repete a mesma pista (não vale recorde).
+- `?gravar` resume cada partida em números (batidas, teclas, quadros lentos) e mostra o botão "Copiar dados" na captura. Nada é enviado.
 
 ## Testes
 

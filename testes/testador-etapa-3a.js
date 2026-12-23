@@ -13,7 +13,7 @@ const SEMENTES_EXTREMAS = [0, 0x9e3779b9, 2 ** 32 - 1, 1e30];
 function escapa(pista, de, ate, lateral, velocidadeLateral, alvo, pulaLaguinho) {
     const partida = criarPartida(pista, { entre: (a, b) => ate.filter(({ s }) => s >= a && s <= b) });
     const { cervo } = partida;
-    const galho = de[0].tipo === 'galho';
+    const galho = ['galho', 'bicho'].includes(de[0].tipo);      // o bicho também se pula
     Object.assign(cervo, {
         s: de[0].s + (galho ? -0.85 : 0.5 + de[0].meioComprimento),
         lateral, velocidadeLateral, velocidade: velocidadeDaTrilha(de[0].s),
@@ -44,9 +44,11 @@ export default function registrar({ teste, igual }) {
                     const ocupado = de[0].tipo !== 'galho'
                         && de.some(o => Math.abs(lateral - o.lateral) < o.meiaLargura + 0.35);
                     if (ocupado) continue;
-                    const alvos = [lateral, ...pedras.flatMap(o => [-1, 1].map(lado => o.lateral + lado * (o.meiaLargura + 0.5)))]
-                        .filter(alvo => Math.abs(alvo) < 5);
+                    const lados = [lateral, ...pedras.flatMap(o => [-1, 1].map(lado => o.lateral + lado * (o.meiaLargura + 0.5)))];
                     for (const inercia of [-VELOCIDADE_LATERAL, VELOCIDADE_LATERAL]) {
+                        // Quem chega à borda antes de reagir pode sair pelo mato (docs/decisoes.md).
+                        const limite = inercia * lateral > 0 && Math.abs(lateral) + VELOCIDADE_LATERAL * REACAO >= 5 ? 5.6 : 5;
+                        const alvos = lados.filter(alvo => Math.abs(alvo) < limite);
                         const passou = alvos.some(alvo => [false, true].some(pula => escapa(pista, de, ate, lateral, inercia, alvo, pula)));
                         if (!passou) throw new Error(`semente ${semente * 104729}, fileira em ${ate[0].s} m, saindo de ${lateral} m com ${inercia} m/s de lado`);
                     }

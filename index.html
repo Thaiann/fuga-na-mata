@@ -14,6 +14,7 @@
     <h1 class="titulo">Fuga na Mata</h1>
     <div class="placar">
         <p class="tempo" id="tempo">0:00</p>
+        <p id="recorde" hidden></p>
         <p class="onca">Onça a <span id="metros">30 m</span></p>
         <div class="medidor" id="medidor" role="meter" aria-label="Distância da onça, em metros" aria-valuemin="0">
             <div class="barra" id="barra"></div>
@@ -24,7 +25,10 @@
         <section class="captura" id="captura" hidden>
             <h2>A onça te pegou!</h2>
             <p>Você fugiu por <strong id="tempo-final">0:00</strong></p>
+            <p class="recorde-final" id="recorde-final" hidden></p>
             <button type="button" id="de-novo">Jogar de novo (Enter)</button>
+            <button type="button" class="copiar" id="copiar" hidden>Copiar dados</button>
+            <textarea class="dados" id="dados" aria-label="Dados das partidas" readonly hidden></textarea>
         </section>
     </div>
     <p class="erro" id="erro" hidden>Não foi possível abrir o jogo em 3D. Atualize o navegador ou ligue a aceleração gráfica nas configurações dele.</p>

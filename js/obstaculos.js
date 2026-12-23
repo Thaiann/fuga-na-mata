@@ -2,28 +2,40 @@
 //
 // Sempre há passagem, de qualquer ponto da trilha: o galho se pula, o laguinho se pula ou
 // se contorna, e cada pedra tem um lado livre que dá tempo de alcançar mesmo contra a curva.
+// Exceção rara: quem chega à borda antes de reagir pode ter de pisar no mato (docs/decisoes.md).
+// O bicho que cruza vem sozinho na fileira e é baixo: pular sempre resolve.
 
 import { PUXAO_MAXIMO, VELOCIDADE_LATERAL, velocidadeDaTrilha } from './movimento.js';
 import { criarSorteio, MEIA_LARGURA } from './pista.js';
 
-export const PRIMEIRA_FILEIRA = 110;
+export const PRIMEIRA_FILEIRA = 150;
 export const MEIA_PASSAGEM = 1.6;        // toda fileira de pedras e laguinhos deixa 3,2 m livres
 export const MEIA_PEDRA_MAXIMA = 1.2;
 
 const ALTURA_GALHO = 0.7;
+const ALTURA_BICHO = 0.7;
 const ALTURA_PEDRA = 2.4;                // mais alta que o pulo: só desviando
 const CHANCE_GALHO = 0.22;
+
+// Bicho cruzando: espera no mato e sai quando o cervo chega a "gatilho" metros dele. No ritmo
+// normal, os dois chegam juntos ao ponto de encontro, sorteado dentro da trilha.
+export const PRIMEIRO_BICHO = 1000;       // ~20 s de partida
+export const ESPERA_DO_BICHO = 9;        // metros do centro da trilha
+const CHANCE_BICHO = 0.15;
+const ENCONTRO_MAXIMO = 3;
+const VELOCIDADE_BICHO = [5.5, 7.5];     // m/s, de lado
+
 const MEIA_PEDRA_MINIMA = 0.8;
 const MEIO_LAGUINHO = [1.3, 2.2];
 const CHANCE_LAGUINHO = 0.2;             // onde ele cabe; no resto, pedra: pular sem olhar não basta
 
 // Tempo entre fileiras, em segundos. Quando as pedras deixam a passagem longe, a fileira
 // ganha o tempo de reagir e chegar lá de qualquer ponto da trilha, contra a curva mais forte.
-const INTERVALO_MINIMO = 1;
-const INTERVALO_EXTRA = 0.6;             // a mais no começo; some aos poucos
-const DISTANCIA_APERTO = 2500;
-const FOLGA_DO_PULO = 0.35;              // depois do galho, o cervo ainda está pousando
-const TEMPO_DE_REAGIR = 0.8;
+const INTERVALO_MINIMO = 0.8;
+const INTERVALO_EXTRA = 0.4;             // a mais no começo; some aos poucos
+const DISTANCIA_APERTO = 3600;
+const FOLGA_DO_PULO = 0.35;              // depois do galho ou do bicho, o cervo ainda está pousando
+const TEMPO_DE_REAGIR = 0.65;
 const TRAVESSIA = VELOCIDADE_LATERAL * (1 - PUXAO_MAXIMO);       // m/s de lado, contra a curva
 const FOLGA_DO_CORPO = 0.5;              // de cada lado da pedra, para o centro do cervo
 const FRESTA = 0.7;                      // sobra menor que esta, em metros, não conta como passagem
@@ -53,7 +65,7 @@ export function criarObstaculos(semente) {
     let lista = [];
     let proxima = PRIMEIRA_FILEIRA;      // onde fica a próxima fileira
     let intervalo = Infinity;            // tempo desde a fileira anterior
-    let folga = 0;                       // a mais, se a anterior foi um galho
+    let folga = 0;                       // a mais, se a anterior foi um galho ou um bicho
     let proximoId = 0;
     let fileira = [];
 
@@ -79,12 +91,33 @@ export function criarObstaculos(semente) {
         }
     }
 
+    function incluirBicho() {
+        const sentido = sortear(0, 1) < 0.5 ? -1 : 1;                // para onde ele corre
+        const encontro = sortear(-ENCONTRO_MAXIMO, ENCONTRO_MAXIMO);
+        const velocidade = sortear(...VELOCIDADE_BICHO);
+        const demora = (ESPERA_DO_BICHO + sentido * encontro) / velocidade;
+        incluir({
+            tipo: 'bicho',
+            lateral: -sentido * ESPERA_DO_BICHO,                     // muda durante a partida
+            meiaLargura: 0.7,
+            meioComprimento: 0.35,
+            altura: ALTURA_BICHO,
+            sentido,
+            velocidade,
+            gatilho: demora * velocidadeDaTrilha(proxima),
+        });
+    }
+
     function sortearFileira() {
         fileira = [];
         const aperto = 1 - Math.exp(-proxima / DISTANCIA_APERTO);     // 0 no começo, tende a 1
-        const galho = sortear(0, 1) < CHANCE_GALHO;
+        const sorte = sortear(0, 1);
+        const galho = sorte < CHANCE_GALHO;
+        const bicho = !galho && proxima >= PRIMEIRO_BICHO && sorte < CHANCE_GALHO + CHANCE_BICHO;
         if (galho) {
             incluir({ tipo: 'galho', lateral: 0, meiaLargura: MEIA_LARGURA, meioComprimento: 0.35, altura: ALTURA_GALHO });
+        } else if (bicho) {
+            incluirBicho();
         } else {
             const limite = MEIA_LARGURA - MEIA_PASSAGEM;
             const passagem = sortear(-limite, limite);
@@ -101,8 +134,8 @@ export function criarObstaculos(semente) {
         if (falta > 0) proxima += velocidadeDaTrilha(proxima) * falta;
         for (const obstaculo of fileira) lista.push({ id: proximoId++, s: proxima, ...obstaculo });
 
-        folga = galho ? FOLGA_DO_PULO : 0;
-        intervalo = INTERVALO_MINIMO + INTERVALO_EXTRA * (1 - aperto) + sortear(0, 0.5) + folga;
+        folga = galho || bicho ? FOLGA_DO_PULO : 0;
+        intervalo = INTERVALO_MINIMO + INTERVALO_EXTRA * (1 - aperto) + sortear(0, 0.35) + folga;
         // A velocidade é a de quem chega à próxima fileira, que é a maior do trecho.
         const estimada = proxima + velocidadeDaTrilha(proxima) * intervalo;
         proxima += velocidadeDaTrilha(estimada) * intervalo;

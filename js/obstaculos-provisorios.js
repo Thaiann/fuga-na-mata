@@ -1,7 +1,7 @@
 // Obstáculos provisórios, de formas simples. A arte final vem na etapa 6.
 
 import {
-    CircleGeometry, CylinderGeometry, DodecahedronGeometry, Group, Mesh, MeshLambertMaterial,
+    BoxGeometry, CircleGeometry, CylinderGeometry, DodecahedronGeometry, Group, Mesh, MeshLambertMaterial,
 } from '../bibliotecas/three/three.module.js';
 
 const ACIMA_DO_CHAO = 0.08;              // a água não some dentro do chão
@@ -14,6 +14,10 @@ export function criarFabricaDeObstaculos() {
     const margem = new MeshLambertMaterial({ color: 0x7a5230 });
     const rocha = new MeshLambertMaterial({ color: 0x8b8f99, flatShading: true });
 
+    const pelos = [0xffffff, 0xe0532f].map(color => new MeshLambertMaterial({ color }));
+    const escuro = new MeshLambertMaterial({ color: 0x3a2a20 });
+
+    const caixa = new BoxGeometry(1, 1, 1);
     const tronco = new CylinderGeometry(1, 1, 2, 10).rotateZ(Math.PI / 2);
     const disco = new CircleGeometry(1, 28).rotateX(-Math.PI / 2);
     const pedra = new DodecahedronGeometry(1);
@@ -43,18 +47,36 @@ export function criarFabricaDeObstaculos() {
             peca(grupo, pedra, rocha, [0, altura * 0.4, 0], [meiaLargura, altura * 0.6, meioComprimento])
                 .rotation.y = (id % 5 - 2) * 0.12;
         },
+        // Coelho branco ou ruivo, virado para onde corre; grande de propósito, para ser visto de longe.
+        bicho(grupo, { id, sentido }) {
+            const pelo = pelos[id % 2];
+            grupo.scale.setScalar(1.6);
+            peca(grupo, caixa, pelo, [0, 0.36, 0], [0.75, 0.36, 0.36]);
+            peca(grupo, caixa, pelo, [sentido * 0.42, 0.58, 0], [0.32, 0.3, 0.3]);
+            peca(grupo, caixa, escuro, [sentido * 0.59, 0.58, 0], [0.06, 0.08, 0.1]);
+            peca(grupo, caixa, escuro, [0, 0.1, 0], [0.55, 0.2, 0.26]);
+            for (const z of [-0.09, 0.09]) peca(grupo, caixa, pelo, [sentido * 0.34, 0.88, z], [0.1, 0.36, 0.07]);
+        },
     };
 
-    return (obstaculo, ponto) => {
+    // Põe o desenho no lugar do obstáculo; o bicho muda de lugar a cada quadro e vai aos saltinhos.
+    function posicionar(grupo, { lateral, correndo }, ponto) {
+        const salto = correndo ? Math.abs(Math.sin(lateral * 1.6)) * 0.4 : 0;
+        grupo.position.set(
+            ponto.x + Math.cos(ponto.rumo) * lateral,
+            ponto.y + salto,
+            ponto.z + Math.sin(ponto.rumo) * lateral,
+        );
+    }
+
+    function criar(obstaculo, ponto) {
         const grupo = new Group();
         grupo.rotation.order = 'YXZ';
         grupo.rotation.set(Math.atan(ponto.inclinacao), -ponto.rumo, 0);
-        grupo.position.set(
-            ponto.x + Math.cos(ponto.rumo) * obstaculo.lateral,
-            ponto.y,
-            ponto.z + Math.sin(ponto.rumo) * obstaculo.lateral,
-        );
+        posicionar(grupo, obstaculo, ponto);
         montar[obstaculo.tipo](grupo, obstaculo);
         return grupo;
-    };
+    }
+
+    return { criar, posicionar };
 }

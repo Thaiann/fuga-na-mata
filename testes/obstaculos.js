@@ -1,6 +1,6 @@
 // Testes dos obstáculos sorteados: variedade, repetição pela semente e passagem garantida.
 
-import { criarObstaculos, maiorDesvio, MEIA_PASSAGEM, PRIMEIRA_FILEIRA } from '../js/obstaculos.js';
+import { criarObstaculos, ESPERA_DO_BICHO, maiorDesvio, MEIA_PASSAGEM, PRIMEIRA_FILEIRA, PRIMEIRO_BICHO } from '../js/obstaculos.js';
 import { criarPartida } from '../js/partida.js';
 import { criarPista, MEIA_LARGURA } from '../js/pista.js';
 
@@ -23,7 +23,7 @@ function livres(itens) {
     return trechos;
 }
 
-// Jogador simulado: vai ao trecho livre mais próximo das pedras e pula galhos e laguinhos.
+// Jogador simulado: vai ao trecho livre mais próximo das pedras e pula galhos, laguinhos e bichos.
 // Só olha a próxima fileira, e só depois de passar a anterior.
 function jogar(semente, inicio, distancia) {
     const [pista, obstaculos] = [criarPista(semente), criarObstaculos(semente)];
@@ -44,7 +44,7 @@ function jogar(semente, inicio, distancia) {
         const desvio = alvo - cervo.lateral - cervo.velocidadeLateral / 12;
         const pular = proxima.some(({ s, lateral, meiaLargura, tipo }) =>
             tipo !== 'pedra' && s > cervo.s && (s - cervo.s) / cervo.velocidade < 0.33
-            && Math.abs(cervo.lateral - lateral) < meiaLargura + 1);
+            && Math.abs(cervo.lateral - lateral) < meiaLargura + (tipo === 'bicho' ? 3 : 1));
         partida.avancar({ direcao: Math.abs(desvio) < 0.08 ? 0 : Math.sign(desvio), pular }, QUADRO);
         obstaculos.descartarAntesDe(cervo.s - 12);
         pista.descartarAntesDe(cervo.s - 100);
@@ -60,17 +60,17 @@ export default function registrar({ teste, igual }) {
         igual(JSON.stringify(a.entre(0, 3000)) === JSON.stringify(criarObstaculos(8).entre(0, 3000)), false);
     });
 
-    teste('obstáculos: os três tipos aparecem, e o começo da pista é livre', () => {
+    teste('obstáculos: os quatro tipos aparecem, e o começo da pista é livre', () => {
         const lista = criarObstaculos(3).entre(0, 5000);
-        igual([...new Set(lista.map(({ tipo }) => tipo))].sort(), ['galho', 'laguinho', 'pedra']);
+        igual([...new Set(lista.map(({ tipo }) => tipo))].sort(), ['bicho', 'galho', 'laguinho', 'pedra']);
         igual(lista[0].s, PRIMEIRA_FILEIRA);
     });
 
     teste('obstáculos: cada fileira fica na trilha e deixa a passagem combinada, em 100 pistas', () => {
         for (let semente = 0; semente < 100; semente++) {
             for (const { s, itens } of fileiras(criarObstaculos(semente * 7919), 10000)) {
-                if (itens[0].tipo === 'galho') {
-                    igual(itens.length, 1, 'galho sozinho:');
+                if (['galho', 'bicho'].includes(itens[0].tipo)) {
+                    igual(itens.length, 1, `${itens[0].tipo} sozinho:`);
                     continue;
                 }
                 const bordas = itens.flatMap(i => [i.lateral - i.meiaLargura, i.lateral + i.meiaLargura]).sort((a, b) => a - b);
@@ -80,6 +80,19 @@ export default function registrar({ teste, igual }) {
                 if (!certo || maior < MEIA_PASSAGEM * 2 - 1e-9) throw new Error(`semente ${semente * 7919}, ${s} m, livre ${maior}`);
             }
         }
+    });
+
+    teste('obstáculos: os bichos só vêm depois do começo, saem do mato e sempre dá para pular', () => {
+        let quantos = 0;
+        for (let semente = 0; semente < 50; semente++) {
+            for (const bicho of criarObstaculos(semente).entre(0, 10000).filter(({ tipo }) => tipo === 'bicho')) {
+                quantos++;
+                const certo = bicho.s >= PRIMEIRO_BICHO && bicho.lateral === -bicho.sentido * ESPERA_DO_BICHO
+                    && bicho.altura < 1 && bicho.gatilho > 0 && bicho.gatilho < 215;
+                if (!certo) throw new Error(JSON.stringify(bicho));
+            }
+        }
+        igual(quantos > 500, true, `${quantos} bichos:`);
     });
 
     teste('obstáculos: o maior desvio ignora laguinhos e não conta fresta apertada como passagem', () => {

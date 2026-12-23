@@ -19,14 +19,14 @@ function correr(partida, segundos, comandos = NADA, quadro = QUADRO) {
 }
 
 export default function registrar({ teste, igual }) {
-    teste('partida: a velocidade sobe sempre, chega a ~52 m/s em 1 minuto e nunca passa do máximo', () => {
+    teste('partida: a velocidade sobe sempre, chega a ~76 m/s em 1 minuto e nunca passa do máximo', () => {
         const partida = correr(comObstaculos(), 5);
         const cedo = partida.cervo.velocidade;
         correr(partida, 55);
         const umMinuto = partida.cervo.velocidade;
         correr(partida, 600);
-        igual(cedo < 34 && umMinuto > 50 && umMinuto < 54, true, `${cedo} e ${umMinuto}:`);
-        igual(partida.cervo.velocidade > 64.9 && partida.cervo.velocidade <= VELOCIDADE_MAXIMA, true, 'no fim:');
+        igual(cedo < 50 && umMinuto > 74 && umMinuto < 78, true, `${cedo} e ${umMinuto}:`);
+        igual(partida.cervo.velocidade > 94.9 && partida.cervo.velocidade <= VELOCIDADE_MAXIMA, true, 'no fim:');
     });
 
     teste('partida: a batida tira distância e metade da velocidade, e deixa tonto por um tempo', () => {
@@ -46,7 +46,7 @@ export default function registrar({ teste, igual }) {
     });
 
     teste('partida: três batidas próximas capturam, e a partida para', () => {
-        const partida = correr(comObstaculos(galho(1, 80), galho(2, 120), galho(3, 160)), 15);
+        const partida = correr(comObstaculos(galho(1, 80), galho(2, 145), galho(3, 210)), 15);
         igual([partida.batidas, partida.distancia, partida.capturado], [3, 0, true]);
         const antes = JSON.stringify(partida);
         correr(partida, 1, { direcao: 1, pular: true });
@@ -88,6 +88,26 @@ export default function registrar({ teste, igual }) {
         }
     });
 
+    teste('partida: o bicho espera, cruza junto com o cervo e bate em quem não pula', () => {
+        const bicho = () => ({
+            id: 1, s: 1000, tipo: 'bicho', lateral: -9, meiaLargura: 0.5, meioComprimento: 0.3, altura: 0.7,
+            sentido: 1, velocidade: 6, gatilho: 1.5 * velocidadeDaTrilha(1000),
+        });
+        for (const pula of [false, true]) {
+            const cruzando = bicho();
+            const partida = comObstaculos(cruzando);
+            const { cervo } = partida;
+            Object.assign(cervo, { s: 900, velocidade: velocidadeDaTrilha(900) });
+            while (cervo.s < 1000 - cruzando.gatilho - 1) partida.avancar(NADA, QUADRO);
+            igual(cruzando.lateral, -9, 'antes de o cervo chegar perto:');
+            while (cervo.s < 1000 && !partida.batidas) {
+                partida.avancar({ direcao: 0, pular: pula && (1000 - cervo.s) / cervo.velocidade < 0.33 }, QUADRO);
+            }
+            igual(Math.abs(cruzando.lateral) < 0.8, true, `encontro em ${cruzando.lateral}:`);
+            igual(partida.batidas, pula ? 0 : 1, pula ? 'pulando:' : 'sem pular:');
+        }
+    });
+
     teste('partida: tempo inválido não muda nada, e o pulo pedido nesse quadro não se perde', () => {
         const partida = correr(comObstaculos(), 1);
         const { tempo } = partida;
@@ -100,22 +120,30 @@ export default function registrar({ teste, igual }) {
     teste('placar: mostra tempo, distância, perigo e captura, e some ao recomeçar', () => {
         igual([0, 9.99, 60, 754].map(formatarTempo), ['0:00', '0:09', '1:00', '12:34']);
         const raiz = document.createElement('div');
-        raiz.innerHTML = `<p id="tempo"></p><p id="metros"></p><div id="medidor"><div id="barra"></div></div>
-            <section id="captura" hidden><b id="tempo-final"></b><button id="de-novo"></button></section>`;
+        raiz.innerHTML = `<p id="tempo"></p><p id="recorde" hidden></p><p id="metros"></p><div id="medidor"><div id="barra"></div></div>
+            <section id="captura" hidden><b id="tempo-final"></b><p id="recorde-final" hidden></p><button id="de-novo"></button></section>`;
         let cliques = 0;
         const placar = criarPlacar(raiz, () => cliques++);
         const ler = () => [
             raiz.querySelector('#metros').textContent, raiz.querySelector('#medidor').classList.contains('perigo'),
             raiz.querySelector('#captura').hidden, raiz.querySelector('#tempo-final').textContent,
         ];
-        placar.atualizar({ tempo: 5, distancia: 30, capturado: false });
+        const recorde = { melhor: 0, novo: false };
+        const [melhor, melhorFinal] = ['#recorde', '#recorde-final'].map(seletor => raiz.querySelector(seletor));
+        placar.atualizar({ tempo: 5, distancia: 30, capturado: false }, recorde);
+        igual(melhor.hidden, true, 'sem recorde:');
         igual(ler().slice(0, 3), ['30 m', false, true]);
-        placar.atualizar({ tempo: 61, distancia: 12, capturado: false });
+        placar.atualizar({ tempo: 61, distancia: 12, capturado: false }, recorde);
         igual(ler().slice(0, 3), ['12 m', true, true]);
-        placar.atualizar({ tempo: 62, distancia: 0, capturado: true });
+        Object.assign(recorde, { melhor: 62, novo: true });
+        placar.atualizar({ tempo: 62, distancia: 0, capturado: true }, recorde);
+        igual([melhor.textContent, melhorFinal.textContent, melhorFinal.hidden], ['Recorde 1:02', 'Novo recorde!', false]);
         igual(ler(), ['0 m', true, false, '1:02']);
         raiz.querySelector('#de-novo').click();
-        placar.atualizar({ tempo: 0, distancia: 30, capturado: false });
+        recorde.novo = false;
+        placar.atualizar({ tempo: 0, distancia: 30, capturado: false }, recorde);
         igual([cliques, ...ler().slice(0, 3)], [1, '30 m', false, true]);
+        placar.atualizar({ tempo: 20, distancia: 0, capturado: true }, recorde);
+        igual(melhorFinal.textContent, 'Recorde: 1:02', 'sem bater o recorde:');
     });
 }

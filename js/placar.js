@@ -1,4 +1,4 @@
-// O que aparece por cima do desenho: tempo, medidor da onça e aviso de captura.
+// O que aparece por cima do desenho: tempo, recorde, medidor da onça e aviso de captura.
 
 import { DISTANCIA_INICIAL, PERDA_NA_BATIDA } from './partida.js';
 
@@ -11,6 +11,7 @@ export function criarPlacar(raiz, aoRecomecar) {
     const buscar = seletor => raiz.querySelector(seletor);
     const [tempo, medidor, barra, metros] = ['#tempo', '#medidor', '#barra', '#metros'].map(buscar);
     const [captura, tempoFinal] = ['#captura', '#tempo-final'].map(buscar);
+    const [melhor, melhorFinal] = ['#recorde', '#recorde-final'].map(buscar);
     medidor.setAttribute('aria-valuemax', DISTANCIA_INICIAL);
     buscar('#de-novo').addEventListener('click', aoRecomecar);
 
@@ -19,9 +20,14 @@ export function criarPlacar(raiz, aoRecomecar) {
     const mudou = (nome, valor) => mostrado.get(nome) !== valor && Boolean(mostrado.set(nome, valor));
 
     return {
-        atualizar(partida) {
+        atualizar(partida, recorde) {
             const relogio = formatarTempo(partida.tempo);
             if (mudou('tempo', relogio)) tempo.textContent = relogio;
+
+            if (mudou('recorde', recorde.melhor)) {
+                melhor.textContent = `Recorde ${formatarTempo(recorde.melhor)}`;
+                melhor.hidden = !recorde.melhor;
+            }
 
             const distancia = Math.ceil(partida.distancia);
             if (mudou('distancia', distancia)) {
@@ -34,6 +40,9 @@ export function criarPlacar(raiz, aoRecomecar) {
 
             if (mudou('capturado', partida.capturado)) {
                 tempoFinal.textContent = relogio;
+                melhorFinal.textContent = recorde.novo ? 'Novo recorde!' : `Recorde: ${formatarTempo(recorde.melhor)}`;
+                melhorFinal.classList.toggle('novo', recorde.novo);
+                melhorFinal.hidden = !recorde.melhor;
                 captura.hidden = !partida.capturado;
             }
         },

@@ -1,8 +1,8 @@
 // Teste de que a cena 3D abre e desenha. A aparência é conferida na prova visual.
 
 import { criarCena } from '../js/cena.js';
-import { avancar, criarCervo } from '../js/movimento.js';
 import { criarObstaculos } from '../js/obstaculos.js';
+import { criarPartida } from '../js/partida.js';
 import { criarPista } from '../js/pista.js';
 
 export default function registrar({ teste, igual }) {
@@ -11,13 +11,16 @@ export default function registrar({ teste, igual }) {
         try {
             cena.ajustarTamanho();
             for (const semente of [1, 2, 3]) {
-                const [pista, obstaculos, cervo] = [criarPista(semente), criarObstaculos(semente), criarCervo()];
+                const [pista, obstaculos] = [criarPista(semente), criarObstaculos(semente)];
+                const partida = criarPartida(pista, obstaculos);
+                const { cervo } = partida;
                 cena.comecar(pista, obstaculos);
                 for (let i = 0; i < 60; i++) {
-                    avancar(cervo, pista, { direcao: 0, pular: i === 10 }, 1 / 60);
+                    partida.avancar({ direcao: 0, pular: i === 10 }, 1 / 60);
+                    Object.assign(partida, { distancia: 10, capturado: false });      // com a onça na tela
                     cervo.s += 30;
                     cervo.tonto = i % 2;
-                    cena.desenhar(cervo);
+                    cena.desenhar(partida, 1 / 60);
                 }
                 const { memory, render } = cena.renderizador.info;
                 igual(render.triangles > 1000, true, 'triângulos:');

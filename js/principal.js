@@ -2,26 +2,37 @@
 
 import { criarCena } from './cena.js';
 import { criarControles } from './controles.js';
+import { criarGravador, ligarBotaoDeCopiar } from './gravador.js';
 import { criarObstaculos } from './obstaculos.js';
 import { criarPartida } from './partida.js';
 import { criarPista } from './pista.js';
 import { criarPlacar } from './placar.js';
+import { criarRecorde } from './recorde.js';
 
 // ?semente=123 repete a mesma pista (para conferir um defeito); sem isso, cada partida sorteia a sua.
-function escolherSemente() {
-    const pedida = new URLSearchParams(location.search).get('semente') ?? '';
-    return /^\d+$/.test(pedida) ? Number(pedida) : Math.floor(Math.random() * 2 ** 32);
-}
+const endereco = new URLSearchParams(location.search);
+const pedida = endereco.get('semente') ?? '';
+const sementeFixa = /^\d+$/.test(pedida);
+const escolherSemente = () => sementeFixa ? Number(pedida) : Math.floor(Math.random() * 2 ** 32);
 
 function iniciar() {
     const controles = criarControles();
     const cena = criarCena(document.querySelector('#jogo'));
     const placar = criarPlacar(document, novaPartida);
+    const recorde = criarRecorde();
+    // ?gravar: modo de teste que resume as partidas em números.
+    const gravador = endereco.has('gravar') ? criarGravador() : null;
+    const limparBotao = gravador && ligarBotaoDeCopiar(document, gravador);
     let partida;
+    let pista;
 
     function novaPartida() {
         const semente = escolherSemente();
-        const [pista, obstaculos] = [criarPista(semente), criarObstaculos(semente)];
+        const obstaculos = criarObstaculos(semente);
+        pista = criarPista(semente);
+        gravador?.iniciar(semente);
+        limparBotao?.();
+        recorde.novo = false;
         partida = criarPartida(pista, obstaculos);
         cena.comecar(pista, obstaculos);
     }
@@ -34,10 +45,15 @@ function iniciar() {
     cena.renderizador.setAnimationLoop(agora => {
         const comandos = controles.ler();
         if (partida.capturado && comandos.recomecar) novaPartida();
-        partida.avancar(comandos, (agora - (anterior ?? agora)) / 1000);
+        const dt = (agora - (anterior ?? agora)) / 1000;
         anterior = agora;
-        cena.desenhar(partida.cervo);
-        placar.atualizar(partida);
+        const jaCapturado = partida.capturado;
+        partida.avancar(comandos, dt);
+        if (!jaCapturado) gravador?.anotar(partida, comandos, pista, dt);
+        // Pista repetida pelo endereço dá para decorar: não vale recorde.
+        if (partida.capturado && !jaCapturado && !sementeFixa) recorde.registrar(partida.tempo);
+        cena.desenhar(partida, dt);
+        placar.atualizar(partida, recorde);
     });
 }
 

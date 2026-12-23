@@ -20,7 +20,7 @@ function saida(fileira, lateral, inercia) {
     const base = { lateral, velocidadeLateral: inercia, velocidade };
     const noCaminho = fileira.find(o => encosta({ s, lateral, altura: 0 }, o));
     // Pulo o mais tarde possível: acabou de sair do chão.
-    if (tipo === 'galho') return { ...base, s: s - 0.85, altura: 0.7, velocidadeVertical: 8.2, noAr: true };
+    if (['galho', 'bicho'].includes(tipo)) return { ...base, s: s - 0.85, altura: 0.7, velocidadeVertical: 8.2, noAr: true };
     if (!noCaminho) return { ...base, s: s + 0.5 + fileira[0].meioComprimento };
     if (noCaminho.tipo === 'laguinho') {
         return { ...base, s: s - noCaminho.meioComprimento - 0.5, altura: 0.06, velocidadeVertical: 10.3, noAr: true };
@@ -64,7 +64,7 @@ export default function registrar({ teste, igual }) {
                         .filter(alvo => Math.abs(alvo) < MEIA_LARGURA + 0.6);
                     for (const inercia of [-12, 0, 12]) {
                         const estado = saida(de, lateral, inercia);
-                        casos[estado.tonto ? 'batida' : estado.noAr && de[0].tipo !== 'galho' ? 'laguinho' : de[0].tipo === 'galho' ? 'galho' : 'pedra']++;
+                        casos[estado.tonto ? 'batida' : estado.noAr && de[0].tipo === 'laguinho' ? 'laguinho' : estado.noAr ? 'galho' : 'pedra']++;
                         const passou = alvos.some(alvo => [false, true].some(pula => tentar(pista, estado, ate, alvo, pula) <= MATO_MAXIMO));
                         if (!passou) throw new Error(`semente ${semente * 15485863}, fileira em ${ate[0].s} m, saindo de ${JSON.stringify(estado)}`);
                     }
@@ -79,7 +79,7 @@ export default function registrar({ teste, igual }) {
             const lista = criarObstaculos(semente * 7919).entre(0, 9000);
             let anterior = 0;
             for (const fileira of agrupar(lista)) {
-                igual(fileira[0].s - anterior >= velocidadeDaTrilha(anterior), true, `semente ${semente * 7919}, menos de 1 s até ${fileira[0].s} m:`);
+                igual(fileira[0].s - anterior >= velocidadeDaTrilha(anterior) * 0.8, true, `semente ${semente * 7919}, menos de 0,8 s até ${fileira[0].s} m:`);
                 anterior = fileira[0].s;
                 const lados = fileira.map(o => [o.lateral - o.meiaLargura, o.lateral + o.meiaLargura]).sort(([a], [b]) => a - b);
                 const sobrepostos = lados.some(([de], i) => i && de < lados[i - 1][1] - 1e-9);

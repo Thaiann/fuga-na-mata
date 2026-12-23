@@ -45,15 +45,30 @@ Os números ficam no topo de `js/partida.js`, `js/movimento.js` e `js/obstaculos
 - **Fora da trilha, a onça se aproxima 3 m por segundo,** além de o cervo correr à metade. Porquê: o mato serve para escapar de um aperto, não para fugir dos obstáculos o tempo todo.
 - **Batida:** tira metade da velocidade e deixa tonto por 1,5 s, em que não conta outra batida. Porquê: um erro não vira dois em seguida.
 - **A velocidade sobe com a distância percorrida,** de 18 a 38 m/s na 3A (números novos na 3B, abaixo). Porquê: é a ideia original ("quanto mais o cervo corre"), e assim cada trecho da pista tem uma velocidade conhecida, que o sorteio usa para espaçar os obstáculos.
-- **Passagem garantida de qualquer ponto da trilha:** o galho se pula, o laguinho se pula ou se contorna, a pedra só se contorna. Entre as fileiras há sempre tempo de chegar à passagem contra a curva mais forte (conta na etapa 3B, abaixo). No aperto extremo (já correndo para fora, na borda, com reação lenta), a saída pode pisar no mato por um instante. Porquê: a derrota é sempre um erro do jogador, nunca do sorteio.
+- **Passagem garantida de qualquer ponto da trilha:** o galho se pula, o laguinho se pula ou se contorna, a pedra só se contorna. Entre as fileiras há sempre tempo de chegar à passagem contra a curva mais forte (conta na etapa 3B, abaixo). No aperto extremo (já correndo para fora, chegando à borda antes de reagir), a saída pode pisar no mato por um instante. Porquê: a derrota é sempre um erro do jogador, nunca do sorteio.
 
 ## Velocidade e dificuldade (etapa 3B, 22/12/2026)
 
 Números provisórios: o usuário jogou, achou que melhorou e decidiu acertar o ponto ideal quando entrarem as demais coisas (onça e bichos, etapa 3C).
 
 - **Etapa 3B dividida em 3B (velocidade e dificuldade) e 3C (onça, bichos e recorde).** Porquê: o tempo dos bichos cruzando depende da velocidade aprovada.
-- **De 30 a 65 m/s, com ~52 em 1 minuto e ~62 em 2.** Porquê: o usuário achou a 3A lenta e pediu a sensação do jogo do dinossauro do Chrome, que também dobra a velocidade em ~2 minutos (6 a 13 pixels por quadro). Fonte: https://github.com/wayou/t-rex-runner (cópia do código do Chromium).
+- **De 30 a 65 m/s, com ~52 em 1 minuto e ~62 em 2** (mais rápido desde a 3C, abaixo). Porquê: o usuário achou a 3A lenta e pediu a sensação do jogo do dinossauro do Chrome, que também dobra a velocidade em ~2 minutos (6 a 13 pixels por quadro). Fonte: https://github.com/wayou/t-rex-runner (cópia do código do Chromium).
 - **Câmera mais perto, ângulo que abre com a velocidade, e névoa mais próxima:** o obstáculo surge ~4 s antes no começo e ~2 s antes no máximo. Porquê: ver tudo de longe dava a sensação de lento. A câmera não desceu porque os chifres tapavam as pedras à frente.
 - **Desvio a 12 m/s, com a curva puxando até 40% disso.** Porquê: a 13 m/s e 60%, quem reage com 250 ms de atraso saía da trilha.
 - **Mais pedras, até lado a lado, e menos galhos e laguinhos.** Porquê: a 3A estava fácil demais; pular sem parar, sem olhar, durava 78 s na mediana da simulação, e agora dura menos de 30 s.
 - **Cada fileira ganha o tempo que a travessia dela exige,** em vez de um intervalo mínimo igual para todas. Porquê: com várias pedras a passagem pode ficar longe; assim o ritmo é apertado onde dá, sem fileira impossível.
+
+## Onça, bichos e recorde (etapa 3C, 22/12/2026)
+
+- **O bicho cruza sozinho na fileira e é baixo:** pular sempre resolve, e dá para desviar por trás. Porquê: ele se mexe, então a passagem não pode depender de onde ele está.
+- **Ele sai do mato quando o cervo chega a uma distância calculada pela velocidade do trecho,** para os dois se encontrarem dentro da trilha. Porquê: cruzar longe do cervo não seria obstáculo.
+- **Velocidade de 44 a 95 m/s, com ~76 em 1 minuto e ~91 em 2, e menos tempo para reagir:** obstáculo visível ~1,6 s antes na velocidade máxima (eram ~2,2) e fileiras a cada ~1,2 s (eram ~1,5). Porquê: para o usuário, o tempo de reação curto é o que traz a dificuldade; a rodada 1 de ajuste (36 a 78 m/s, com visão e espaço crescendo junto) não bastou.
+- **O limite do aperto é a passagem:** mais curto que isso, começam a surgir fileiras sem saída para quem já corre para o lado errado (medido em milhares de saídas simuladas). No nível atual, 4 de 11.868 (0,03%) ficam sem saída limpa, todas com o cervo a toda para o lado e 250 ms de reação.
+- **Bichos só depois de 1.000 m (~20 s).** Porquê: o jogador aprende primeiro os obstáculos parados.
+- **O coelho é maior que o real.** Porquê: no tamanho certo, não dava para vê-lo a tempo.
+- **A onça aparece com 18 m ou menos no medidor, logo atrás e ao lado do cervo; a câmera recua um pouco.** Porquê: uma batida já mostra o perigo, sem esconder o cervo nem a trilha.
+- **O desenho da onça salta os obstáculos.** Porquê: só a distância decide a captura; ela não pode atravessar pedra na tela.
+- **Recorde em segundos inteiros,** como no placar. Porquê: "novo recorde" com o mesmo tempo na tela confundiria.
+- **Modo `?gravar`:** o jogo resume cada partida em números, que o usuário copia; nada é enviado. Porquê: ajustar a dificuldade pelo que acontece nas partidas dele, e não por palpite.
+- **Partida com `?semente=` não vale recorde.** Porquê: a pista repetida dá para decorar.
+- **Sem armazenamento no navegador, o recorde vale só até fechar a página.** Porquê: o jogo não pode parar por isso.

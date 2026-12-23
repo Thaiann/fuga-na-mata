@@ -16,6 +16,7 @@ const TEMPO_RECUPERACAO = 90;            // rapidez com que uma vira a outra
 const MEIA_LARGURA_CERVO = 0.35;
 const MEIO_COMPRIMENTO_CERVO = 0.5;
 const ALCANCE = 4;                       // só olha obstáculos até esta distância
+const ALCANCE_BICHOS = 220;              // o bicho pode sair do mato a até ~210 m do cervo
 const ALTURA_NO_CHAO = 0.05;             // o laguinho só pega quem está no chão
 
 export const recuperacao = tempo =>
@@ -33,6 +34,7 @@ export function criarPartida(pista, obstaculos) {
         tempo: 0,
         distancia: DISTANCIA_INICIAL,
         batidas: 0,
+        batido: null,                    // o último obstáculo em que bateu
         capturado: false,
         avancar: avancarPartida,
     };
@@ -55,6 +57,7 @@ export function criarPartida(pista, obstaculos) {
     function passo(comandos, dt) {
         avancar(cervo, pista, comandos, dt);
         partida.tempo += dt;
+        moverBichos(dt);
 
         if (cervo.tonto > 0) cervo.tonto = Math.max(0, cervo.tonto - dt);
         else conferirBatida();
@@ -65,12 +68,22 @@ export function criarPartida(pista, obstaculos) {
         partida.capturado = partida.distancia === 0;
     }
 
+    // Depois que sai do mato, o bicho segue para o outro lado, mesmo se o cervo demorar; para quando fica para trás.
+    function moverBichos(dt) {
+        for (const bicho of obstaculos.entre(cervo.s - ALCANCE, cervo.s + ALCANCE_BICHOS)) {
+            if (bicho.tipo !== 'bicho') continue;
+            bicho.correndo ||= bicho.s - cervo.s <= bicho.gatilho;
+            if (bicho.correndo) bicho.lateral += bicho.sentido * bicho.velocidade * dt;
+        }
+    }
+
     function conferirBatida() {
         const batido = obstaculos.entre(cervo.s - ALCANCE, cervo.s + ALCANCE)
             .find(obstaculo => obstaculo.id !== ultimoBatido && encosta(cervo, obstaculo));
         if (!batido) return;
         ultimoBatido = batido.id;
         partida.batidas++;
+        partida.batido = batido;
         partida.distancia -= PERDA_NA_BATIDA;
         cervo.tonto = TEMPO_TONTO;
         cervo.velocidade *= VELOCIDADE_APOS_BATIDA;
