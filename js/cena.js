@@ -5,17 +5,18 @@ import {
     MeshLambertMaterial, PerspectiveCamera, Scene, WebGLRenderer,
 } from '../bibliotecas/three/three.module.js';
 import { criarCervoProvisorio } from './cervo-provisorio.js';
-import { VELOCIDADE_INICIAL, VELOCIDADE_MAXIMA } from './movimento.js';
 import { criarFabricaDeObstaculos } from './obstaculos-provisorios.js';
-import { criarOncaProvisoria } from './onca-provisoria.js';
+import { criarOncaProvisoria, rastroDaOnca } from './onca-provisoria.js';
 import { MEIA_LARGURA, PASSO } from './pista.js';
+import { VELOCIDADE_INICIAL, visaoEm } from './ritmo.js';
 
 // O terreno vai bem além da névoa, também para trás: com a trilha virada e o ângulo aberto,
 // a borda dele fica mais perto da câmera. A névoa próxima faz os obstáculos surgirem ~3,4 s antes
-// no começo e ~1,6 s antes na velocidade máxima.
-const VISAO = 512;                       // até onde a pista é desenhada
-const NEVOA = [65, 150];                 // começo e fim
-const VISAO_OBSTACULOS = NEVOA[1] + 40;  // surgem já escondidos pela névoa
+// no começo e ~1,6 s em 1min30; depois ela se afasta, para nunca ser menos de 1,1 s (js/ritmo.js).
+const VISAO = 512;                       // até onde a pista é desenhada, no mínimo
+const ALEM_DA_NEVOA = 200;               // e sempre isto a mais que a névoa
+const COMECO_DA_NEVOA = 0.43;            // parte da distância em que ela começa
+const FOLGA_OBSTACULOS = 40;             // surgem já escondidos pela névoa
 const ATRAS_OBSTACULOS = 12;             // logo atrás da câmera
 const PASSOS_POR_PEDACO = 32;
 const PEDACO = PASSOS_POR_PEDACO * PASSO;
@@ -28,7 +29,8 @@ const CAMERA_ATRAS = 6;
 const CAMERA_ALTURA = 4;                 // mais baixa, os chifres tapam as pedras à frente
 const ANGULO = 68;                       // graus, na vertical
 const ANGULO_EM_PE = 85;                 // o máximo em tela em pé, antes da velocidade
-const ANGULO_VELOCIDADE = 12;            // a mais, na velocidade máxima
+const ANGULO_VELOCIDADE = 0.24;          // a mais, por m/s ganho desde a largada
+const ANGULO_GANHO_MAXIMO = 18;
 const RECUO_DA_ONCA = 2.2;               // metros a mais para trás, com a onça na tela
 const SUAVIZAR_ANGULO = 0.06;            // parte do caminho andada por quadro
 
@@ -37,7 +39,7 @@ const SUAVIZAR_ANGULO = 0.06;            // parte do caminho andada por quadro
 const BORDA = MEIA_LARGURA + 0.6;
 const PERTO = 12;
 const COLINA = 200;                      // onde a colina para de subir
-const LONGE = 420;
+const LONGE = 900;
 const COLUNAS = [-LONGE, -COLINA, -80, -35, -PERTO, -BORDA, -MEIA_LARGURA, MEIA_LARGURA, BORDA, PERTO, 35, 80, COLINA, LONGE];
 
 const cor = hexadecimal => new Color(hexadecimal);
@@ -100,7 +102,7 @@ export function criarCena(canvas) {
     const renderizador = new WebGLRenderer({ canvas, antialias: true });
     const cena = new Scene();
     cena.background = cor(CEU);
-    cena.fog = new Fog(CEU, ...NEVOA);
+    cena.fog = new Fog(CEU);             // as distâncias mudam a cada quadro
     cena.add(new HemisphereLight(0xe8f7ff, 0x6b8f4a, 2.2));
     const sol = new DirectionalLight(0xfff2d0, 2);
     sol.position.set(0.5, 1, 0.4);
@@ -134,8 +136,14 @@ export function criarCena(canvas) {
         oncaDesenhada.esconder();
     }
 
-    function atualizarObstaculos(s) {
-        const visiveis = obstaculos.entre(s - ATRAS_OBSTACULOS, s + VISAO_OBSTACULOS);
+    function atualizarNevoa(visao) {
+        cena.fog.near = visao * COMECO_DA_NEVOA;
+        cena.fog.far = visao;
+        camera.far = Math.max(600, visao + ALEM_DA_NEVOA);       // vale no updateProjectionMatrix da câmera
+    }
+
+    function atualizarObstaculos(s, visao) {
+        const visiveis = obstaculos.entre(s - ATRAS_OBSTACULOS, s + visao + FOLGA_OBSTACULOS);
         const ids = new Set(visiveis.map(({ id }) => id));
         for (const [id, grupo] of obstaculosDesenhados) {
             if (ids.has(id)) continue;
@@ -154,9 +162,9 @@ export function criarCena(canvas) {
         }
     }
 
-    function atualizarChao(s) {
+    function atualizarChao(s, visao) {
         const primeiro = Math.max(0, Math.floor((s - ATRAS) / PEDACO));
-        const ultimo = Math.floor((s + VISAO) / PEDACO);
+        const ultimo = Math.floor((s + Math.max(VISAO, visao + ALEM_DA_NEVOA)) / PEDACO);
         for (const [numero, malha] of pedacos) {
             if (numero >= primeiro) continue;
             cena.remove(malha);
@@ -185,8 +193,8 @@ export function criarCena(canvas) {
             frente.y + 1.2,
             frente.z + Math.sin(frente.rumo) * lateral * 0.7,
         );
-        const rapidez = (cervo.velocidade - VELOCIDADE_INICIAL) / (VELOCIDADE_MAXIMA - VELOCIDADE_INICIAL);
-        abertura += (Math.max(0, rapidez) * ANGULO_VELOCIDADE - abertura) * SUAVIZAR_ANGULO;
+        const ganho = Math.max(0, cervo.velocidade - VELOCIDADE_INICIAL) * ANGULO_VELOCIDADE;
+        abertura += (Math.min(ANGULO_GANHO_MAXIMO, ganho) - abertura) * SUAVIZAR_ANGULO;
         camera.fov = anguloBase + abertura;
         camera.updateProjectionMatrix();
     }
@@ -203,14 +211,16 @@ export function criarCena(canvas) {
 
     function desenhar({ cervo, distancia }, dt) {
         const chao = pista.ponto(cervo.s);
-        atualizarChao(cervo.s);
-        atualizarObstaculos(cervo.s);
+        const visao = visaoEm(cervo.s);
+        atualizarNevoa(visao);
+        atualizarChao(cervo.s, visao);
+        atualizarObstaculos(cervo.s, visao);
         cervoDesenhado.atualizar(cervo, chao);
         oncaDesenhada.atualizar(cervo, distancia, pista, obstaculos, dt);
         atualizarCamera(cervo, chao);
         renderizador.render(cena, camera);
         pista.descartarAntesDe(cervo.s - ATRAS - PEDACO);
-        obstaculos.descartarAntesDe(cervo.s - ATRAS_OBSTACULOS);
+        obstaculos.descartarAntesDe(cervo.s - Math.max(ATRAS_OBSTACULOS, rastroDaOnca(cervo.s)));
     }
 
     return { ajustarTamanho, comecar, desenhar, renderizador };

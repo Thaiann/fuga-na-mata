@@ -1,4 +1,4 @@
-// O que aparece por cima do desenho: tempo, recorde, medidor da onça e aviso de captura.
+// O que aparece por cima do desenho: tempo, velocidade, recorde, medidor da onça e aviso de captura.
 
 import { DISTANCIA_INICIAL, PERDA_NA_BATIDA } from './partida.js';
 
@@ -9,7 +9,7 @@ export function formatarTempo(segundos) {
 
 export function criarPlacar(raiz, aoRecomecar) {
     const buscar = seletor => raiz.querySelector(seletor);
-    const [tempo, medidor, barra, metros] = ['#tempo', '#medidor', '#barra', '#metros'].map(buscar);
+    const [tempo, velocidade, medidor, barra, metros] = ['#tempo', '#velocidade', '#medidor', '#barra', '#metros'].map(buscar);
     const [captura, tempoFinal] = ['#captura', '#tempo-final'].map(buscar);
     const [melhor, melhorFinal] = ['#recorde', '#recorde-final'].map(buscar);
     medidor.setAttribute('aria-valuemax', DISTANCIA_INICIAL);
@@ -23,6 +23,9 @@ export function criarPlacar(raiz, aoRecomecar) {
         atualizar(partida, recorde) {
             const relogio = formatarTempo(partida.tempo);
             if (mudou('tempo', relogio)) tempo.textContent = relogio;
+
+            const rapidez = Math.round(partida.cervo.velocidade);
+            if (mudou('velocidade', rapidez)) velocidade.textContent = `${rapidez} m/s`;
 
             if (mudou('recorde', recorde.melhor)) {
                 melhor.textContent = `Recorde ${formatarTempo(recorde.melhor)}`;

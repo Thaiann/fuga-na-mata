@@ -3,6 +3,7 @@
 import { criarObstaculos, ESPERA_DO_BICHO, maiorDesvio, MEIA_PASSAGEM, PRIMEIRA_FILEIRA, PRIMEIRO_BICHO } from '../js/obstaculos.js';
 import { criarPartida } from '../js/partida.js';
 import { criarPista, MEIA_LARGURA } from '../js/pista.js';
+import { distanciaAos, velocidadeDaTrilha, visaoEm } from '../js/ritmo.js';
 
 const QUADRO = 1 / 60;
 const CORPO = 0.5;                       // meia largura do cervo, com folga
@@ -24,16 +25,18 @@ function livres(itens) {
 }
 
 // Jogador simulado: vai ao trecho livre mais próximo das pedras e pula galhos, laguinhos e bichos.
-// Só olha a próxima fileira, e só depois de passar a anterior.
+// Só olha a próxima fileira, só depois de passar a anterior, e só até onde a névoa deixa ver.
 function jogar(semente, inicio, distancia) {
     const [pista, obstaculos] = [criarPista(semente), criarObstaculos(semente)];
     const partida = criarPartida(pista, obstaculos);
     const { cervo } = partida;
     Object.assign(cervo, { s: inicio, lateral: semente % 2 ? 4.5 : -4.5 });
-    obstaculos.entre(0, inicio + 60);
-    obstaculos.descartarAntesDe(inicio + 60);        // não começa em cima de um obstáculo
+    const livre = inicio + velocidadeDaTrilha(inicio) * 0.7;         // não começa em cima de um obstáculo
+    obstaculos.entre(0, livre);
+    obstaculos.descartarAntesDe(livre);
+    cervo.velocidade = inicio > 20 ? velocidadeDaTrilha(inicio) : 0;
     while (cervo.s < inicio + distancia && !partida.capturado && !partida.batidas) {
-        const aFrente = obstaculos.entre(cervo.s - 2, cervo.s + 200);
+        const aFrente = obstaculos.entre(cervo.s - 2, cervo.s + visaoEm(cervo.s) * 0.85);       // no fim da névoa, quase não aparece
         const proxima = aFrente.filter(({ s }) => s === aFrente[0]?.s);
         const trechos = livres(proxima.filter(({ tipo }) => tipo === 'pedra'));
         const alvo = trechos.map(([de, ate]) => {
@@ -88,7 +91,7 @@ export default function registrar({ teste, igual }) {
             for (const bicho of criarObstaculos(semente).entre(0, 10000).filter(({ tipo }) => tipo === 'bicho')) {
                 quantos++;
                 const certo = bicho.s >= PRIMEIRO_BICHO && bicho.lateral === -bicho.sentido * ESPERA_DO_BICHO
-                    && bicho.altura < 1 && bicho.gatilho > 0 && bicho.gatilho < 215;
+                    && bicho.altura < 1 && bicho.gatilho > 0 && bicho.gatilho < velocidadeDaTrilha(bicho.s) * 2.2;
                 if (!certo) throw new Error(JSON.stringify(bicho));
             }
         }
@@ -127,12 +130,14 @@ export default function registrar({ teste, igual }) {
         igual(tempos[50] <= 30, true, `mediana de ${tempos[50]} s:`);
     });
 
-    teste('obstáculos: em 40 pistas dá para passar sem bater, do começo e na velocidade máxima', () => {
+    teste('obstáculos: em 40 pistas dá para passar sem bater, do começo aos 5 minutos', () => {
         for (let semente = 0; semente < 40; semente++) {
-            for (const inicio of [20, 12000]) {
-                const { batidas, cervo } = jogar(semente * 104729 + semente % 2, inicio, 4000);
+            for (const segundos of [0, 30, 60, 90, 120, 150, 180, 210, 240, 270]) {
+                const inicio = distanciaAos(segundos);
+                const distancia = distanciaAos(segundos + 30) - inicio;
+                const { batidas, cervo } = jogar(semente * 104729 + semente % 2, inicio, distancia);
                 // Não chegar ao fim (capturado no mato, por exemplo) também é falha.
-                if (batidas || cervo.s < inicio + 4000) {
+                if (batidas || cervo.s < inicio + distancia) {
                     throw new Error(`semente ${semente * 104729 + semente % 2}, ${batidas} batidas, parou em ${cervo.s} m, a ${cervo.lateral} do centro`);
                 }
             }

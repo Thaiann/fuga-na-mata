@@ -1,10 +1,10 @@
 // Testes escritos pelo subagente testador na etapa 3C: bicho sempre evitável, e a onça ao lado das pedras.
 
-import { velocidadeDaTrilha } from '../js/movimento.js';
 import { criarObstaculos } from '../js/obstaculos.js';
 import { saltoDaOnca } from '../js/onca-provisoria.js';
 import { criarPartida, encosta } from '../js/partida.js';
 import { criarPista } from '../js/pista.js';
+import { distanciaAos, velocidadeDaTrilha } from '../js/ritmo.js';
 
 const QUADROS = [1 / 60, 1 / 30, 1 / 144, 0.05, 0.1];    // irregulares
 const REACAO = 0.25;
@@ -49,7 +49,7 @@ export default function registrar({ teste, igual }) {
         let distraidos = 0;
         for (let semente = 0; semente < 8; semente++) {
             const pista = criarPista(semente * 15485863);
-            const lista = criarObstaculos(semente * 15485863).entre(0, 13000);
+            const lista = criarObstaculos(semente * 15485863).entre(0, distanciaAos(240));
             const fileiras = [...Map.groupBy(lista, ({ s }) => s).values()];
             for (let i = 1; i < fileiras.length; i++) {
                 const [de, [bicho]] = [fileiras[i - 1], fileiras[i]];

@@ -1,9 +1,9 @@
 // Testes do recorde salvo no navegador, com uma gaveta de mentira no lugar do localStorage.
 
-import { criarRecorde } from '../js/recorde.js';
+import { CHAVE, criarRecorde } from '../js/recorde.js';
 
-function criarGaveta(inicial) {
-    const itens = new Map(inicial === undefined ? [] : [['fuga-na-mata:recorde', inicial]]);
+function criarGaveta(inicial, chave = CHAVE) {
+    const itens = new Map(inicial === undefined ? [] : [[chave, inicial]]);
     return { getItem: chave => itens.get(chave) ?? null, setItem: (chave, valor) => itens.set(chave, valor) };
 }
 
@@ -24,6 +24,10 @@ export default function registrar({ teste, igual }) {
         for (const valor of ['', 'abc', '-5', 'NaN', 'Infinity', '1e400', '12.5', '{}']) {
             igual(criarRecorde(() => criarGaveta(valor)).melhor, 0, `"${valor}":`);
         }
+    });
+
+    teste('recorde: o da dificuldade antiga não conta mais', () => {
+        igual(criarRecorde(() => criarGaveta('247', 'fuga-na-mata:recorde')).melhor, 0);
     });
 
     teste('recorde: com o armazenamento bloqueado, o jogo segue e o recorde vale na página', () => {

@@ -1,15 +1,15 @@
 // Testes escritos pelo subagente testador na etapa 3B: passagem em velocidades intermediárias,
 // saindo de um laguinho pulado ou de uma batida, e fileiras sem sobreposição.
 
-import { velocidadeDaTrilha } from '../js/movimento.js';
 import { criarObstaculos } from '../js/obstaculos.js';
 import { criarPartida, encosta } from '../js/partida.js';
 import { criarPista, MEIA_LARGURA } from '../js/pista.js';
+import { distanciaAos, velocidadeDaTrilha } from '../js/ritmo.js';
 
 const QUADROS = [1 / 60, 1 / 30, 1 / 144, 0.05];         // irregulares
 const REACAO = 0.25;
 const MATO_MAXIMO = 0.8;                 // segundos: "pisar no mato por um instante"
-const TRECHOS = [[100, 700], [1500, 2100], [3500, 4100], [6000, 6600], [12000, 12600]];
+const TRECHOS = [[100, 700], [1500, 2100], [3500, 4100], [6000, 6600], ...[150, 240].map(t => [distanciaAos(t), distanciaAos(t + 7)])];
 
 const agrupar = lista => [...Map.groupBy(lista, ({ s }) => s).values()];
 
@@ -50,11 +50,11 @@ function tentar(pista, estado, fileira, alvo, pulaLaguinho) {
 }
 
 export default function registrar({ teste, igual }) {
-    teste('testador: do começo ao máximo, depois de galho, laguinho, pedra ou batida, dá para passar a próxima fileira', () => {
+    teste('testador: do começo aos 4 minutos, depois de galho, laguinho, pedra ou batida, dá para passar a próxima fileira', () => {
         const casos = { galho: 0, laguinho: 0, pedra: 0, batida: 0 };
         for (let semente = 0; semente < 8; semente++) {
             const pista = criarPista(semente * 15485863);
-            const fileiras = agrupar(criarObstaculos(semente * 15485863).entre(0, 13000));
+            const fileiras = agrupar(criarObstaculos(semente * 15485863).entre(0, distanciaAos(250)));
             for (let i = 0; i + 1 < fileiras.length; i++) {
                 const [de, ate] = [fileiras[i], fileiras[i + 1]];
                 const pedras = ate.filter(({ tipo }) => tipo === 'pedra');

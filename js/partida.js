@@ -1,6 +1,7 @@
 // Regras da partida: tempo, batidas, distância da onça e captura. Só lógica, sem desenho.
 
 import { avancar, criarCervo, DT_MAXIMO, SUBPASSO } from './movimento.js';
+import { velocidadeDaTrilha } from './ritmo.js';
 
 export const DISTANCIA_INICIAL = 30;     // metros entre a onça e o cervo; também é o máximo
 export const PERDA_NA_BATIDA = 12;       // três batidas próximas zeram a distância
@@ -16,7 +17,8 @@ const TEMPO_RECUPERACAO = 90;            // rapidez com que uma vira a outra
 const MEIA_LARGURA_CERVO = 0.35;
 const MEIO_COMPRIMENTO_CERVO = 0.5;
 const ALCANCE = 4;                       // só olha obstáculos até esta distância
-const ALCANCE_BICHOS = 220;              // o bicho pode sair do mato a até ~210 m do cervo
+const PASSO_MAXIMO = 1;                  // metros: menor que a zona de batida do galho (1,7 m)
+const SEGUNDOS_DOS_BICHOS = 2.4;         // o bicho sai do mato até ~2,2 s antes de o cervo chegar
 const ALTURA_NO_CHAO = 0.05;             // o laguinho só pega quem está no chão
 
 export const recuperacao = tempo =>
@@ -46,9 +48,9 @@ export function criarPartida(pista, obstaculos) {
             avancar(cervo, pista, comandos, 0);      // só guarda o pedido de pulo
             return;
         }
-        // Passos curtos: na velocidade máxima, nenhum obstáculo é atravessado entre dois quadros.
+        // Passos curtos, no tempo e na distância: nenhum obstáculo é atravessado, em velocidade nenhuma.
         const total = Math.min(dt, DT_MAXIMO);
-        const vezes = Math.ceil(total / SUBPASSO);
+        const vezes = Math.ceil(Math.max(total / SUBPASSO, velocidadeDaTrilha(cervo.s) * total / PASSO_MAXIMO));
         for (let i = 0; i < vezes && !partida.capturado; i++) {
             passo({ ...comandos, pular: comandos.pular && i === 0 }, total / vezes);
         }
@@ -70,7 +72,8 @@ export function criarPartida(pista, obstaculos) {
 
     // Depois que sai do mato, o bicho segue para o outro lado, mesmo se o cervo demorar; para quando fica para trás.
     function moverBichos(dt) {
-        for (const bicho of obstaculos.entre(cervo.s - ALCANCE, cervo.s + ALCANCE_BICHOS)) {
+        const alcance = velocidadeDaTrilha(cervo.s) * SEGUNDOS_DOS_BICHOS;
+        for (const bicho of obstaculos.entre(cervo.s - ALCANCE, cervo.s + alcance)) {
             if (bicho.tipo !== 'bicho') continue;
             bicho.correndo ||= bicho.s - cervo.s <= bicho.gatilho;
             if (bicho.correndo) bicho.lateral += bicho.sentido * bicho.velocidade * dt;

@@ -62,13 +62,29 @@ Números provisórios: o usuário jogou, achou que melhorou e decidiu acertar o 
 
 - **O bicho cruza sozinho na fileira e é baixo:** pular sempre resolve, e dá para desviar por trás. Porquê: ele se mexe, então a passagem não pode depender de onde ele está.
 - **Ele sai do mato quando o cervo chega a uma distância calculada pela velocidade do trecho,** para os dois se encontrarem dentro da trilha. Porquê: cruzar longe do cervo não seria obstáculo.
-- **Velocidade de 44 a 95 m/s, com ~76 em 1 minuto e ~91 em 2, e menos tempo para reagir:** obstáculo visível ~1,6 s antes na velocidade máxima (eram ~2,2) e fileiras a cada ~1,2 s (eram ~1,5). Porquê: para o usuário, o tempo de reação curto é o que traz a dificuldade; a rodada 1 de ajuste (36 a 78 m/s, com visão e espaço crescendo junto) não bastou.
+- **Velocidade de 44 a 95 m/s, com ~76 em 1 minuto e ~91 em 2 (sem teto desde a 3D, abaixo), e menos tempo para reagir:** obstáculo visível ~1,6 s antes na velocidade máxima (eram ~2,2) e fileiras a cada ~1,2 s (eram ~1,5). Porquê: para o usuário, o tempo de reação curto é o que traz a dificuldade; a rodada 1 de ajuste (36 a 78 m/s, com visão e espaço crescendo junto) não bastou.
 - **O limite do aperto é a passagem:** mais curto que isso, começam a surgir fileiras sem saída para quem já corre para o lado errado (medido em milhares de saídas simuladas). No nível atual, 4 de 11.868 (0,03%) ficam sem saída limpa, todas com o cervo a toda para o lado e 250 ms de reação.
 - **Bichos só depois de 1.000 m (~20 s).** Porquê: o jogador aprende primeiro os obstáculos parados.
 - **O coelho é maior que o real.** Porquê: no tamanho certo, não dava para vê-lo a tempo.
-- **A onça aparece com 18 m ou menos no medidor, logo atrás e ao lado do cervo; a câmera recua um pouco.** Porquê: uma batida já mostra o perigo, sem esconder o cervo nem a trilha.
+- **A onça aparece com 18 m ou menos no medidor (22 desde a 3D), logo atrás e ao lado do cervo; a câmera recua um pouco.** Porquê: uma batida já mostra o perigo, sem esconder o cervo nem a trilha.
 - **O desenho da onça salta os obstáculos.** Porquê: só a distância decide a captura; ela não pode atravessar pedra na tela.
 - **Recorde em segundos inteiros,** como no placar. Porquê: "novo recorde" com o mesmo tempo na tela confundiria.
 - **Modo `?gravar`:** o jogo resume cada partida em números, que o usuário copia; nada é enviado. Porquê: ajustar a dificuldade pelo que acontece nas partidas dele, e não por palpite.
 - **Partida com `?semente=` não vale recorde.** Porquê: a pista repetida dá para decorar.
 - **Sem armazenamento no navegador, o recorde vale só até fechar a página.** Porquê: o jogo não pode parar por isso.
+
+## Dificuldade pelos dados das partidas (etapa 3D, 22/12/2026)
+
+Substitui os números de velocidade e de visão da 3C. Números no topo de `js/ritmo.js`, `js/pista.js`, `js/obstaculos.js` e `js/onca-provisoria.js` (a onça).
+
+- **A velocidade cresce de forma exponencial no tempo e nunca estabiliza:** ~73 m/s em 1 minuto, ~94 em 1min30, ~121 em 2, ~201 em 3. Porquê: o usuário quer partidas rápidas, com o aperto dos 3 minutos já em 1min30; antes, a velocidade quase parava de subir depois disso. No código ela sobe em linha reta com a distância, que dá o mesmo resultado e deixa o sorteio saber a velocidade de cada trecho.
+- **A força da curva não muda.** Porquê: as partidas gravadas mostraram a curva em boa parte das batidas, e para o usuário é dela que vem a dificuldade boa. A proposta de suavizá-la foi recusada.
+- **As retas encurtam conforme a corrida avança.** Porquê: mais tempo em curva, que é o que exige reflexo.
+- **Acima de 95 m/s, curvas e morros esticam junto com a velocidade, e o morro não fica mais alto.** Porquê: sem isso, a curva passaria tão rápido que não chegaria a puxar o cervo; e um morro mais alto esconderia os obstáculos até a última hora.
+- **A névoa se afasta: o fim dela fica sempre a pelo menos 1,1 s** (o obstáculo só fica nítido um pouco depois). Porquê: com os 150 m fixos, perto dos 3 minutos até um jogador perfeito batia.
+- **No alto do morro, o obstáculo pode aparecer mais tarde que isso.** Porquê: já era assim na 3C; o pior galho medido aparece ~0,5 s antes, e ainda dá para escapar.
+- **O intervalo entre fileiras cai pouco (de ~1,5 s para ~1,2 s).** Porquê: menos que isso deixa fileiras sem saída.
+- **A onça aparece com 22 m ou menos no medidor (eram 18).** Porquê: sumia ~1,5 s depois da primeira batida; agora fica de 5 a 8 s (mais, se a primeira batida vier depois de 1min30).
+- **O salto da onça é medido em segundos (~0,4 s; mais, com o cervo lento depois da batida).** Porquê: medido em metros, virava um tranco em alta velocidade.
+- **O recorde recomeçou do zero.** Porquê: o antigo era de um jogo mais fácil. Ele fica guardado com outro nome no navegador, sem uso.
+- **A velocidade do cervo aparece no placar, em m/s.** Porquê: pedido do usuário, para acompanhar o crescimento.

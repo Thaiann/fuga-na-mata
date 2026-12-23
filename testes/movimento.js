@@ -1,9 +1,10 @@
 // Testes do movimento do cervo.
 
 import {
-    avancar, criarCervo, FATOR_FORA, INICIO, LIMITE_LATERAL, puxaoDaCurva, VELOCIDADE_LATERAL, VELOCIDADE_INICIAL, velocidadeDaTrilha,
+    avancar, criarCervo, FATOR_FORA, LIMITE_LATERAL, puxaoDaCurva, VELOCIDADE_LATERAL,
 } from '../js/movimento.js';
 import { criarPista, MEIA_LARGURA } from '../js/pista.js';
+import { INICIO, VELOCIDADE_INICIAL, velocidadeDaTrilha } from '../js/ritmo.js';
 
 const reta = (curva = 0) => ({ ponto: () => ({ curva }) });
 const QUADRO = 1 / 60;

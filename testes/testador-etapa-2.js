@@ -1,7 +1,8 @@
 // Testes escritos pelo subagente testador na etapa 2: casos-limite da pista e do movimento.
 
-import { avancar, criarCervo, LIMITE_LATERAL, velocidadeDaTrilha } from '../js/movimento.js';
+import { avancar, criarCervo, LIMITE_LATERAL } from '../js/movimento.js';
 import { criarPista, INCLINACAO_MAXIMA, MEIA_LARGURA, RAIO_MINIMO, RUMO_MAXIMO } from '../js/pista.js';
+import { velocidadeDaTrilha } from '../js/ritmo.js';
 
 const SEMENTES = [0, 1, 2 ** 31, 2 ** 32 - 1, 4225124878, 3894350619];
 const QUADRO = 1 / 60;

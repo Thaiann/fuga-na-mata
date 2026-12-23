@@ -1,17 +1,14 @@
 // Movimento do cervo na pista: corrida, desvio, puxão da curva e pulo. Só lógica, sem desenho.
 
 import { MEIA_LARGURA } from './pista.js';
+import { INICIO, velocidadeDaTrilha } from './ritmo.js';
 
-export const INICIO = 20;                // o cervo larga um pouco à frente do começo da pista
-export const VELOCIDADE_INICIAL = 44;    // m/s
-export const VELOCIDADE_MAXIMA = 95;
 export const FATOR_FORA = 0.5;           // parte da velocidade que sobra fora da trilha
 export const VELOCIDADE_LATERAL = 12;
 export const LIMITE_LATERAL = 10;        // o mato fechado não deixa passar daqui
 // A curva nunca puxa mais que esta parte da velocidade lateral: sempre dá para vencer a curva.
 export const PUXAO_MAXIMO = 0.4;
 
-const DISTANCIA_ACELERAR = 3580;         // com este número, chega a ~76 m/s em 1 minuto e a ~91 em 2
 const ACELERACAO = 15;
 const FREADA = 35;                       // ao entrar no mato
 const FORCA_CURVA = 0.3;
@@ -22,10 +19,6 @@ const IMPULSO_PULO = 10.5;               // ~1,8 m de altura e 0,7 s no ar
 const MEMORIA_PULO = 0.12;               // o pulo pedido pouco antes de pousar ainda vale
 export const SUBPASSO = 1 / 120;
 export const DT_MAXIMO = 0.1;            // aba parada não vira um salto na pista
-
-// Velocidade que o cervo busca na trilha: quanto mais longe chegou, mais rápido corre.
-export const velocidadeDaTrilha = s =>
-    VELOCIDADE_MAXIMA - (VELOCIDADE_MAXIMA - VELOCIDADE_INICIAL) * Math.exp(-Math.max(0, s - INICIO) / DISTANCIA_ACELERAR);
 
 export function criarCervo() {
     return {

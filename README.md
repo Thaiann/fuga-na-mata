@@ -2,7 +2,7 @@
 
 Jogo de corrida em 3D para navegador, inspirado no estilo do clássico Top Gear, do Super Nintendo. Você controla um cervo que foge de uma onça por uma trilha na floresta, desviando de obstáculos e pulando. O objetivo é fugir pelo maior tempo possível.
 
-**Situação:** em construção. Já dá para jogar do início à captura, com formas simples: a trilha é sorteada a cada partida, a velocidade só aumenta, e há galhos, laguinhos, pedras e coelhos que cruzam a trilha. Cada batida deixa o cervo tonto e aproxima a onça, que aparece logo atrás dele; quando ela chega, a partida acaba. O melhor tempo fica salvo no navegador. O ajuste fino da dificuldade vem a seguir, e a arte final depois.
+**Situação:** em construção. Já dá para jogar do início à captura, com formas simples: a trilha é sorteada a cada partida, a velocidade cresce sem parar, e há galhos, laguinhos, pedras e coelhos que cruzam a trilha. Cada batida deixa o cervo tonto e aproxima a onça, que aparece logo atrás dele; quando ela chega, a partida acaba. O melhor tempo fica salvo no navegador. O placar mostra o tempo, a velocidade e a distância da onça. A seguir vêm os três corações do cervo, e a arte final depois.
 
 **Teclas:** setas para os lados desviam; espaço ou seta para cima pula; Enter joga de novo depois da captura.
 

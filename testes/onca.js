@@ -1,9 +1,10 @@
 // Testes da onça na tela: aparece e some conforme a distância e salta os obstáculos.
 
 import { criarOncaProvisoria, DISTANCIA_VISIVEL, lugarDaOnca, saltoDaOnca } from '../js/onca-provisoria.js';
-import { DISTANCIA_INICIAL, PERDA_NA_BATIDA } from '../js/partida.js';
+import { criarPartida, DISTANCIA_INICIAL, PERDA_NA_BATIDA } from '../js/partida.js';
 import { criarCervo } from '../js/movimento.js';
 import { criarPista } from '../js/pista.js';
+import { distanciaAos, velocidadeDaTrilha } from '../js/ritmo.js';
 
 const semObstaculos = { entre: () => [] };
 
@@ -16,10 +17,27 @@ export default function registrar({ teste, igual }) {
             for (let i = 0; i < segundos * 60; i++) onca.atualizar(cervo, distancia, pista, semObstaculos, 1 / 60);
             return onca.grupo.visible;
         };
-        igual([passar(30, 1), passar(18, 1), passar(0, 1), passar(19, 3)], [false, true, true, false]);
+        igual([passar(30, 1), passar(18, 1), passar(0, 1), passar(23, 3)], [false, true, true, false]);
         passar(5, 1);
         onca.esconder();
         igual([onca.grupo.visible, onca.presenca()], [false, 0], 'partida nova:');
+    });
+
+    teste('onça: depois da primeira batida, até 1min30, fica à vista de 4,5 a 8,2 s', () => {
+        const reta = { ponto: () => ({ curva: 0 }) };
+        for (const segundos of [0, 60, 90]) {
+            const s = distanciaAos(segundos);
+            const galho = { id: 1, s: s + 30, tipo: 'galho', lateral: 0, meiaLargura: 5, meioComprimento: 0.35, altura: 0.7 };
+            const partida = criarPartida(reta, { entre: () => [galho] });
+            Object.assign(partida.cervo, { s, velocidade: velocidadeDaTrilha(s) });
+            partida.tempo = segundos;
+            let visivel = 0;
+            while (partida.tempo < segundos + 15) {
+                partida.avancar({ direcao: 0, pular: false }, 1 / 60);
+                if (partida.distancia <= DISTANCIA_VISIVEL) visivel += 1 / 60;
+            }
+            igual(visivel > 4.5 && visivel < 8.2, true, `batida aos ${segundos} s, ${visivel} s:`);
+        }
     });
 
     teste('onça: na captura, pousa mesmo com um obstáculo por perto', () => {

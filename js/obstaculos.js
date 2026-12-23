@@ -5,8 +5,9 @@
 // Exceção rara: quem chega à borda antes de reagir pode ter de pisar no mato (docs/decisoes.md).
 // O bicho que cruza vem sozinho na fileira e é baixo: pular sempre resolve.
 
-import { PUXAO_MAXIMO, VELOCIDADE_LATERAL, velocidadeDaTrilha } from './movimento.js';
+import { PUXAO_MAXIMO, VELOCIDADE_LATERAL } from './movimento.js';
 import { criarSorteio, MEIA_LARGURA } from './pista.js';
+import { apertoEm, velocidadeDaTrilha } from './ritmo.js';
 
 export const PRIMEIRA_FILEIRA = 150;
 export const MEIA_PASSAGEM = 1.6;        // toda fileira de pedras e laguinhos deixa 3,2 m livres
@@ -33,7 +34,7 @@ const CHANCE_LAGUINHO = 0.2;             // onde ele cabe; no resto, pedra: pula
 // ganha o tempo de reagir e chegar lá de qualquer ponto da trilha, contra a curva mais forte.
 const INTERVALO_MINIMO = 0.8;
 const INTERVALO_EXTRA = 0.4;             // a mais no começo; some aos poucos
-const DISTANCIA_APERTO = 3600;
+const INTERVALO_SORTEADO = [0.35, 0.1];  // até quanto o sorteio soma, no começo e no aperto total
 const FOLGA_DO_PULO = 0.35;              // depois do galho ou do bicho, o cervo ainda está pousando
 const TEMPO_DE_REAGIR = 0.65;
 const TRAVESSIA = VELOCIDADE_LATERAL * (1 - PUXAO_MAXIMO);       // m/s de lado, contra a curva
@@ -110,7 +111,7 @@ export function criarObstaculos(semente) {
 
     function sortearFileira() {
         fileira = [];
-        const aperto = 1 - Math.exp(-proxima / DISTANCIA_APERTO);     // 0 no começo, tende a 1
+        const aperto = apertoEm(proxima);
         const sorte = sortear(0, 1);
         const galho = sorte < CHANCE_GALHO;
         const bicho = !galho && proxima >= PRIMEIRO_BICHO && sorte < CHANCE_GALHO + CHANCE_BICHO;
@@ -135,7 +136,8 @@ export function criarObstaculos(semente) {
         for (const obstaculo of fileira) lista.push({ id: proximoId++, s: proxima, ...obstaculo });
 
         folga = galho || bicho ? FOLGA_DO_PULO : 0;
-        intervalo = INTERVALO_MINIMO + INTERVALO_EXTRA * (1 - aperto) + sortear(0, 0.35) + folga;
+        const sorteado = INTERVALO_SORTEADO[0] + (INTERVALO_SORTEADO[1] - INTERVALO_SORTEADO[0]) * aperto;
+        intervalo = INTERVALO_MINIMO + INTERVALO_EXTRA * (1 - aperto) + sortear(0, sorteado) + folga;
         // A velocidade é a de quem chega à próxima fileira, que é a maior do trecho.
         const estimada = proxima + velocidadeDaTrilha(proxima) * intervalo;
         proxima += velocidadeDaTrilha(estimada) * intervalo;

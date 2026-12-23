@@ -1,9 +1,10 @@
 // Testes escritos pelo subagente testador na etapa 3A: passagem no pior caso e partidas longas.
 
-import { VELOCIDADE_LATERAL, VELOCIDADE_MAXIMA, velocidadeDaTrilha } from '../js/movimento.js';
+import { VELOCIDADE_LATERAL } from '../js/movimento.js';
 import { criarObstaculos } from '../js/obstaculos.js';
 import { criarPartida, DISTANCIA_INICIAL } from '../js/partida.js';
 import { criarPista } from '../js/pista.js';
+import { distanciaAos, velocidadeDaTrilha } from '../js/ritmo.js';
 
 const QUADRO = 1 / 60;
 const REACAO = 0.25;
@@ -31,13 +32,16 @@ function escapa(pista, de, ate, lateral, velocidadeLateral, alvo, pulaLaguinho) 
 }
 
 export default function registrar({ teste, igual }) {
-    teste('testador: de qualquer ponto da trilha, com reação de 250 ms, dá para escapar das pedras na velocidade máxima', () => {
+    teste('testador: de qualquer ponto da trilha, com reação de 250 ms, dá para escapar das pedras aos 90 s e aos 4 minutos', () => {
         for (let semente = 0; semente < 10; semente++) {
             const pista = criarPista(semente * 104729);
-            const porDistancia = Map.groupBy(criarObstaculos(semente * 104729).entre(12000, 13500), ({ s }) => s);
-            const fileiras = [...porDistancia.values()];
-            for (let i = 0; i + 1 < fileiras.length; i++) {
-                const [de, ate] = [fileiras[i], fileiras[i + 1]];
+            const obstaculos = criarObstaculos(semente * 104729);
+            const pares = [90, 240].flatMap(segundos => {
+                const trecho = obstaculos.entre(distanciaAos(segundos), distanciaAos(segundos + 15));
+                const fileiras = [...Map.groupBy(trecho, ({ s }) => s).values()];
+                return fileiras.slice(1).map((fileira, i) => [fileiras[i], fileira]);
+            });
+            for (const [de, ate] of pares) {
                 const pedras = ate.filter(({ tipo }) => tipo === 'pedra');
                 if (!pedras.length) continue;
                 for (let lateral = -5; lateral <= 5; lateral++) {
@@ -66,7 +70,7 @@ export default function registrar({ teste, igual }) {
             for (let i = 0; cervo.s < 50000; i++) {
                 const antes = cervo.s;
                 partida.avancar({ direcao: Math.sin(i / 50) > 0 ? 1 : -1, pular: i % 30 === 0 }, quadros[i % quadros.length]);
-                const certo = cervo.s >= antes && cervo.s - antes < VELOCIDADE_MAXIMA * 0.1 + 0.1 && cervo.altura >= 0
+                const certo = cervo.s >= antes && cervo.s - antes < velocidadeDaTrilha(cervo.s) * 0.1 + 0.1 && cervo.altura >= 0
                     && Number.isFinite(cervo.lateral) && partida.distancia >= 0 && partida.distancia <= DISTANCIA_INICIAL;
                 if (!certo) throw new Error(`semente ${semente}, quadro ${i}: ${JSON.stringify(partida)}`);
                 partida.distancia = DISTANCIA_INICIAL;       // sem captura, para a corrida seguir

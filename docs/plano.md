@@ -9,7 +9,7 @@ O que o usuário já pediu:
 - **Abertura:** os dois começam parados, um ao lado do outro. O cervo percebe a onça, se assusta e dispara; a onça corre atrás. Tom de comédia.
 - **Controles:** setas para esquerda e direita, e um botão de pulo.
 - **Obstáculos na trilha:** galhos, laguinhos, animais cruzando e coisas do gênero, para desviar ou pular.
-- **Velocidade:** aumenta quanto mais o cervo corre, sem chegar a ficar impossível de controlar.
+- **Velocidade:** aumenta quanto mais o cervo corre, sem nunca estabilizar: as partidas são rápidas, e a dificuldade sempre vence no fim (mudou na etapa 3D).
 - **Batida:** o cervo fica tonto, com um efeito visual, e perde velocidade; a onça se aproxima.
 - **Objetivo:** fugir pelo maior tempo possível sem ser capturado.
 - **Cenário:** mato, árvores e outros animaizinhos aparecendo dos lados da trilha; céu limpo; variação de dia e noite, com a luminosidade mudando.
@@ -66,14 +66,22 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 3D: dificuldade pelos dados das partidas.** Analisar as partidas que o usuário gravou no modo `?gravar` e acertar velocidade, tempo de reação, curva e o tempo da onça na tela.
+- [x] **Etapa 3D: dificuldade pelos dados das partidas.** Entregou a velocidade que nunca estabiliza (~94 m/s em 1min30, ~121 em 2 min), mais curvas, a névoa que se afasta, a onça mais tempo na tela e a velocidade no placar. Pedido: analisar as partidas que o usuário gravou no modo `?gravar` e acertar velocidade, tempo de reação, curva e o tempo da onça na tela.
   - Ordem: analisar os dados antes de mudar qualquer número (a semente só refaz a pista com os números em que a partida foi jogada); mostrar o que causou as batidas; propor o ajuste; o usuário joga de novo.
-  - Pronto quando: a causa de cada batida gravada foi explicada; o usuário jogou e aprovou a velocidade e a dificuldade; toda pista sorteada nos testes tem passagem até na velocidade máxima; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Pronto quando: a causa de cada batida gravada foi explicada; o usuário jogou e aprovou a velocidade e a dificuldade; toda pista sorteada nos testes tem passagem até os 4 minutos de partida; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 rodadas de ajuste, e 3 tentativas para o mesmo erro.
   - Tamanho: P (trabalho) / P (uso do plano).
   - Testador: entra se o ajuste mudar o sorteio ou o movimento.
   - `/code-review`: não.
   - Prova visual: sim, se mudar algo na tela.
+- [ ] **Etapa 3E: vida do cervo.** Três corações na tela: o cervo tem só 3 chances de bater e continuar correndo (pedido do usuário).
+  - A decidir com o usuário no plano curto: se a partida acaba na 3ª batida (o último coração) ou na 4ª; se a distância da onça continua capturando ou se só os corações valem; o que o mato faz; se algum coração volta com o tempo.
+  - Pronto quando: os corações aparecem na tela, cada batida apaga um, e a partida acaba pela regra combinada; "jogar de novo" devolve os três; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / P (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
 - [ ] **Etapa 4: cervo e onça.** Modelos e animações criados em código.
   - Pronto quando: os dois têm modelo próprio e animação de correr, pular e ficar tonto.
   - Teto: no máximo 3 tentativas para o mesmo erro.

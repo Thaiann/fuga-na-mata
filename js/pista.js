@@ -2,7 +2,10 @@
 //
 // Medidas em metros e radianos. "s" é a distância percorrida pelo centro da trilha.
 // Rumo 0 aponta para -z; rumo positivo vira para a direita (+x).
+// Curvas e morros esticam com a velocidade, e as retas encurtam conforme a pista aperta (js/ritmo.js).
 // O rumo nunca passa de RUMO_MAXIMO: a pista sempre avança em -z e por isso nunca cruza a si mesma.
+
+import { apertoEm, escalaDaPista } from './ritmo.js';
 
 export const PASSO = 2;             // distância entre duas amostras do centro
 export const MEIA_LARGURA = 5;      // do centro até a borda da trilha
@@ -11,6 +14,8 @@ export const RUMO_MAXIMO = 0.9;     // ~52 graus
 export const INCLINACAO_MAXIMA = 0.2;
 
 const RETA_INICIAL = 90;
+const RETA = [20, 90];
+const RETA_NO_APERTO = 25;          // para onde a reta mais longa encolhe
 const RAMPA = 24;                   // trecho em que a curva entra e sai aos poucos
 const ALTURA_MAXIMA = 20;
 
@@ -44,7 +49,11 @@ export function criarPista(semente) {
     function sortearTrecho(inicio) {
         const curva = proximoEhCurva;
         proximoEhCurva = !proximoEhCurva;
-        if (!curva) return { inicio, fim: inicio + sortear(20, 90), pico: 0, rampa: 0 };
+        const escala = escalaDaPista(inicio);
+        if (!curva) {
+            const maior = misturar(RETA[1], RETA_NO_APERTO, apertoEm(inicio));
+            return { inicio, fim: inicio + sortear(RETA[0], maior) * escala, pico: 0, rampa: 0 };
+        }
 
         // Sorteia o rumo de chegada; a curva é a que leva até ele.
         let alvo = sortear(-RUMO_MAXIMO, RUMO_MAXIMO);
@@ -53,15 +62,18 @@ export function criarPista(semente) {
         }
         const giro = alvo - rumoPrevisto;
         rumoPrevisto = alvo;
-        const pico = Math.min(1 / sortear(RAIO_MINIMO, 170), Math.abs(giro) / RAMPA);
-        const comprimento = Math.abs(giro) / pico + RAMPA;
-        return { inicio, fim: inicio + comprimento, pico: Math.sign(giro) * pico, rampa: RAMPA };
+        const rampa = RAMPA * escala;
+        const pico = Math.min(1 / (sortear(RAIO_MINIMO, 170) * escala), Math.abs(giro) / rampa);
+        const comprimento = Math.abs(giro) / pico + rampa;
+        return { inicio, fim: inicio + comprimento, pico: Math.sign(giro) * pico, rampa };
     }
 
     function sortearMorro(inicio, de) {
-        const comprimento = sortear(70, 160);
+        // Estica só no comprimento: mais alto também, a crista esconderia os obstáculos por mais tempo.
+        const base = sortear(70, 160);
+        const comprimento = base * escalaDaPista(inicio);
         // O smoothstep tem inclinação máxima de 1,5 x a média.
-        const desnivel = INCLINACAO_MAXIMA * comprimento / 1.5;
+        const desnivel = INCLINACAO_MAXIMA * base / 1.5;
         const ate = sortear(Math.max(0, de - desnivel), Math.min(ALTURA_MAXIMA, de + desnivel));
         return { inicio, fim: inicio + comprimento, de, ate };
     }
