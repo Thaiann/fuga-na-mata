@@ -5,7 +5,7 @@ import { lugarNoChao } from '../js/cena.js';
 import { criarFloresta } from '../js/floresta.js';
 import { LIMITE_LATERAL } from '../js/movimento.js';
 import { criarPista, MEIA_LARGURA } from '../js/pista.js';
-import { velocidadeDaTrilha } from '../js/ritmo.js';
+import { distanciaAos, velocidadeDaTrilha, visaoEm } from '../js/ritmo.js';
 
 const VISAO = 150;
 
@@ -43,14 +43,29 @@ export default function registrar({ teste, igual }) {
     teste('floresta: nem em curva fechada uma planta alta tapa a trilha 1 segundo à frente', () => {
         let menor = Infinity;
         for (const semente of [1, 2, 3, 4, 5, 6]) correr(semente, 7000, (s, pista) => {
-            const [de, ate] = [pista.ponto(s - 11), pista.ponto(s + velocidadeDaTrilha(s))];
-            const [dx, dz] = [ate.x - de.x, ate.z - de.z];
-            for (const nome of ['arvore', 'moita']) for (const [x, z] of lugaresDe(floresta, nome)) {
-                const t = ((x - de.x) * dx + (z - de.z) * dz) / (dx * dx + dz * dz);
-                if (t > 0 && t < 1) menor = Math.min(menor, Math.hypot(de.x + dx * t - x, de.z + dz * t - z));
+            const altas = ['arvore', 'moita'].flatMap(nome => lugaresDe(floresta, nome));
+            for (const lado of [-4, 0, 4]) {         // do meio e das beiras da trilha
+                const [de, ate] = [pista.ponto(s - 11), pista.ponto(s + velocidadeDaTrilha(s))]
+                    .map(({ x, z, rumo }) => ({ x: x + Math.cos(rumo) * lado, z: z + Math.sin(rumo) * lado }));
+                const [dx, dz] = [ate.x - de.x, ate.z - de.z];
+                for (const [x, z] of altas) {
+                    const t = ((x - de.x) * dx + (z - de.z) * dz) / (dx * dx + dz * dz);
+                    if (t > 0 && t < 1) menor = Math.min(menor, Math.hypot(de.x + dx * t - x, de.z + dz * t - z));
+                }
             }
         });
         igual(menor > 3, true, `a mais próxima da linha de visão ficou a ${menor.toFixed(1)} m:`);
+    });
+
+    teste('floresta: até os 8 minutos, as plantas chegam além da névoa', () => {
+        const pista = criarPista(3);
+        floresta.limpar(pista);
+        for (const minutos of [1, 3, 5, 5.5, 6, 7, 8]) {
+            const s = distanciaAos(minutos * 60);
+            floresta.atualizar(s, visaoEm(s), pista, (...onde) => lugarNoChao(pista, ...onde));
+            const maisLonge = Math.min(...lugaresDe(floresta, 'capim').map(([, z]) => z));
+            igual(maisLonge < pista.ponto(s + visaoEm(s)).z, true, `${minutos} min:`);
+        }
     });
 
     teste('floresta: esquilo e passarinho ficam fora do alcance do cervo, e a borboleta, fora da trilha', () => {

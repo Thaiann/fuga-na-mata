@@ -4,24 +4,25 @@
 
 import {
     BufferAttribute, Color, CylinderGeometry, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh,
-    MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry,
+    MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, Vector3,
 } from '../bibliotecas/three/three.module.js';
 import {
     BOLAS_DA_MOITA, criarCopa, criarMiolo, criarPedra, criarTronco, criarTufo, materialDePedra, materialDePlanta, ORDEM,
 } from './bosque.js';
 import { criarBichinhos } from './bichinhos.js';
 import { folhaDaFigura, fotografarEmPixel, materialDeFigura, materialDeSombra } from './hd2d.js';
-import { velocidadeDaTrilha } from './ritmo.js';
+import { velocidadeDaTrilha, visaoEm } from './ritmo.js';
 import { criarSorteio, texturaDeCapim, texturaDeCasca, texturaDeFlor, texturaDeFolhas } from './texturas.js';
 
-const CANTEIRO = 64;                     // metros de trilha plantados de cada vez
-const GUARDADOS = 14;                    // canteiros na memória: chegam até ~5 minutos de partida, quando a visão passa de 800 m
+const CANTEIRO = 64;                     // metros de trilha plantados de cada vez, no mínimo
+const GUARDADOS = 14;                    // canteiros na memória; de ~5 minutos em diante, eles esticam com a visão
 const ATRAS = 20;                        // o que ainda aparece atrás do cervo
 const NA_NEVOA = 70;                     // cada canteiro nasce este tanto além da névoa, sem ninguém ver
 const LONGE_DA_TRILHA = 12.5;            // árvore alguma fica mais perto que isto do centro, nem do outro lado da curva
 const SOMBRA_EM = 3;                     // canteiros com sombra: só as árvores da beira, perto do cervo
 // Nas curvas fechadas, nada alto fica entre a câmera e a trilha que o jogador precisa ver a tempo.
-const VISTA = { atras: 11, segundos: 1.1, folga: 4.5, passo: 8 };
+// lados: do centro da trilha; são as linhas do meio e das beiras, onde também há obstáculos.
+const VISTA = { atras: 11, segundos: 1.1, folga: 4.5, passo: 8, lados: [-4, 0, 4] };
 
 // Por canteiro. de e ate: distância do centro da trilha. O cervo chega a 10 m dele: até ali só há capim e flores.
 const FILA = { porLado: 5, de: 13, ate: 15.5 };
@@ -42,15 +43,15 @@ const BICHINHOS = {
 const CONTORNO_DE_PLANTA = 'vec3(0.16, 0.2, 0.16)';
 
 // Figura plana, em pé, que gira para a câmera. Escala x negativa na cópia: figura espelhada.
-function criarFigura(renderizador, pecas, medidas) {
+function criarFigura(renderizador, pecas, medidas, opcoes) {
     const modelo = new Group();
     modelo.add(...pecas.map(peca => new Mesh(...peca)));
     const map = fotografarEmPixel(renderizador, modelo, medidas);
     for (const [geometria] of pecas) geometria.dispose();      // depois da foto, o modelo não ocupa mais a placa
-    return [folhaDaFigura(medidas), materialDeFigura(map)];
+    return [folhaDaFigura(medidas), materialDeFigura(map, opcoes)];
 }
 
-function criarArvores(renderizador, folhas) {
+function criarArvores(renderizador, folhas, opcoes) {
     const sortear = criarSorteio(77);
     const casca = new MeshLambertMaterial({ map: texturaDeCasca(), vertexColors: true });
     const TIPOS = [
@@ -72,16 +73,16 @@ function criarArvores(renderizador, folhas) {
             [criarTronco(alto, raio, galhos, semente), casca],
             [miolo, new MeshLambertMaterial({ color: new Color(verdes[0]).multiplyScalar(0.55) })],
             [criarCopa(bolas, 110, 0.6, verdes, semente), folhas],
-        ], { largura: 9.6, altura: alto + 4.4, salto: 0.9, dentro: 0.55 });
+        ], { largura: 9.6, altura: alto + 4.4, salto: 0.9, dentro: 0.55 }, opcoes);
         return { figura, sombra: [miolo, new CylinderGeometry(raio * 0.6, raio * 1.2, alto, 7).translate(0, alto / 2, 0)] };
     }));
 }
 
-function criarMoitas(renderizador, folhas) {
+function criarMoitas(renderizador, folhas, opcoes) {
     return [[0x1d5a2c, 0x9ad656], [0x2f6420, 0xd0de58]].map((verdes, i) => criarFigura(renderizador, [
         [criarMiolo(BOLAS_DA_MOITA), new MeshLambertMaterial({ color: verdes[0] })],
         [criarCopa(BOLAS_DA_MOITA, 80, 0.28, verdes, 500 + i), folhas],
-    ], { largura: 3.4, altura: 2, base: 0.35, salto: 0.5, dentro: 0.55 }));
+    ], { largura: 3.4, altura: 2, base: 0.35, salto: 0.5, dentro: 0.55 }, opcoes));
 }
 
 function criarFlores(renderizador) {
@@ -101,6 +102,16 @@ function criarFlores(renderizador) {
     });
 }
 
+// Onde cada canteiro começa. Todos juntos sempre passam da névoa: quando a visão pede, eles ficam mais compridos.
+const comecos = [0];
+function comecoDe(numero) {
+    while (comecos.length <= numero) {
+        const ultimo = comecos.at(-1);
+        comecos.push(ultimo + Math.max(CANTEIRO, (visaoEm(ultimo) + NA_NEVOA + ATRAS) / (GUARDADOS - 2)));
+    }
+    return comecos[numero];
+}
+
 export function criarFloresta(renderizador) {
     const grupo = new Group();
     grupo.name = 'floresta';
@@ -118,9 +129,11 @@ export function criarFloresta(renderizador) {
     };
 
     const folhas = materialDePlanta(texturaDeFolhas());
-    const modelos = criarArvores(renderizador, folhas);
+    const cervoVisto = new Vector3(0, 0, -1);        // o cervo, visto da câmera: planta alguma o tapa
+    const opcoes = { abrePara: { value: cervoVisto } };
+    const modelos = criarArvores(renderizador, folhas, opcoes);
     const arvores = modelos.map(({ figura }) => criarEspecie('arvore', figura, 2 * (FILA.porLado + MATA.porLado) / modelos.length));
-    const moitas = criarMoitas(renderizador, folhas).map(figura => criarEspecie('moita', figura, MOITAS.total / 2));
+    const moitas = criarMoitas(renderizador, folhas, opcoes).map(figura => criarEspecie('moita', figura, MOITAS.total / 2));
     const rocha = materialDePedra();
     const pedras = [601, 602].map(semente => criarEspecie(
         'pedra', criarFigura(renderizador, [[criarPedra(semente), rocha]], { largura: 2.8, altura: 1.6, base: 0.5, salto: 0.35 }), PEDRAS.total / 2));
@@ -149,6 +162,7 @@ export function criarFloresta(renderizador) {
     });
 
     const plantados = new Map();         // número do canteiro -> lugares das árvores da beira
+    let primeiro = 0;                    // o canteiro mais atrás dos que ainda aparecem
     let sombreado = -1;
     let origem = 0;                      // muda com a pista: a mesma pista tem sempre a mesma floresta
     let tudoNovo = false;                // a placa recebe a lista inteira, e não só as vagas mexidas
@@ -158,11 +172,13 @@ export function criarFloresta(renderizador) {
 
     // Linhas de visão que passam por um canteiro: da câmera até onde o cervo estará pouco depois.
     function vistasDe(numero, pista) {
-        const [inicio, fim] = [numero * CANTEIRO, (numero + 1) * CANTEIRO];
+        const [inicio, fim] = [comecoDe(numero), comecoDe(numero + 1)];
+        const aoLado = ({ x, z, rumo }, lado) => ({ x: x + Math.cos(rumo) * lado, z: z + Math.sin(rumo) * lado });
         const alcance = s => velocidadeDaTrilha(s) * VISTA.segundos;
         const vistas = [];
         for (let s = Math.max(0, inicio - alcance(inicio)); s <= fim + VISTA.atras; s += VISTA.passo) {
-            vistas.push([pista.ponto(Math.max(0, s - VISTA.atras)), pista.ponto(s + alcance(s))]);
+            const [de, ate] = [pista.ponto(Math.max(0, s - VISTA.atras)), pista.ponto(s + alcance(s))];
+            for (const lado of VISTA.lados) vistas.push([aoLado(de, lado), aoLado(ate, lado)]);
         }
         return vistas;
     }
@@ -171,19 +187,20 @@ export function criarFloresta(renderizador) {
     function plantar(numero, pista, lugarEm) {
         const sortear = criarSorteio(origem + numero * 7919);
         const vaga = numero % GUARDADOS;
+        const [inicio, comprimento] = [comecoDe(numero), comecoDe(numero + 1) - comecoDe(numero)];
         const espelho = () => sortear() < 0.5 ? -1 : 1;
         const lado = espelho;
         const por = ({ malha, porCanteiro }, plantas) => {
-            const inicio = vaga * porCanteiro;
-            for (let i = 0; i < porCanteiro; i++) escrever(malha, inicio + i, plantas[i]);
-            if (!tudoNovo) malha.instanceMatrix.addUpdateRange(inicio * 16, porCanteiro * 16);
+            const primeira = vaga * porCanteiro;
+            for (let i = 0; i < porCanteiro; i++) escrever(malha, primeira + i, plantas[i]);
+            if (!tudoNovo) malha.instanceMatrix.addUpdateRange(primeira * 16, porCanteiro * 16);
             malha.instanceMatrix.needsUpdate = true;
         };
         const planta = (s, lateral, tamanho, afunda = 0) => ({ ...lugarEm(s, lateral, afunda), tamanho, espelho: espelho() });
-        const naBeira = ({ de, ate }, qualLado = lado()) => [(numero + sortear()) * CANTEIRO, qualLado * sortear(de, ate)];
+        const naBeira = ({ de, ate }, qualLado = lado()) => [inicio + sortear() * comprimento, qualLado * sortear(de, ate)];
 
         const perto = [];
-        for (let s = Math.max(0, (numero - 1) * CANTEIRO); s <= (numero + 2) * CANTEIRO; s += 6) perto.push(pista.ponto(s));
+        for (let s = comecoDe(Math.max(0, numero - 1)); s <= comecoDe(numero + 2); s += 6) perto.push(pista.ponto(s));
         const vistas = vistasDe(numero, pista);
         const naVista = ({ x, z }) => vistas.some(([de, ate]) => {
             const [dx, dz] = [ate.x - de.x, ate.z - de.z];
@@ -195,7 +212,7 @@ export function criarFloresta(renderizador) {
         const [fila, mata] = [[], []];
         for (const qualLado of [-1, 1]) {
             for (let i = 0; i < FILA.porLado; i++) {
-                const s = (numero + (i + 0.5 + sortear(-0.28, 0.28)) / FILA.porLado) * CANTEIRO;
+                const s = inicio + (i + 0.5 + sortear(-0.28, 0.28)) / FILA.porLado * comprimento;
                 fila.push(planta(s, qualLado * sortear(FILA.de, FILA.ate), sortear(0.9, 1.1), 0.15));
             }
             for (let i = 0; i < MATA.porLado; i++) mata.push(planta(...naBeira(MATA, qualLado), sortear(0.95, 1.25), 0.3));
@@ -232,8 +249,9 @@ export function criarFloresta(renderizador) {
     }
 
     function atualizar(s, visao, pista, lugarEm) {
-        const primeiro = Math.max(0, Math.floor((s - ATRAS) / CANTEIRO));
-        const ultimo = Math.min(primeiro + GUARDADOS - 1, Math.floor((s + visao + NA_NEVOA) / CANTEIRO));
+        while (comecoDe(primeiro + 1) <= s - ATRAS) primeiro++;
+        let ultimo = primeiro;
+        while (ultimo < primeiro + GUARDADOS - 1 && comecoDe(ultimo + 1) <= s + visao + NA_NEVOA) ultimo++;
         for (const numero of plantados.keys()) if (numero < primeiro) plantados.delete(numero);
         let mudou = false;
         for (let numero = primeiro; numero <= ultimo; numero++) {
@@ -253,6 +271,7 @@ export function criarFloresta(renderizador) {
     // Pista nova: some tudo o que foi plantado na anterior.
     function limpar(pista) {
         plantados.clear();
+        [primeiro, sombreado] = [0, -1];
         origem = Math.round(Math.abs(pista.ponto(400).x) * 1000);
         tudoNovo = true;
         for (const { instanceMatrix } of especies) {
@@ -262,5 +281,5 @@ export function criarFloresta(renderizador) {
         }
     }
 
-    return { grupo, atualizar, animar, limpar };
+    return { grupo, cervoVisto, atualizar, animar, limpar };
 }

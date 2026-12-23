@@ -134,3 +134,12 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **A moita que bate é alta, fechada e com frutinhas vermelhas.** Porquê: não se confundir com as moitas baixas do mato.
 - **O galho fica preso à trilha; as outras figuras viram para a câmera.** Porquê: ele vai de um lado ao outro, e o desenho precisa cobrir tudo o que bate.
 - **Esquilo e passarinho ficam a mais de 10,5 m do centro da trilha; borboletas, a mais de 6,5 m, no ar, e nenhuma branca.** Porquê: nada nos lados pode parecer obstáculo, nem o coelho branco.
+
+## Pendências de tela e desenho (etapa 4D, 23/12/2026)
+
+- **A planta que tapa o cervo ganha um vão, de beira granulada, só na parte que o cobre.** Porquê: na beira do mato, uma copa passava entre a câmera e ele; afastar todas as árvores deixaria a floresta rala.
+- **Nas curvas fechadas, a vista fica aberta também para as beiras da trilha, e não só para o meio.** Porquê: o obstáculo do lado de dentro ficava atrás de uma copa. Custa de 3 a 14% das árvores perto do cervo (medido de 30 s a 5min30); o mato já ficava mais ralo em alta velocidade antes disso.
+- **Depois de ~5 minutos, os canteiros da floresta ficam mais compridos, com a mesma quantidade de plantas.** Porquê: as plantas continuam nascendo além da névoa sem pesar mais; naquela velocidade, a floresta mais espaçada quase não se nota.
+- **O chão e a serra se afastam com a névoa, contando os cantos de uma tela 21:9.** Porquê: a névoa é medida para a frente, e no canto da tela ela só fecha bem mais longe. Tela 32:9 não está garantida.
+- **A nitidez confere de novo, de tempos em tempos, se baixar ajuda.** Porquê: depois de um limite de 30 quadros por segundo ou de uma carga passageira, ela ficava presa no máximo com o jogo lento. Com o limite firme, isso custa alguns segundos de imagem menos nítida, cada vez mais raros.
+- **Em tela estreita, o aviso de captura fica abaixo do placar.** Porquê: em 375 px ele tapava o fim do placar.

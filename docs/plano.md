@@ -112,7 +112,7 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 4D: pendências de tela e desenho.** Pedido: corrigir as pendências antes de seguir (dividido em 4D e 4E com ok do usuário).
+- [x] **Etapa 4D: pendências de tela e desenho.** Entregou os itens abaixo corrigidos: nada trava quando a onça surge, nada tapa o cervo nem a trilha, e o cenário não mostra bordas. Pedido: corrigir as pendências antes de seguir (dividido em 4D e 4E com ok do usuário).
   - Itens: tranco na primeira vez que a onça aparece; cartão de captura sobre o placar em 375 px; copa que tapa o cervo na beira do mato ou um obstáculo em curva fechada; plantas que surgiriam à vista depois de ~5 minutos; borda do chão em tela 21:9; ângulo da câmera que abre mais rápido em 144 Hz; casos raros da nitidez; botões de vista do `modelos.html` ao arrastar, e `role="img"` nele e no `estilo.html`.
   - Pronto quando: cada item está conferido na tela ou por teste; o usuário jogou e aprovou; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.

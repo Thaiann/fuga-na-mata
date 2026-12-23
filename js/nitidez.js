@@ -12,6 +12,7 @@ const JANELA = 45;                       // quadros em cada medida
 const TROPECOS = 4;                      // os piores de cada medida não contam: são engasgos, não falta de placa
 const ESPERA = [8, 128];                 // medidas firmes antes de tentar subir: a primeira vez e o máximo
 const GANHO_MINIMO = 0.9;                // no mínimo de nitidez, o quadro tem de cair a isto do que era
+const VALIDADE = [40, 320];              // medidas em que o teto vale, sem nova conferida: a primeira vez e o máximo
 const PARADO = 1;                        // segundos: aba escondida, não quadro lento
 
 export function criarNitidez(aoMudar) {
@@ -22,6 +23,8 @@ export function criarNitidez(aoMudar) {
     let tentativa = false;               // acabou de subir: a próxima medida diz se deu certo
     let queda = null;                    // { fator, media } de quando começou a cair
     let teto = 0;                        // ritmo que baixar a nitidez não melhora (economia de energia, por exemplo)
+    let validade = VALIDADE[0];
+    let restam = 0;                      // medidas até conferir o teto de novo: a carga ou o limite podem ter mudado
 
     // Tamanho do desenho, em pontos, para uma área da tela.
     function tamanho(largura, altura) {
@@ -39,6 +42,7 @@ export function criarNitidez(aoMudar) {
     }
 
     function avaliar(media) {
+        if (teto && --restam <= 0) [teto, queda] = [0, null];
         const lento = media > Math.max(LENTO, teto * 1.1);
         if (lento) {
             if (tentativa) espera = Math.min(ESPERA[1], espera * 2);
@@ -48,6 +52,8 @@ export function criarNitidez(aoMudar) {
             // Chegou ao mínimo e quase nada melhorou: o limite não é a placa. Volta ao que era.
             if (media > queda.media * GANHO_MINIMO) {
                 teto = media;
+                restam = validade;
+                validade = Math.min(VALIDADE[1], validade * 2);
                 mudar(queda.fator);
             }
             queda = null;
@@ -56,7 +62,7 @@ export function criarNitidez(aoMudar) {
         tentativa = false;
         if (media > FIRME && media > teto * 1.1) return;
         queda = null;
-        if (media <= FIRME) teto = 0;
+        if (media <= FIRME) [teto, validade] = [0, VALIDADE[0]];
         if (fator === 1 || ++firmes < espera) return;
         mudar(fator + DEGRAU);
         tentativa = true;

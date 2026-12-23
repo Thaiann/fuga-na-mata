@@ -11,6 +11,7 @@ const PONTOS = 120;                      // lado do sprite, em pontos
 const LADO = 3.7;                        // lado do sprite, em metros
 const ALTURA_DO_CENTRO = 1.5;
 const VISTA = 6;                         // de quão longe a câmera do sprite olha
+const VAO = [1.7, 2.5];                  // raio do vão nas plantas que tapam o cervo, em metros
 const QUADROS = 14;                      // desenhos por segundo, como numa animação feita à mão
 
 const passar = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -169,7 +170,8 @@ export function fotografarEmPixel(renderizador, modelo, { largura, altura, base 
 }
 
 // Material de figura plana, em pé. Ela gira para a câmera, a não ser que fique presa. Escala x negativa: figura espelhada.
-export function materialDeFigura(map, { presa = false } = {}) {
+// abrePara: uniforme com um ponto, visto da câmera. O que tapa esse ponto ganha um vão, de beira granulada.
+export function materialDeFigura(map, { presa = false, abrePara = null } = {}) {
     const material = new MeshBasicMaterial({ map, alphaTest: 0.4, side: DoubleSide });
     if (presa) return material;
     material.onBeforeCompile = shader => {
@@ -182,8 +184,20 @@ export function materialDeFigura(map, { presa = false } = {}) {
             vec3 direita = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]));
             vec4 lugar = vec4(peca[3].xyz + direita * position.x * peca[0].x + vec3(0.0, position.y * peca[1].y, 0.0), 1.0);
             vec4 mvPosition = viewMatrix * lugar;
-            gl_Position = projectionMatrix * mvPosition;`);
+            gl_Position = projectionMatrix * mvPosition;${abrePara ? 'vVisto = mvPosition.xyz;' : ''}`);
+        if (!abrePara) return;
+        shader.uniforms.abrePara = abrePara;
+        shader.vertexShader = `varying vec3 vVisto;\n${shader.vertexShader}`;
+        shader.fragmentShader = `uniform vec3 abrePara; varying vec3 vVisto;\n${shader.fragmentShader}`
+            .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
+                float noCaminho = dot(vVisto, abrePara) / dot(abrePara, abrePara);       // 0 na câmera, 1 no ponto
+                if (noCaminho > 0.0 && noCaminho < 0.95) {
+                    float grao = fract(sin(dot(floor(vMapUv * 90.0), vec2(12.9898, 78.233))) * 43758.5453);
+                    if (length(vVisto / noCaminho - abrePara) < mix(${VAO[0].toFixed(1)}, ${VAO[1].toFixed(1)}, grao)) discard;
+                }`);
     };
+    // O Three.js só compara o texto de onBeforeCompile, igual nos dois casos: sem isto, um usaria o programa do outro.
+    material.customProgramCacheKey = () => abrePara ? 'figura que abre' : 'figura';
     return material;
 }
 

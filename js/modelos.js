@@ -50,7 +50,7 @@ for (const nome of Object.keys(escolha)) {
 canvas.addEventListener('pointerdown', evento => canvas.setPointerCapture(evento.pointerId));
 canvas.addEventListener('pointermove', evento => {
     if (!canvas.hasPointerCapture(evento.pointerId)) return;
-    if (escolha.vista === 'girar') document.querySelectorAll('#vista button').forEach(b => b.setAttribute('aria-pressed', false));
+    if (escolha.vista !== 'livre') document.querySelectorAll('#vista button').forEach(b => b.setAttribute('aria-pressed', false));
     escolha.vista = 'livre';
     angulo -= evento.movementX * 0.01;
 });

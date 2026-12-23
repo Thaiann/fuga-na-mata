@@ -57,6 +57,31 @@ export default function registrar({ teste, igual }) {
         igual(fator(), 1, 'depois do limite:');
     });
 
+    teste('nitidez: um limite de 30 que acaba não a deixa presa no máximo com o jogo lento', () => {
+        const { fator, rodar } = simular();
+        rodar(20, () => 1000 / 30);
+        rodar(90, em60(28));
+        igual(em60(28)(fator()) < 17, true, `nitidez ${fator()}:`);
+    });
+
+    teste('nitidez: se a carga sobe enquanto ela cai, ainda acha o ponto fluido depois', () => {
+        const { fator, rodar } = simular();
+        rodar(1, () => 20);
+        rodar(8.5, () => 36);
+        rodar(90, fator => 33 * fator ** 2);
+        igual(33 * fator() ** 2 < 18.5, true, `nitidez ${fator()}:`);
+    });
+
+    teste('nitidez: com o limite de 30 firme, quase todo o tempo fica no máximo', () => {
+        const { fator, rodar } = simular();
+        let cheia = 0;
+        for (let i = 0; i < 600; i++) {
+            rodar(1, () => 1000 / 30);
+            cheia += fator() === 1;
+        }
+        igual(cheia > 540, true, `${cheia} de 600 segundos:`);
+    });
+
     teste('nitidez: computador muito lento também baixa, e aba parada não conta', () => {
         const { fator, rodar } = simular();
         rodar(200, () => 5000);

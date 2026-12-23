@@ -179,6 +179,22 @@ body {
     outline-offset: 3px;
 }
 
+/* Tela estreita: o aviso desce para baixo do placar, que ficaria tapado, e encolhe para não cobrir o cervo. */
+@media (max-width: 700px) and (min-height: 480px) {
+    .captura {
+        top: max(146px, calc(46dvh - 230px));
+        padding: 12px 24px 16px;
+    }
+
+    .captura p {
+        margin: 4px 0 12px;
+    }
+
+    .captura .recorde-final {
+        margin-top: -8px;
+    }
+}
+
 .ajuda {
     bottom: 12px;
     left: 50%;

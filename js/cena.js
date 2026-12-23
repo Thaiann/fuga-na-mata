@@ -13,20 +13,20 @@ import { criarNitidez } from './nitidez.js';
 import { criarFabricaDeObstaculos } from './obstaculos-desenhados.js';
 import { criarModeloDaOnca } from './onca.js';
 import { criarPerseguicao, rastroDaOnca } from './perseguicao.js';
-import { MEIA_LARGURA, PASSO } from './pista.js';
+import { MEIA_LARGURA, PASSO, RUMO_MAXIMO } from './pista.js';
 import { VELOCIDADE_INICIAL, visaoEm } from './ritmo.js';
 
 // O terreno vai bem além da névoa, também para trás: com a trilha virada e o ângulo aberto,
 // a borda dele fica mais perto da câmera. A névoa próxima faz os obstáculos surgirem ~3,4 s antes
 // no começo e ~1,6 s em 1min30; depois ela se afasta, para nunca ser menos de 1,1 s (js/ritmo.js).
-const VISAO = 512;                       // até onde a pista é desenhada, no mínimo
-const ALEM_DA_NEVOA = 200;               // e sempre isto a mais que a névoa
+// A névoa é medida para a frente da câmera: no canto de uma tela larga, ela só fecha bem mais longe (NO_CANTO vezes).
+const NO_CANTO = 2;                      // ângulo aberto até 120 graus na horizontal; numa tela 21:9 ele chega a ~107
+const ALEM_DA_NEVOA = 200;               // a serra fica sempre isto a mais que a névoa
 const COMECO_DA_NEVOA = 0.43;            // parte da distância em que ela começa
 const FOLGA_OBSTACULOS = 40;             // surgem já escondidos pela névoa
 const ATRAS_OBSTACULOS = 18;             // logo atrás da câmera
 const PASSOS_POR_PEDACO = 32;
 const PEDACO = PASSOS_POR_PEDACO * PASSO;
-const ATRAS = 240;                       // o que é mantido atrás do cervo
 const PASSOS_POR_FAIXA = 4;              // faixas claras e escuras, como no Top Gear
 const NEVOA = 0xb5dce4;
 const HORIZONTE = 900;                   // até onde a câmera enxerga: a serra começa a 370 m, e o céu fica a 640
@@ -40,7 +40,7 @@ const ANGULO_EM_PE = 74;                 // o máximo em tela em pé, antes da v
 const ANGULO_VELOCIDADE = 0.2;           // a mais, por m/s ganho desde a largada
 const ANGULO_GANHO_MAXIMO = 14;
 const RECUO_DA_ONCA = 1.8;               // metros a mais para trás, com a onça na tela
-const SUAVIZAR_ANGULO = 0.06;            // parte do caminho andada por quadro
+const RAPIDEZ_DO_ANGULO = 3.7;           // por segundo
 const FUNDO_MACIO = 0.15;                // pouco desfoque longe: os obstáculos precisam aparecer
 
 const SOL = new Vector3(-26, 38, 10);    // de onde vem a luz, em relação ao cervo
@@ -53,11 +53,25 @@ const PASSADAS = { minimo: 1.4, maximo: 3.1, porVelocidade: 0.035 };     // por 
 // depois segue o eixo x, para o chão não dobrar sobre si mesmo nas curvas.
 const PERTO = 12;
 const COLINA = 200;                      // onde a colina para de subir
-const LONGE = 900;
+const LONGE = 900;                       // no mínimo: a borda se afasta com a névoa
 const METADE = [2.5, MEIA_LARGURA, 8, PERTO, 18, 26, 35, 50, 80, 120, COLINA, LONGE];
 const COLUNAS = [...METADE.map(x => -x).reverse(), 0, ...METADE];
 const TEXTURA = 8;                       // metros de cada repetição da textura
 const VOLTA_DA_TEXTURA = 32;             // múltiplo dela: a conta fica pequena, e a precisão não cai longe da largada
+
+// Quanto da trilha tem chão, para a frente e para trás do cervo, em metros: com a trilha virada até RUMO_MAXIMO,
+// a borda ainda fica além da névoa, até nos cantos da tela.
+export const alcanceDoChao = visao => ({
+    frente: Math.max(512, visao * NO_CANTO / Math.cos(RUMO_MAXIMO)),
+    atras: Math.max(240, visao * NO_CANTO * Math.sin(RUMO_MAXIMO + Math.acos(1 / NO_CANTO) - Math.PI / 2) / Math.cos(RUMO_MAXIMO)),
+});
+export const larguraDoChao = s => Math.max(LONGE, visaoEm(s) * NO_CANTO * 1.1);
+
+// Graus que a velocidade soma ao ângulo da câmera, aos poucos: igual em monitores de 60 e de 144 Hz.
+export function abrirAngulo(abertura, velocidade, dt) {
+    const ganho = Math.min(ANGULO_GANHO_MAXIMO, Math.max(0, velocidade - VELOCIDADE_INICIAL) * ANGULO_VELOCIDADE);
+    return ganho + (abertura - ganho) * Math.exp(-RAPIDEZ_DO_ANGULO * dt);
+}
 
 function vertice(linha, coluna, s) {
     const distancia = Math.abs(coluna);
@@ -93,7 +107,7 @@ function criarPedaco(pista, numero, material) {
     const linhas = Array.from({ length: PASSOS_POR_PEDACO + 3 }, (_, i) => {
         const s = inicio + (i - 1) * PASSO;
         const linha = pista.ponto(Math.max(0, s));
-        return COLUNAS.map(coluna => vertice(linha, coluna, s));
+        return COLUNAS.map(coluna => vertice(linha, Math.abs(coluna) < LONGE ? coluna : Math.sign(coluna) * larguraDoChao(s), s));
     });
     const [aoLado, aFrente] = [new Vector3(), new Vector3()];
     for (let i = 0; i <= PASSOS_POR_PEDACO; i++) COLUNAS.forEach((coluna, c) => {
@@ -189,7 +203,7 @@ export function criarCena(canvas) {
         cena.fog.near = visao * COMECO_DA_NEVOA;
         cena.fog.far = visao;
         // Nas partidas longas a névoa passa da serra: o horizonte cresce junto.
-        const escala = Math.max(1, (visao + ALEM_DA_NEVOA) / SERRA);
+        const escala = Math.max(1, Math.max(visao + ALEM_DA_NEVOA, visao * NO_CANTO) / SERRA);
         horizonte.scale.setScalar(escala);
         camera.far = HORIZONTE * escala;
     }
@@ -215,8 +229,9 @@ export function criarCena(canvas) {
     }
 
     function atualizarChao(s, visao) {
-        const primeiro = Math.max(0, Math.floor((s - ATRAS) / PEDACO));
-        const ultimo = Math.floor((s + Math.max(VISAO, visao + ALEM_DA_NEVOA)) / PEDACO);
+        const { frente, atras } = alcanceDoChao(visao);
+        const primeiro = Math.max(0, Math.floor((s - atras) / PEDACO));
+        const ultimo = Math.floor((s + frente) / PEDACO);
         for (const [numero, malha] of pedacos) {
             if (numero >= primeiro) continue;
             cena.remove(malha);
@@ -231,7 +246,7 @@ export function criarCena(canvas) {
         }
     }
 
-    function atualizarCamera(cervo, chao) {
+    function atualizarCamera(cervo, chao, dt) {
         const atras = pista.ponto(cervo.s - CAMERA_ATRAS - RECUO_DA_ONCA * onca.presenca());
         const frente = pista.ponto(cervo.s + 12);
         const lateral = cervo.lateral * 0.8;
@@ -245,8 +260,7 @@ export function criarCena(canvas) {
             frente.y + 1.5,
             frente.z + Math.sin(frente.rumo) * lateral * 0.7,
         );
-        const ganho = Math.max(0, cervo.velocidade - VELOCIDADE_INICIAL) * ANGULO_VELOCIDADE;
-        abertura += (Math.min(ANGULO_GANHO_MAXIMO, ganho) - abertura) * SUAVIZAR_ANGULO;
+        abertura = abrirAngulo(abertura, cervo.velocidade, dt);
         camera.fov = anguloBase + abertura;
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
@@ -287,7 +301,10 @@ export function criarCena(canvas) {
         }));
 
         spriteDaOnca.mostrar(onca.visivel);
-        if (!onca.visivel) return;
+        if (onca.visivel) desenharOnca();
+    }
+
+    function desenharOnca() {
         const ponto = pista.ponto(onca.s);
         spriteDaOnca.atualizar(renderizador, cena, camera, {
             lugar: naTrilha(ponto, onca.lateral), rumo: -ponto.rumo, inclinacao: Math.atan(ponto.inclinacao), altura: onca.altura, tempo,
@@ -320,19 +337,25 @@ export function criarCena(canvas) {
         if (!menosMovimento.matches) floresta.animar(tempo);
         atualizarObstaculos(cervo.s, visao);
         onca.atualizar(cervo, distancia, obstaculos, dt);
-        atualizarCamera(cervo, chao);
+        atualizarCamera(cervo, chao, dt);
         atualizarSol(chao, chao.rumo);
         atualizarBichos(partida, chao, dt);
+        floresta.cervoVisto.copy(naTrilha(chao, cervo.lateral)).setY(chao.y + cervo.altura + 1).applyMatrix4(camera.matrixWorldInverse);
         const foco = camera.position.distanceTo(spriteDoCervo.figura.position);
         if (!preparada) {
+            // Tudo o que só aparece mais tarde é desenhado uma vez aqui: a placa se prepara, e a corrida não trava.
             preparada = true;
             const amostras = fabrica.criarAmostras(chao);
             cena.add(...amostras);
+            spriteDaOnca.mostrar(true);
+            Object.assign(onca, { s: cervo.s, lateral: cervo.lateral });
+            desenharOnca();
             lente.desenhar(cena, camera, foco);
+            spriteDaOnca.mostrar(onca.visivel);
             cena.remove(...amostras);
         }
         lente.desenhar(cena, camera, foco);
-        pista.descartarAntesDe(cervo.s - ATRAS - PEDACO);
+        pista.descartarAntesDe(cervo.s - alcanceDoChao(visao).atras - PEDACO);
         obstaculos.descartarAntesDe(cervo.s - Math.max(ATRAS_OBSTACULOS, rastroDaOnca(cervo.s)));
     }
 

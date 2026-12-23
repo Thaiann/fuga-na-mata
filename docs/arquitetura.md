@@ -37,15 +37,15 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/recorde.js`: salvar, reabrir e dados estragados.
   - `testes/gravador.js`: o resumo da partida e o botão de copiar.
   - `testes/onca.js`: a onça aparece, some, salta e pousa.
-  - `testes/nitidez.js`: a nitidez cai, volta e não oscila, em monitores e computadores diferentes.
+  - `testes/nitidez.js`: a nitidez cai, volta e não oscila, em monitores e computadores diferentes, e não fica presa quando a carga ou o limite de quadros muda.
   - `testes/testador-etapa-2.js`: casos difíceis achados pelo testador (pulo no mato, pista de 40 km, reação atrasada).
   - `testes/testador-etapa-3a.js`: escapar das moitas de qualquer ponto da trilha com 250 ms de reação, e 50 km com quadros irregulares.
   - `testes/testador-etapa-3b.js`: passar de uma fileira à outra em qualquer velocidade, saindo de pulo ou de batida, e fileiras em ordem, sem sobreposição.
   - `testes/testador-etapa-3c.js`: escapar do bicho pulando ou só desviando, de qualquer saída e velocidade, e o salto da onça sem tranco.
   - `testes/testador-etapa-3d.js`: até os 5 minutos: passagem, colisão, bichos, pista esticada, morros que escondem e o salto da onça.
   - `testes/testador-etapa-3e.js`: a terceira batida em quadros longos e na grama, a tontura no último coração e o placar de verdade em duas partidas.
-  - `testes/floresta.js`: árvore, moita, pedra, esquilo e passarinho nunca nascem onde o cervo corre, e a mesma pista tem a mesma floresta.
+  - `testes/floresta.js`: árvore, moita, pedra, esquilo e passarinho nunca nascem onde o cervo corre, a mesma pista tem a mesma floresta, nada alto tapa a trilha nas curvas, e as plantas chegam além da névoa até os 8 minutos.
   - `testes/obstaculos-desenhados.js`: o que está pintado tem a largura e a altura que batem, e o salto do coelho vai para a frente nos dois sentidos.
-  - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão nem obstáculos entre partidas (a aparência é da prova visual).
+  - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão nem obstáculos entre partidas; a onça já está pronta quando aparece; o ângulo abre igual em 60 e 144 Hz; o chão passa da névoa em tela 21:9 (a aparência é da prova visual).
 - `ferramentas/`: scripts de apoio.
   - `ferramentas/rodar-testes.ps1`: abre o `testes.html` no Chrome sem janela e mostra o resultado (0 = ok, 1 = falhou, 2 = não deu para rodar).
