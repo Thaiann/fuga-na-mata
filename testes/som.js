@@ -34,6 +34,10 @@ function correr(obstaculos = trilha(), { tela = 'corrida', ...estado } = {}) {
 async function gravar(segundos, tocar) {
     const ctx = new OfflineAudioContext(2, TAXA * segundos, TAXA);
     tocar(ctx);
+    return renderizar(ctx);
+}
+
+async function renderizar(ctx) {
     // O rodar-testes.ps1 usa um relógio acelerado, que não espera a gravação, mas para enquanto um arquivo é pedido.
     let pronta = false;
     const espera = ctx.startRendering().finally(() => { pronta = true; });
@@ -55,9 +59,9 @@ function medir(canais, de = 0, ate = Infinity) {
 }
 
 // Um áudio que se liga e desliga na mão: o de verdade não liga nos testes, sem um gesto.
-function criarAudio() {
-    const offline = new OfflineAudioContext(2, TAXA, TAXA);
-    const audio = { estado: 'suspended', preso: false, vozes: 0, retomadas: 0 };    // preso: o navegador ainda espera um gesto
+function criarAudio(segundos = 1) {
+    const offline = new OfflineAudioContext(2, TAXA * segundos, TAXA);
+    const audio = { offline, estado: 'suspended', preso: false, vozes: 0, retomadas: 0 };    // preso: o navegador ainda espera um gesto
     audio.ctx = new Proxy(offline, {
         get(alvo, nome) {
             if (nome === 'state') return audio.estado;
@@ -81,8 +85,8 @@ function criarGaveta() {
     return { getItem: chave => itens.get(chave) ?? null, setItem: (chave, valor) => itens.set(chave, valor) };
 }
 
-function montarSom({ preso = true, ...opcoes } = {}) {
-    const [audio, alvo, pagina, gaveta] = [criarAudio(), new EventTarget(), criarPagina(), criarGaveta()];
+function montarSom({ preso = true, segundos, ...opcoes } = {}) {
+    const [audio, alvo, pagina, gaveta] = [criarAudio(segundos), new EventTarget(), criarPagina(), criarGaveta()];
     audio.preso = preso;
     let abertos = 0;
     const som = criarSom({
@@ -313,6 +317,24 @@ export default function registrar({ teste, igual }) {
         const antes = audio.retomadas;
         som.alternar();
         igual(audio.retomadas, antes + 1);
+    });
+
+    teste('som: a captura toca o final da música, e desligar o som no meio dele não deixa o resto para depois', async () => {
+        const ouvir = async espera => {
+            const { audio, gesto, jogo, mudarTela, som } = montarSom({ segundos: 5 });
+            gesto();
+            await esperar(0);
+            mudarTela('corrida');
+            jogo.partida.capturado = true;
+            mudarTela('captura');
+            som.alternar();
+            await esperar(espera);
+            som.alternar();
+            // A partir dos 3,2 s, o "uá-uá" já acabou: só resta o fecho da música.
+            return medir(await renderizar(audio.offline), 3.2, 4.9).pico;
+        };
+        const [depressa, cortado] = [await ouvir(0), await ouvir(200)];
+        igual([depressa > 0.05, cortado < depressa / 5], [true, true], `picos ${depressa} e ${cortado}:`);
     });
 
     teste('som: sair da janela cala, e voltar liga de novo, menos com o mudo', async () => {

@@ -79,6 +79,8 @@ function iniciar() {
         if (tela === 'corrida' && antes === 'corrida') {
             const forca = fluxo.emCena ? forcaDasSetas(tempoDoSusto(), menosMovimento.matches) : 1;
             partida.avancar({ ...comandos, direcao: comandos.direcao * forca }, dt);
+        } else {
+            partida.esperar(comandos);
         }
         if (tela === 'corrida' && partida.capturado) {
             fluxo.capturar();

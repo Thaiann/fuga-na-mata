@@ -641,6 +641,28 @@ body:has(.aviso:not([hidden])) .cara-da-onca {
     }
 }
 
+/* Celular estreito: o título desce para baixo do botão de som. */
+@container (max-width: 400px) {
+    .inicio {
+        padding-top: calc(clamp(46px, 5cqh, 48px) + var(--recorte));
+    }
+}
+
+/* Em 320 px, o raminho do placar não encosta no botão de som. */
+@container (max-width: 350px) {
+    .pausar {
+        left: 8px;
+    }
+
+    .som {
+        left: 60px;
+    }
+
+    .placar {
+        right: 8px;
+    }
+}
+
 .erro {
     position: fixed;
     inset: 0;

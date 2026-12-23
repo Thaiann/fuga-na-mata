@@ -201,11 +201,18 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim (botão "Tela inicial").
-- [ ] **Etapa 9: acabamento e versão final.** Ajuste da dificuldade, desempenho, README e a versão final no github.io (a primeira sai na 5C).
-  - Pronto quando: a dificuldade foi ajustada com o usuário, o jogo roda fluido no PC e no celular dele, o README tem prints e a versão final abre e se joga pelo github.io nos dois.
+- [x] **Etapa 9A: ajustes finais do jogo.** Entregou a correção de três defeitos pequenos: o botão de som encostado no título e no placar em celular estreito, o mudo no meio do final da captura e a seta para baixo reapertada na pausa (dividida da antiga etapa 9, com o ok do usuário). A dificuldade fica como está: o usuário a achou no ponto.
+  - Pronto quando: os três defeitos estão corrigidos, e os testes passam.
   - Teto: no máximo 3 tentativas para o mesmo erro.
-  - Tamanho: M (trabalho) / M (uso do plano).
+  - Tamanho: P (trabalho) / M (uso do plano).
   - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 9B: README e versão final no github.io.** README revisado, com prints em `docs/imagens/` e lista de funcionalidades; envio da `main`, com o ok do usuário na hora; conferência no celular dele.
+  - Pronto quando: o README tem os prints, e a versão final abre e se joga pelo github.io no PC e no celular do usuário. No celular, uma partida com `?medir` confirma a fluidez; só se otimiza se a média ficar abaixo de 55 quadros por segundo ou se ele sentir travar.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / P (uso do plano).
+  - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
 

@@ -44,6 +44,25 @@ export default function registrar({ teste, igual }) {
         igual([cervo.tonto, partida.distancia > distancia, partida.batidas], [0, true, 1], 'depois:');
     });
 
+    teste('partida: soltar a seta para baixo e apertá-la de novo na pausa, no ar, desce mais rápido; segurá-la, não', () => {
+        const pousar = (...naPausa) => {
+            const partida = correr(comObstaculos(), 2);
+            partida.avancar({ ...NADA, abaixar: true, abaixou: true }, QUADRO);
+            partida.avancar({ ...NADA, abaixar: true, pular: true }, QUADRO);
+            correr(partida, 0.1, { ...NADA, abaixar: true });
+            for (const comandos of naPausa) partida.esperar({ ...NADA, abaixou: false, ...comandos });
+            const { abaixar } = naPausa.at(-1);
+            let quadros = 0;
+            for (; partida.cervo.noAr; quadros++) partida.avancar({ ...NADA, abaixar }, QUADRO);
+            return quadros;
+        };
+        const [aperta, solta] = [{ abaixar: true }, { abaixar: false }];
+        const segurando = pousar(aperta, aperta);
+        const reapertando = pousar(aperta, solta, { abaixar: true, abaixou: true }, aperta);
+        igual([pousar(aperta, solta), pousar(aperta, { abaixar: true, abaixou: true }, aperta)], [segurando, reapertando], 'só soltar, e o toque num quadro só:');
+        igual(reapertando < segurando * 0.7, true, `${reapertando} e ${segurando} quadros:`);
+    });
+
     teste('partida: da coruja só escapa quem está abaixado, no chão; em pé ou em qualquer ponto do pulo, bate', () => {
         const coruja = { id: 1, s: 80, tipo: 'coruja', lateral: 0, meiaLargura: 5, meioComprimento: 0.35, base: 1.3, altura: 3.2 };
         const passar = (comandar, lateral = 0) => {

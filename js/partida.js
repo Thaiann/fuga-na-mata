@@ -45,6 +45,11 @@ export function criarPartida(pista, obstaculos) {
         batido: null,                    // o último obstáculo em que bateu
         capturado: false,
         avancar: avancarPartida,
+        // Com a corrida parada (pausa e contagem): apertar de novo a tecla de abaixar é um pedido novo. Só soltar não conta:
+        // ao trocar de janela, os controles soltam tudo, e a tecla ainda segurada volta sozinha.
+        esperar({ abaixou }) {
+            if (abaixou) cervo.apertando = false;
+        },
     };
     let ultimoBatido = -1;               // o mesmo obstáculo não bate duas vezes
 

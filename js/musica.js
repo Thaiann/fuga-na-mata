@@ -183,6 +183,12 @@ export function criarMusica(ctx, destino) {
                 passo = (passo + 1) % MELODIA.length;
             }
         },
+        // O som foi desligado: o final da captura não continua do meio quando ele voltar.
+        largarFinal() {
+            if (qual) return;
+            saida?.destino.disconnect();
+            saida = null;
+        },
         // Na captura, depois do atualizar() que calou a corrida.
         acabar({ recorde = false } = {}) {
             if (!saida) return;                      // o som acabou de ser ligado: não havia música para terminar

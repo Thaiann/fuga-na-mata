@@ -98,6 +98,7 @@ export function criarSom({
         if (calado) {
             corte = setTimeout(() => comCuidado(() => {
                 cortar();
+                musica.largarFinal();        // sem o "uá-uá", que o cortar() levou, o resto dele soaria solto
                 ctx.suspend().catch(() => {});
             }), ESPERA_DO_CORTE);
         } else {

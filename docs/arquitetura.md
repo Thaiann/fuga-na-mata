@@ -68,6 +68,7 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/testador-etapa-4e.js`: setas no mesmo quadro, recorde e distâncias estranhas, folga depois do laguinho e o aviso de falha com o jogo aberto.
   - `testes/testador-etapa-5a3.js`: a coruja depois e antes de qualquer fileira, o morro que não a esconde, e a seta para baixo com o pulo, a pausa e o susto.
   - `testes/testador-etapa-5b.js`: dedos em sequências difíceis, quadros lentos e um jogador simulado que joga só com toque.
+  - `testes/testador-etapa-9a.js`: a seta para baixo solta e reapertada na pausa, e a troca de janela com ela segurada.
   - `testes/floresta.js`: árvore, moita, pedra, esquilo e passarinho nunca nascem onde o cervo corre, a mesma pista tem a mesma floresta, nada alto tapa a trilha nas curvas, e as plantas chegam além da névoa até os 8 minutos.
   - `testes/obstaculos-desenhados.js`: o que está pintado tem a largura e a altura que batem, e o salto do coelho vai para a frente nos dois sentidos.
   - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão nem obstáculos entre partidas; a onça já está pronta quando aparece; o ângulo abre igual em 60 e 144 Hz; o chão passa da névoa em tela 21:9 (a aparência é da prova visual).

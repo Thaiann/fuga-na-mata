@@ -248,3 +248,11 @@ Os números ficam em `js/ceu.js`.
 - **Os botões da captura ficam lado a lado; os da pausa também, na tela estreita (no celular pequeno, os três numa linha).** Porquê: empilhados, os cartões cobriam o cervo.
 - **Mais corujas (24% das fileiras; eram 12%) e coelhos (22%; eram 15%), no lugar de moitas e laguinhos.** O ritmo das fileiras e os tempos de reação não mudaram. Porquê: o usuário achou poucos, principalmente a coruja.
 - **O recorde recomeçou do zero.** Porquê: a dificuldade mudou; decisão do usuário.
+
+## Ajustes finais (etapa 9A, 23/12/2026)
+
+- **Etapa 9 dividida em 9A (ajustes do jogo) e 9B (README e versão final no github.io).** Porquê: são frentes independentes, e o celular só se confere depois da publicação.
+- **A dificuldade fica como está.** Porquê: o usuário jogou com mais corujas e coelhos e a achou no ponto.
+- **Fluidez: só se otimiza se a média ficar abaixo de 55 quadros por segundo no celular, ou se o usuário sentir travar.** Porquê: na 5C, o aparelho dele fez 78, sem engasgos; falta só confirmar com a noite e a música.
+- **Desligar o som no final da captura descarta o resto dele.** Porquê: o corte já leva o "uá-uá", e a música sozinha soaria solta ao religar.
+- **Na pausa, só apertar de novo a seta para baixo conta como pedido; soltar, não.** Porquê: ao trocar de janela, os controles soltam tudo, e a tecla ainda segurada volta sozinha.
