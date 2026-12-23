@@ -3,18 +3,18 @@
 import { MEIA_LARGURA } from './pista.js';
 
 export const INICIO = 20;                // o cervo larga um pouco à frente do começo da pista
-export const VELOCIDADE_INICIAL = 18;    // m/s
-export const VELOCIDADE_MAXIMA = 38;
+export const VELOCIDADE_INICIAL = 30;    // m/s
+export const VELOCIDADE_MAXIMA = 65;
 export const FATOR_FORA = 0.5;           // parte da velocidade que sobra fora da trilha
-export const VELOCIDADE_LATERAL = 9;
+export const VELOCIDADE_LATERAL = 12;
 export const LIMITE_LATERAL = 10;        // o mato fechado não deixa passar daqui
 // A curva nunca puxa mais que esta parte da velocidade lateral: sempre dá para vencer a curva.
-export const PUXAO_MAXIMO = 0.6;
+export const PUXAO_MAXIMO = 0.4;
 
-const DISTANCIA_ACELERAR = 1640;         // com este número, o cervo chega a ~30 m/s em 1 minuto
-const ACELERACAO = 9;
-const FREADA = 20;                       // ao entrar no mato
-const FORCA_CURVA = 0.6;
+const DISTANCIA_ACELERAR = 2450;         // com este número, chega a ~52 m/s em 1 minuto e a ~62 em 2
+const ACELERACAO = 15;
+const FREADA = 35;                       // ao entrar no mato
+const FORCA_CURVA = 0.3;
 const RESPOSTA_CHAO = 12;                // rapidez com que o desvio obedece
 const RESPOSTA_AR = 3;
 const GRAVIDADE = 30;

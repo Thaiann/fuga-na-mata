@@ -5,20 +5,30 @@ import {
     MeshLambertMaterial, PerspectiveCamera, Scene, WebGLRenderer,
 } from '../bibliotecas/three/three.module.js';
 import { criarCervoProvisorio } from './cervo-provisorio.js';
+import { VELOCIDADE_INICIAL, VELOCIDADE_MAXIMA } from './movimento.js';
 import { criarFabricaDeObstaculos } from './obstaculos-provisorios.js';
 import { MEIA_LARGURA, PASSO } from './pista.js';
 
-// O terreno vai bem além da névoa: com a trilha virada, a borda dele fica mais perto da câmera.
-// Com estes números, a borda mais próxima aparece a 201 m numa tela 21:9 (240 m em 16:9).
+// O terreno vai bem além da névoa, também para trás: com a trilha virada e o ângulo aberto,
+// a borda dele fica mais perto da câmera. A névoa próxima faz os obstáculos surgirem ~4 s antes
+// no começo e ~2 s antes na velocidade máxima.
 const VISAO = 512;                       // até onde a pista é desenhada
-const NEVOA = [90, 200];                 // começo e fim
+const NEVOA = [60, 140];                 // começo e fim
 const VISAO_OBSTACULOS = NEVOA[1] + 40;  // surgem já escondidos pela névoa
 const ATRAS_OBSTACULOS = 12;             // logo atrás da câmera
 const PASSOS_POR_PEDACO = 32;
 const PEDACO = PASSOS_POR_PEDACO * PASSO;
-const ATRAS = 120;                       // o que é mantido atrás do cervo
+const ATRAS = 240;                       // o que é mantido atrás do cervo
 const PASSOS_POR_FAIXA = 4;              // faixas claras e escuras, como no Top Gear
 const CEU = 0x8fd3f5;
+
+// Câmera perto do cervo; o ângulo abre com a velocidade.
+const CAMERA_ATRAS = 6;
+const CAMERA_ALTURA = 4;                 // mais baixa, os chifres tapam as pedras à frente
+const ANGULO = 68;                       // graus, na vertical
+const ANGULO_EM_PE = 85;                 // o máximo em tela em pé, antes da velocidade
+const ANGULO_VELOCIDADE = 12;            // a mais, na velocidade máxima
+const SUAVIZAR_ANGULO = 0.06;            // parte do caminho andada por quadro
 
 // Colunas do chão, do centro para fora. Até PERTO, a linha é perpendicular à trilha;
 // depois segue o eixo x, para o chão não dobrar sobre si mesmo nas curvas.
@@ -94,7 +104,9 @@ export function criarCena(canvas) {
     sol.position.set(0.5, 1, 0.4);
     cena.add(sol);
 
-    const camera = new PerspectiveCamera(60, 1, 0.1, 600);
+    const camera = new PerspectiveCamera(ANGULO, 1, 0.1, 600);
+    let anguloBase = ANGULO;
+    let abertura = 0;                    // graus somados pela velocidade
     const cervoDesenhado = criarCervoProvisorio();
     cena.add(cervoDesenhado.grupo);
 
@@ -115,6 +127,7 @@ export function criarCena(canvas) {
         pedacos.clear();
         obstaculosDesenhados.clear();
         [pista, obstaculos] = [novaPista, novosObstaculos];
+        abertura = 0;
     }
 
     function atualizarObstaculos(s) {
@@ -151,12 +164,12 @@ export function criarCena(canvas) {
     }
 
     function atualizarCamera(cervo, chao) {
-        const atras = pista.ponto(cervo.s - 7.5);
+        const atras = pista.ponto(cervo.s - CAMERA_ATRAS);
         const frente = pista.ponto(cervo.s + 14);
         const lateral = cervo.lateral * 0.8;
         camera.position.set(
             atras.x + Math.cos(atras.rumo) * lateral,
-            Math.max(atras.y, chao.y) + 4 + cervo.altura * 0.25,
+            Math.max(atras.y, chao.y) + CAMERA_ALTURA + cervo.altura * 0.25,
             atras.z + Math.sin(atras.rumo) * lateral,
         );
         camera.lookAt(
@@ -164,6 +177,10 @@ export function criarCena(canvas) {
             frente.y + 1.2,
             frente.z + Math.sin(frente.rumo) * lateral * 0.7,
         );
+        const rapidez = (cervo.velocidade - VELOCIDADE_INICIAL) / (VELOCIDADE_MAXIMA - VELOCIDADE_INICIAL);
+        abertura += (Math.max(0, rapidez) * ANGULO_VELOCIDADE - abertura) * SUAVIZAR_ANGULO;
+        camera.fov = anguloBase + abertura;
+        camera.updateProjectionMatrix();
     }
 
     function ajustarTamanho() {
@@ -173,8 +190,7 @@ export function criarCena(canvas) {
         camera.aspect = largura / altura;
         // Tela em pé: abre o ângulo vertical para a trilha inteira caber na largura.
         const vertical = 2 * Math.atan(Math.tan(Math.PI / 7.5) / camera.aspect) * 180 / Math.PI;
-        camera.fov = Math.min(85, Math.max(60, vertical));
-        camera.updateProjectionMatrix();
+        anguloBase = Math.min(ANGULO_EM_PE, Math.max(ANGULO, vertical));
     }
 
     function desenhar(cervo) {

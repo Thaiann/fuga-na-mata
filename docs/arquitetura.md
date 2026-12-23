@@ -23,6 +23,7 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/partida.js`: regras da partida e o placar.
   - `testes/testador-etapa-2.js`: casos difíceis achados pelo testador (pulo no mato, pista de 40 km, reação atrasada).
   - `testes/testador-etapa-3a.js`: escapar das pedras de qualquer ponto da trilha com 250 ms de reação, e 50 km com quadros irregulares.
+  - `testes/testador-etapa-3b.js`: passar de uma fileira à outra em qualquer velocidade, saindo de pulo ou de batida, e fileiras em ordem, sem sobreposição.
   - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão nem obstáculos entre partidas (a aparência é da prova visual).
 - `ferramentas/`: scripts de apoio.
   - `ferramentas/rodar-testes.ps1`: abre o `testes.html` no Chrome sem janela e mostra o resultado (0 = ok, 1 = falhou, 2 = não deu para rodar).

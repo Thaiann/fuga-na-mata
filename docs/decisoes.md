@@ -30,7 +30,7 @@ Decisão nova entra aqui com o porquê.
 ## Trilha e movimento (etapa 2, 22/12/2026)
 
 - **Rumo limitado a ~52 graus para cada lado:** a pista sempre avança para o mesmo lado do mapa. Porquê: sem fim e sorteada, ela nunca cruza a si mesma.
-- **O puxão da curva vai até 60% da velocidade de desvio.** Porquê: garante que o jogador sempre vence a curva, mesmo quando a velocidade aumentar na etapa 3.
+- **O puxão da curva tem um teto, abaixo da velocidade de desvio** (60% na etapa 2, 40% desde a 3B). Porquê: garante que o jogador sempre vence a curva, em qualquer velocidade.
 - **No ar, o desvio obedece mais devagar, e vale o chão de onde o pulo saiu:** da trilha, o mato embaixo não freia; do mato, o cervo continua lento. Porquê: o pulo vira uma escolha, com vantagem e risco, e pular sem parar no mato não anula a lentidão.
 - **A 10 m do centro, o cervo não passa:** é o limite do mato fechado. Porquê: ele não se perde da trilha.
 - **Faixas claras e escuras no chão,** como no Top Gear. Porquê: dão a sensação de velocidade.
@@ -44,5 +44,16 @@ Os números ficam no topo de `js/partida.js`, `js/movimento.js` e `js/obstaculos
 - **Recuperação:** uma batida leva ~10 s para se recuperar no começo e ~40 s depois de alguns minutos. Tonto ou fora da trilha, não recupera. Porquê: a partida sempre fica mais difícil.
 - **Fora da trilha, a onça se aproxima 3 m por segundo,** além de o cervo correr à metade. Porquê: o mato serve para escapar de um aperto, não para fugir dos obstáculos o tempo todo.
 - **Batida:** tira metade da velocidade e deixa tonto por 1,5 s, em que não conta outra batida. Porquê: um erro não vira dois em seguida.
-- **A velocidade sobe com a distância percorrida,** de 18 a 38 m/s, com ~30 em 1 minuto sem bater. Porquê: é a ideia original ("quanto mais o cervo corre"), e assim cada trecho da pista tem uma velocidade conhecida, que o sorteio usa para espaçar os obstáculos.
-- **Passagem garantida de qualquer ponto da trilha:** o galho se pula, o laguinho se pula ou se contorna, a pedra só se contorna. Entre as fileiras há pelo menos 1,4 s, o bastante para sair da frente da pedra mais larga contra a curva mais forte. No aperto extremo (já correndo para fora, na borda, com reação lenta), a saída pode pisar no mato por um instante. Porquê: a derrota é sempre um erro do jogador, nunca do sorteio.
+- **A velocidade sobe com a distância percorrida,** de 18 a 38 m/s na 3A (números novos na 3B, abaixo). Porquê: é a ideia original ("quanto mais o cervo corre"), e assim cada trecho da pista tem uma velocidade conhecida, que o sorteio usa para espaçar os obstáculos.
+- **Passagem garantida de qualquer ponto da trilha:** o galho se pula, o laguinho se pula ou se contorna, a pedra só se contorna. Entre as fileiras há sempre tempo de chegar à passagem contra a curva mais forte (conta na etapa 3B, abaixo). No aperto extremo (já correndo para fora, na borda, com reação lenta), a saída pode pisar no mato por um instante. Porquê: a derrota é sempre um erro do jogador, nunca do sorteio.
+
+## Velocidade e dificuldade (etapa 3B, 22/12/2026)
+
+Números provisórios: o usuário jogou, achou que melhorou e decidiu acertar o ponto ideal quando entrarem as demais coisas (onça e bichos, etapa 3C).
+
+- **Etapa 3B dividida em 3B (velocidade e dificuldade) e 3C (onça, bichos e recorde).** Porquê: o tempo dos bichos cruzando depende da velocidade aprovada.
+- **De 30 a 65 m/s, com ~52 em 1 minuto e ~62 em 2.** Porquê: o usuário achou a 3A lenta e pediu a sensação do jogo do dinossauro do Chrome, que também dobra a velocidade em ~2 minutos (6 a 13 pixels por quadro). Fonte: https://github.com/wayou/t-rex-runner (cópia do código do Chromium).
+- **Câmera mais perto, ângulo que abre com a velocidade, e névoa mais próxima:** o obstáculo surge ~4 s antes no começo e ~2 s antes no máximo. Porquê: ver tudo de longe dava a sensação de lento. A câmera não desceu porque os chifres tapavam as pedras à frente.
+- **Desvio a 12 m/s, com a curva puxando até 40% disso.** Porquê: a 13 m/s e 60%, quem reage com 250 ms de atraso saía da trilha.
+- **Mais pedras, até lado a lado, e menos galhos e laguinhos.** Porquê: a 3A estava fácil demais; pular sem parar, sem olhar, durava 78 s na mediana da simulação, e agora dura menos de 30 s.
+- **Cada fileira ganha o tempo que a travessia dela exige,** em vez de um intervalo mínimo igual para todas. Porquê: com várias pedras a passagem pode ficar longe; assim o ritmo é apertado onde dá, sem fileira impossível.

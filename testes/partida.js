@@ -19,14 +19,14 @@ function correr(partida, segundos, comandos = NADA, quadro = QUADRO) {
 }
 
 export default function registrar({ teste, igual }) {
-    teste('partida: a velocidade sobe sempre, chega a ~30 m/s em 1 minuto e nunca passa do máximo', () => {
+    teste('partida: a velocidade sobe sempre, chega a ~52 m/s em 1 minuto e nunca passa do máximo', () => {
         const partida = correr(comObstaculos(), 5);
         const cedo = partida.cervo.velocidade;
         correr(partida, 55);
         const umMinuto = partida.cervo.velocidade;
         correr(partida, 600);
-        igual(cedo < 20 && umMinuto > 29 && umMinuto < 31, true, `${cedo} e ${umMinuto}:`);
-        igual(partida.cervo.velocidade > 37.9 && partida.cervo.velocidade <= VELOCIDADE_MAXIMA, true, 'no fim:');
+        igual(cedo < 34 && umMinuto > 50 && umMinuto < 54, true, `${cedo} e ${umMinuto}:`);
+        igual(partida.cervo.velocidade > 64.9 && partida.cervo.velocidade <= VELOCIDADE_MAXIMA, true, 'no fim:');
     });
 
     teste('partida: a batida tira distância e metade da velocidade, e deixa tonto por um tempo', () => {

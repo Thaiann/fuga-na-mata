@@ -4,7 +4,7 @@ import {
     BoxGeometry, CircleGeometry, ConeGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, OctahedronGeometry,
 } from '../bibliotecas/three/three.module.js';
 
-const PASSADA = 0.75;                    // radianos de perna por metro corrido
+const PASSADA = 0.5;                     // radianos de perna por metro corrido
 
 export function criarCervoProvisorio() {
     const pelo = new MeshLambertMaterial({ color: 0xb8692e });

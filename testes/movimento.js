@@ -84,7 +84,7 @@ export default function registrar({ teste, igual }) {
         for (const dt of [0, -1, NaN]) avancar(cervo, reta(), { direcao: 0, pular: false }, dt);
         igual(cervo.s, antes);
         avancar(cervo, reta(), { direcao: 0, pular: false }, 60);
-        igual(cervo.s - antes < 3, true);
+        igual(cervo.s - antes < 4, true);
     });
 
     teste('movimento: em qualquer pista sorteada dá para ficar na trilha só com as setas', () => {

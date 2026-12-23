@@ -52,7 +52,14 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: entra.
   - `/code-review`: sim.
   - Prova visual: sim.
-- [ ] **Etapa 3B: onça, bichos e recorde.** Onça provisória na parte de baixo da tela quando está perto, animais cruzando a trilha e o melhor tempo salvo no navegador.
+- [x] **Etapa 3B: velocidade e dificuldade.** Entregou o jogo de 30 a 65 m/s, com câmera mais perto e fileiras de várias pedras; os números são provisórios, e o ajuste fino fica para quando entrarem a onça e os bichos (decisão do usuário depois de jogar). Pedido: jogo mais rápido, com a sensação de velocidade do jogo do dinossauro do Chrome, e mais difícil (pedidos do usuário depois de jogar a 3A).
+  - Pronto quando: o usuário jogou e aprovou a velocidade e a dificuldade; toda pista sorteada nos testes tem passagem até na velocidade máxima; pular sem olhar dura no máximo ~30 s na mediana da simulação; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / P (uso do plano).
+  - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 3C: onça, bichos e recorde.** Onça provisória na parte de baixo da tela quando está perto, animais cruzando a trilha e o melhor tempo salvo no navegador.
   - Pronto quando: a onça aparece e some conforme a distância; os animais cruzam sem fechar a passagem; o recorde continua salvo ao reabrir o jogo; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: P (trabalho) / M (uso do plano).

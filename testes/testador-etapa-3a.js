@@ -1,6 +1,6 @@
 // Testes escritos pelo subagente testador na etapa 3A: passagem no pior caso e partidas longas.
 
-import { velocidadeDaTrilha } from '../js/movimento.js';
+import { VELOCIDADE_LATERAL, VELOCIDADE_MAXIMA, velocidadeDaTrilha } from '../js/movimento.js';
 import { criarObstaculos } from '../js/obstaculos.js';
 import { criarPartida, DISTANCIA_INICIAL } from '../js/partida.js';
 import { criarPista } from '../js/pista.js';
@@ -46,7 +46,7 @@ export default function registrar({ teste, igual }) {
                     if (ocupado) continue;
                     const alvos = [lateral, ...pedras.flatMap(o => [-1, 1].map(lado => o.lateral + lado * (o.meiaLargura + 0.5)))]
                         .filter(alvo => Math.abs(alvo) < 5);
-                    for (const inercia of [-9, 9]) {
+                    for (const inercia of [-VELOCIDADE_LATERAL, VELOCIDADE_LATERAL]) {
                         const passou = alvos.some(alvo => [false, true].some(pula => escapa(pista, de, ate, lateral, inercia, alvo, pula)));
                         if (!passou) throw new Error(`semente ${semente * 104729}, fileira em ${ate[0].s} m, saindo de ${lateral} m com ${inercia} m/s de lado`);
                     }
@@ -64,7 +64,7 @@ export default function registrar({ teste, igual }) {
             for (let i = 0; cervo.s < 50000; i++) {
                 const antes = cervo.s;
                 partida.avancar({ direcao: Math.sin(i / 50) > 0 ? 1 : -1, pular: i % 30 === 0 }, quadros[i % quadros.length]);
-                const certo = cervo.s >= antes && cervo.s - antes < 3.9 && cervo.altura >= 0
+                const certo = cervo.s >= antes && cervo.s - antes < VELOCIDADE_MAXIMA * 0.1 + 0.1 && cervo.altura >= 0
                     && Number.isFinite(cervo.lateral) && partida.distancia >= 0 && partida.distancia <= DISTANCIA_INICIAL;
                 if (!certo) throw new Error(`semente ${semente}, quadro ${i}: ${JSON.stringify(partida)}`);
                 partida.distancia = DISTANCIA_INICIAL;       // sem captura, para a corrida seguir

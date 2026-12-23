@@ -1,6 +1,6 @@
 // Testes dos obstáculos sorteados: variedade, repetição pela semente e passagem garantida.
 
-import { criarObstaculos, MEIA_PASSAGEM, PRIMEIRA_FILEIRA } from '../js/obstaculos.js';
+import { criarObstaculos, maiorDesvio, MEIA_PASSAGEM, PRIMEIRA_FILEIRA } from '../js/obstaculos.js';
 import { criarPartida } from '../js/partida.js';
 import { criarPista, MEIA_LARGURA } from '../js/pista.js';
 
@@ -82,11 +82,36 @@ export default function registrar({ teste, igual }) {
         }
     });
 
+    teste('obstáculos: o maior desvio ignora laguinhos e não conta fresta apertada como passagem', () => {
+        const pedra = (lateral, meiaLargura = 1) => ({ tipo: 'pedra', lateral, meiaLargura });
+        const desvio = (...itens) => Number(maiorDesvio(itens).toFixed(6));
+        igual(desvio({ tipo: 'laguinho', lateral: 0, meiaLargura: 2 }), 0, 'laguinho:');
+        igual(desvio(pedra(0)), 1.5, 'no meio, sai pelos dois lados:');
+        igual([desvio(pedra(-4)), desvio(pedra(4))], [2.5, 2.5], 'na borda, só por um:');
+        igual(desvio(pedra(1.6), pedra(-1.6)), 3.1, 'fresta de 0,2 m:');
+        igual(desvio(pedra(-2), pedra(2)), 1.5, 'vão largo:');
+    });
+
     teste('obstáculos: descartar os de trás não muda os da frente', () => {
         const obstaculos = criarObstaculos(5);
         const antes = obstaculos.entre(500, 900);
         obstaculos.descartarAntesDe(500);
         igual([obstaculos.entre(0, 499), obstaculos.entre(500, 900)], [[], antes]);
+    });
+
+    teste('obstáculos: pular sem parar no centro, sem olhar, dura no máximo 30 s na mediana', () => {
+        const tempos = Array.from({ length: 101 }, (_, i) => {
+            const [pista, obstaculos] = [criarPista(i * 7919 + 1), criarObstaculos(i * 7919 + 1)];
+            const partida = criarPartida(pista, obstaculos);
+            while (!partida.capturado && partida.tempo < 300) {
+                const desvio = -partida.cervo.lateral - partida.cervo.velocidadeLateral / 12;
+                partida.avancar({ direcao: Math.abs(desvio) < 0.1 ? 0 : Math.sign(desvio), pular: true }, QUADRO);
+                obstaculos.descartarAntesDe(partida.cervo.s - 12);
+                pista.descartarAntesDe(partida.cervo.s - 100);
+            }
+            return partida.tempo;
+        }).sort((a, b) => a - b);
+        igual(tempos[50] <= 30, true, `mediana de ${tempos[50]} s:`);
     });
 
     teste('obstáculos: em 40 pistas dá para passar sem bater, do começo e na velocidade máxima', () => {
