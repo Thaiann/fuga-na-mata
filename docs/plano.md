@@ -135,13 +135,21 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 5B: jogar no celular, já no github.io.** Pedido: o jogo publicado abre também no celular, então o toque vem antes da publicação; testar direto no endereço publicado, sem liberar o Wi-Fi local (escolha do usuário).
-  - Itens: desviar segurando o lado esquerdo ou direito da tela, e pulo por gesto ou botão, a escolher no teste; tela em pé e deitada, sem rolar nem dar zoom; ajuda com os controles de toque no lugar das teclas; desempenho medido no aparelho do usuário, com modo mais leve se precisar; primeira publicação no github.io.
-  - Antes de publicar: conferir os dados pessoais nos arquivos e no histórico do Git, e ter o ok do usuário para criar o repositório público e enviar a `main`.
-  - Pronto quando: o jogo abre no github.io; o usuário joga uma partida inteira no celular dele, fluida, e aprova; no computador nada muda; os testes passam.
+- [ ] **Etapa 5B: toque e tela do celular.** Pedido: o jogo publicado abre também no celular, então o toque vem antes da publicação (dividida em 5B e 5C com ok do usuário).
+  - Itens: desviar segurando o lado esquerdo ou direito da tela, e pulo por gesto ou botão; tela em pé e deitada, sem rolar nem dar zoom; ajuda com os controles de toque no lugar das teclas.
+  - Pronto quando: dá para jogar uma partida inteira só com toque simulado no navegador, em pé e deitado; no computador nada muda; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).
   - Testador: entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 5C: primeira publicação e desempenho no celular.** Testar direto no github.io, sem liberar o Wi-Fi local (escolha do usuário).
+  - Itens: primeira publicação no github.io; escolha do jeito de pular, com o usuário testando; desempenho medido no aparelho dele, com modo mais leve se precisar.
+  - Antes de publicar: conferir os dados pessoais nos arquivos e no histórico do Git, e ter o ok do usuário para criar o repositório público e enviar a `main`.
+  - Pronto quando: o jogo abre no github.io; o usuário joga uma partida inteira no celular dele, fluida, e aprova; no computador nada muda; os testes passam.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / M (uso do plano).
+  - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
 - [ ] **Etapa 7: dia e noite.** Céu e luz variando durante a partida.
@@ -158,7 +166,7 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim (botão de mudo).
-- [ ] **Etapa 9: acabamento e versão final.** Ajuste da dificuldade, desempenho, README e a versão final no github.io (a primeira sai na 5B).
+- [ ] **Etapa 9: acabamento e versão final.** Ajuste da dificuldade, desempenho, README e a versão final no github.io (a primeira sai na 5C).
   - Pronto quando: a dificuldade foi ajustada com o usuário, o jogo roda fluido no PC e no celular dele, o README tem prints e a versão final abre e se joga pelo github.io nos dois.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).

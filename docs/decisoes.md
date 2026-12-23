@@ -24,8 +24,8 @@ Decisão nova entra aqui com o porquê.
 ## Ordem das etapas (etapa 1, 22/12/2026)
 
 - **As regras vêm antes da arte:** o jogo fica jogável com formas simples na etapa 3. Porquê: testar cedo se é divertido, quando ainda é barato mudar.
-- **Publicação no github.io junto com a etapa 9** (decidido na etapa 2, 22/12/2026). Porquê: a primeira versão pública já sai com a arte, o som e o README prontos. Mudou em 23/12/2026: a primeira publicação sai na etapa 5B, para o usuário testar no celular; a versão final continua na 9.
-- **Celular só depois da etapa 9** (mudou em 23/12/2026: entra na etapa 5B, com a primeira publicação, porque o github.io abre também no celular), mas os controles já nascem separados do resto do código na etapa 2. Porquê: o toque entra depois sem refazer o jogo.
+- **Publicação no github.io junto com a etapa 9** (decidido na etapa 2, 22/12/2026). Porquê: a primeira versão pública já sai com a arte, o som e o README prontos. Mudou em 23/12/2026: a primeira publicação sai na etapa 5C, para o usuário testar no celular; a versão final continua na 9.
+- **Celular só depois da etapa 9** (mudou em 23/12/2026: o toque entra na etapa 5B e a primeira publicação na 5C, porque o github.io abre também no celular), mas os controles já nascem separados do resto do código na etapa 2. Porquê: o toque entra depois sem refazer o jogo.
 
 ## Trilha e movimento (etapa 2, 22/12/2026)
 
