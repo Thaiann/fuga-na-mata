@@ -69,7 +69,7 @@ Números provisórios: o usuário jogou, achou que melhorou e decidiu acertar o 
 - **A onça aparece com 18 m ou menos no medidor (22 desde a 3D), logo atrás e ao lado do cervo; a câmera recua um pouco.** Porquê: uma batida já mostra o perigo, sem esconder o cervo nem a trilha.
 - **O desenho da onça salta os obstáculos.** Porquê: só a distância decide a captura (e, desde a 3E, os corações); ela não pode atravessar pedra na tela.
 - **Recorde em segundos inteiros,** como no placar. Porquê: "novo recorde" com o mesmo tempo na tela confundiria.
-- **Modo `?gravar`:** o jogo resume cada partida em números, que o usuário copia; nada é enviado. Porquê: ajustar a dificuldade pelo que acontece nas partidas dele, e não por palpite.
+- **Modo `?gravar`:** o jogo resume cada partida em números, que o usuário copia; nada é enviado. Porquê: ajustar a dificuldade pelo que acontece nas partidas dele, e não por palpite. Retirado na etapa 4E: a dificuldade já foi aprovada.
 - **Partida com `?semente=` não vale recorde.** Porquê: a pista repetida dá para decorar.
 - **Sem armazenamento no navegador, o recorde vale só até fechar a página.** Porquê: o jogo não pode parar por isso.
 
@@ -143,3 +143,9 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **O chão e a serra se afastam com a névoa, contando os cantos de uma tela 21:9.** Porquê: a névoa é medida para a frente, e no canto da tela ela só fecha bem mais longe. Tela 32:9 não está garantida.
 - **A nitidez confere de novo, de tempos em tempos, se baixar ajuda.** Porquê: depois de um limite de 30 quadros por segundo ou de uma carga passageira, ela ficava presa no máximo com o jogo lento. Com o limite firme, isso custa alguns segundos de imagem menos nítida, cada vez mais raros.
 - **Em tela estreita, o aviso de captura fica abaixo do placar.** Porquê: em 375 px ele tapava o fim do placar.
+
+## Pendências de lógica e robustez (etapa 4E, 23/12/2026)
+
+- **O laguinho também garante a folga de pouso (0,35 s), mas só quando a fileira seguinte vem perto demais;** o galho e o bicho continuam somando a folga sempre. Porquê: quem pula o laguinho ainda está no ar, e o ritmo já aprovado não afrouxa.
+- **Recorde salvo acima de 10 minutos conta como nenhum.** Porquê: a velocidade cresce sem parar, e ninguém chega perto disso; só um número adulterado passa.
+- **Se um arquivo do jogo faltar ou tiver erro, um aviso pede para recarregar a página.** Porquê: o "Carregando…" ficava para sempre. O código do aviso mora no `index.html`, para funcionar mesmo sem os arquivos.

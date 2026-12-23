@@ -11,7 +11,7 @@ import { distanciaAos, velocidadeDaTrilha, visaoEm } from '../js/ritmo.js';
 const QUADRO = 1 / 60;
 const QUADROS = [1 / 60, 1 / 30, 1 / 144, 0.05, 0.1];    // irregulares
 const REACAO = 0.25;
-const MATO_MAXIMO = 0.8;                 // segundos (docs/decisoes.md)
+const MATO_MAXIMO = 0.45;                // segundos: "pisar no mato por um instante" (docs/decisoes.md); o pior caso medido é 0,39
 const reta = { ponto: () => ({ x: 0, y: 0, z: 0, rumo: 0, curva: 0, inclinacao: 0 }), descartarAntesDe() {} };
 const limitar = (valor, limite) => Math.max(-limite, Math.min(limite, valor));
 
@@ -43,7 +43,8 @@ function saida(fileira, lateral, inercia) {
 }
 
 // Segura a faixa em que está; só vai ao alvo 250 ms depois de a fileira sair da névoa.
-function passa(pista, estado, fileira, alvo, pulaLaguinho) {
+// antecedencia: quantos segundos antes da fileira ele pula (0 = não pula). Quem volta do mato precisa pular mais tarde, já na trilha.
+function passa(pista, estado, fileira, alvo, antecedencia) {
     const partida = criarPartida(pista, { entre: () => fileira });
     const { cervo } = partida;
     Object.assign(cervo, estado);
@@ -59,7 +60,7 @@ function passa(pista, estado, fileira, alvo, pulaLaguinho) {
             : Math.abs(alvo) > MEIA_LARGURA && falta > 0.3 ? Math.sign(alvo) * 4.6 : alvo;
         const desvio = rumo - cervo.lateral - cervo.velocidadeLateral / (cervo.noAr ? 3 : 12);
         const direcao = partida.tempo < REACAO ? 0 : limitar(desvio * 4, 1);
-        partida.avancar({ direcao, pular: pulaLaguinho && falta > 0 && falta < 0.33 }, dt);
+        partida.avancar({ direcao, pular: falta > 0 && falta < antecedencia }, dt);
         if (partida.batidas || partida.capturado) return false;
         if (cervo.foraDaTrilha) noMato += dt;
     }
@@ -140,7 +141,7 @@ export default function registrar({ teste, igual }) {
                     const alvos = [lateral, 0, -5.5, 5.5, ...moitas.flatMap(o => [-1, 1].map(lado => o.lateral + lado * (o.meiaLargura + 0.5)))]
                         .filter(alvo => Math.abs(alvo) < MEIA_LARGURA + 0.6);
                     saidas++;
-                    if (!alvos.some(alvo => [false, true].some(pula => passa(pista, estado, ate, alvo, pula)))) {
+                    if (!alvos.some(alvo => [0, 0.33, 0.1].some(antecedencia => passa(pista, estado, ate, alvo, antecedencia)))) {
                         throw new Error(`semente ${semente * 15485863}, fileira em ${ate[0].s} m, saindo de ${JSON.stringify(estado)}`);
                     }
                 }

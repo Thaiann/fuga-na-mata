@@ -2,7 +2,7 @@
 
 Arquivo novo entra aqui, com uma linha.
 
-- `index.html`: página do jogo: a área do desenho, o placar, a ajuda das teclas, o aviso de carregando, o aviso de captura e o aviso de quando o 3D não abre.
+- `index.html`: página do jogo: a área do desenho, o placar, a ajuda das teclas, o aviso de carregando, o aviso de captura e os avisos de quando o 3D não abre ou um arquivo do jogo não carrega.
 - `css/jogo.css`: estilos da página.
 - `js/`: o jogo. A lógica (pista, movimento, obstáculos e partida) não conhece o desenho; a cena e o placar só a leem.
   - `js/principal.js`: cria cada partida (e a próxima, no "jogar de novo") e roda um quadro por vez. `?semente=123` no endereço repete a mesma pista.
@@ -12,7 +12,6 @@ Arquivo novo entra aqui, com uma linha.
   - `js/obstaculos.js`: sorteio das fileiras de galhos, laguinhos, moitas e bichos que cruzam, sempre com passagem.
   - `js/partida.js`: regras: tempo, batida, corações, tontura, distância da onça, captura e o andar dos bichos. Os números de ajuste ficam no topo.
   - `js/recorde.js`: melhor tempo, salvo no navegador (`localStorage`).
-  - `js/gravador.js`: modo de teste ligado por `?gravar` no endereço: resume cada partida (batidas, teclas, quadros lentos) para ajustar a dificuldade, com o botão "Copiar dados".
   - `js/controles.js`: teclas viram comandos (`direcao`, `pular` e `recomecar`); o toque do celular entra aqui no futuro.
   - `js/cena.js`: desenho em 3D no estilo HD-2D: horizonte, luz, chão em pedaços, obstáculos, câmera e bichos.
   - `js/hd2d.js`: o estilo HD-2D: modelo 3D que vira pixel art (animado, para os bichos; parado, para a floresta), e a lente (desfoque, brilho, cores e bordas).
@@ -35,7 +34,7 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/obstaculos.js`: sorteio e passagem, com um jogador simulado que corre dezenas de pistas sem bater.
   - `testes/partida.js`: regras da partida e o placar.
   - `testes/recorde.js`: salvar, reabrir e dados estragados.
-  - `testes/gravador.js`: o resumo da partida e o botão de copiar.
+  - `testes/carregamento.js`: o aviso quando um arquivo do jogo falta ou tem erro.
   - `testes/onca.js`: a onça aparece, some, salta e pousa.
   - `testes/nitidez.js`: a nitidez cai, volta e não oscila, em monitores e computadores diferentes, e não fica presa quando a carga ou o limite de quadros muda.
   - `testes/testador-etapa-2.js`: casos difíceis achados pelo testador (pulo no mato, pista de 40 km, reação atrasada).
@@ -44,6 +43,7 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/testador-etapa-3c.js`: escapar do bicho pulando ou só desviando, de qualquer saída e velocidade, e o salto da onça sem tranco.
   - `testes/testador-etapa-3d.js`: até os 5 minutos: passagem, colisão, bichos, pista esticada, morros que escondem e o salto da onça.
   - `testes/testador-etapa-3e.js`: a terceira batida em quadros longos e na grama, a tontura no último coração e o placar de verdade em duas partidas.
+  - `testes/testador-etapa-4e.js`: setas no mesmo quadro, recorde e distâncias estranhas, folga depois do laguinho e o aviso de falha com o jogo aberto.
   - `testes/floresta.js`: árvore, moita, pedra, esquilo e passarinho nunca nascem onde o cervo corre, a mesma pista tem a mesma floresta, nada alto tapa a trilha nas curvas, e as plantas chegam além da névoa até os 8 minutos.
   - `testes/obstaculos-desenhados.js`: o que está pintado tem a largura e a altura que batem, e o salto do coelho vai para a frente nos dois sentidos.
   - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão nem obstáculos entre partidas; a onça já está pronta quando aparece; o ângulo abre igual em 60 e 144 Hz; o chão passa da névoa em tela 21:9 (a aparência é da prova visual).

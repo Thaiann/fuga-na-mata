@@ -35,7 +35,7 @@ const CHANCE_LAGUINHO = 0.2;             // onde ele cabe; no resto, moita: pula
 const INTERVALO_MINIMO = 0.8;
 const INTERVALO_EXTRA = 0.4;             // a mais no começo; some aos poucos
 const INTERVALO_SORTEADO = [0.35, 0.1];  // até quanto o sorteio soma, no começo e no aperto total
-const FOLGA_DO_PULO = 0.35;              // depois do galho ou do bicho, o cervo ainda está pousando
+const FOLGA_DO_PULO = 0.35;              // depois do que se pula (galho, bicho ou laguinho), o cervo ainda está pousando
 const TEMPO_DE_REAGIR = 0.65;
 const TRAVESSIA = VELOCIDADE_LATERAL * (1 - PUXAO_MAXIMO);       // m/s de lado, contra a curva
 const FOLGA_DO_CORPO = 0.5;              // de cada lado da moita, para o centro do cervo
@@ -66,7 +66,7 @@ export function criarObstaculos(semente) {
     let lista = [];
     let proxima = PRIMEIRA_FILEIRA;      // onde fica a próxima fileira
     let intervalo = Infinity;            // tempo desde a fileira anterior
-    let folga = 0;                       // a mais, se a anterior foi um galho ou um bicho
+    let folga = 0;                       // a mais, se na anterior havia o que pular
     let proximoId = 0;
     let fileira = [];
 
@@ -135,9 +135,11 @@ export function criarObstaculos(semente) {
         if (falta > 0) proxima += velocidadeDaTrilha(proxima) * falta;
         for (const obstaculo of fileira) lista.push({ id: proximoId++, s: proxima, ...obstaculo });
 
-        folga = galho || bicho ? FOLGA_DO_PULO : 0;
+        folga = fileira.some(({ tipo }) => tipo !== 'moita') ? FOLGA_DO_PULO : 0;
         const sorteado = INTERVALO_SORTEADO[0] + (INTERVALO_SORTEADO[1] - INTERVALO_SORTEADO[0]) * aperto;
-        intervalo = INTERVALO_MINIMO + INTERVALO_EXTRA * (1 - aperto) + sortear(0, sorteado) + folga;
+        intervalo = INTERVALO_MINIMO + INTERVALO_EXTRA * (1 - aperto) + sortear(0, sorteado);
+        // O laguinho também se contorna: ele só garante a folga na conta acima, sem afrouxar o ritmo.
+        if (galho || bicho) intervalo += folga;
         // A velocidade é a de quem chega à próxima fileira, que é a maior do trecho.
         const estimada = proxima + velocidadeDaTrilha(proxima) * intervalo;
         proxima += velocidadeDaTrilha(estimada) * intervalo;

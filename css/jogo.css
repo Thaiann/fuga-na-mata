@@ -153,27 +153,6 @@ body {
     background: #ffd87a;
 }
 
-.captura .copiar {
-    display: block;
-    margin: 12px auto 0;
-    color: #fff;
-    background: rgb(255 255 255 / 20%);
-}
-
-.captura .copiar:hover {
-    background: rgb(255 255 255 / 30%);
-}
-
-.captura .copiar[hidden] {
-    display: none;
-}
-
-.dados {
-    width: 100%;
-    height: 60px;
-    margin-top: 12px;
-}
-
 .captura button:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 3px;
@@ -209,6 +188,7 @@ body {
     inset: 0;
     display: grid;
     place-content: center;
+    margin: 0;
     padding: 24px;
     text-align: center;
     background: #14506a;

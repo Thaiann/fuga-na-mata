@@ -31,7 +31,8 @@ function jogar(semente, inicio, distancia) {
     const partida = criarPartida(pista, obstaculos);
     const { cervo } = partida;
     Object.assign(cervo, { s: inicio, lateral: semente % 2 ? 4.5 : -4.5 });
-    const livre = inicio + velocidadeDaTrilha(inicio) * 0.7;         // não começa em cima de um obstáculo
+    // Largado no meio de um intervalo: a primeira fileira vem com o tempo de atravessar a trilha, como no jogo.
+    const livre = inicio + velocidadeDaTrilha(inicio) * 1.6;
     obstaculos.entre(0, livre);
     obstaculos.descartarAntesDe(livre);
     cervo.velocidade = inicio > 20 ? velocidadeDaTrilha(inicio) : 0;
@@ -106,6 +107,23 @@ export default function registrar({ teste, igual }) {
         igual([desvio(moita(-4)), desvio(moita(4))], [2.5, 2.5], 'na borda, só por um:');
         igual(desvio(moita(1.6), moita(-1.6)), 3.1, 'fresta de 0,2 m:');
         igual(desvio(moita(-2), moita(2)), 1.5, 'vão largo:');
+    });
+
+    teste('obstáculos: depois do que se pula, a fileira seguinte dá tempo de pousar, reagir e desviar', () => {
+        const quantos = { galho: 0, bicho: 0, laguinho: 0 };
+        for (let semente = 0; semente < 60; semente++) {
+            const lista = fileiras(criarObstaculos(semente * 7919), distanciaAos(150));
+            for (let i = 1; i < lista.length; i++) {
+                const pulado = lista[i - 1].itens.find(({ tipo }) => tipo !== 'moita');
+                if (!pulado) continue;
+                quantos[pulado.tipo]++;
+                const tempo = (lista[i].s - lista[i - 1].s) / velocidadeDaTrilha(lista[i].s);
+                // 0,35 s para pousar, 0,65 s para reagir e a travessia a 7,2 m/s, contra a curva mais forte.
+                const preciso = 0.35 + 0.65 + maiorDesvio(lista[i].itens) / 7.2;
+                if (tempo < preciso - 0.02) throw new Error(`semente ${semente * 7919}, ${pulado.tipo} em ${lista[i - 1].s} m: ${tempo} s de ${preciso}`);
+            }
+        }
+        igual(Object.values(quantos).every(vezes => vezes > 100), true, `${JSON.stringify(quantos)}:`);
     });
 
     teste('obstáculos: descartar os de trás não muda os da frente', () => {

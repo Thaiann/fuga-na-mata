@@ -2,7 +2,7 @@
 
 Jogo de corrida em 3D para navegador, inspirado no estilo do clássico Top Gear, do Super Nintendo. Você controla um cervo que foge de uma onça por uma trilha na floresta, desviando de obstáculos e pulando. O objetivo é fugir pelo maior tempo possível.
 
-**Situação:** em construção. Já dá para jogar do início à captura, todo em pixel art (estilo HD-2D), dos bichos à floresta e aos obstáculos: a trilha é sorteada a cada partida, a velocidade cresce sem parar, e há galhos, laguinhos, moitas e coelhos que cruzam a trilha. O cervo tem três corações: cada batida apaga um, deixa o cervo tonto e aproxima a onça, que aparece logo atrás dele. A partida acaba na terceira batida ou quando a onça o alcança; correr na grama também a aproxima. O melhor tempo fica salvo no navegador. O placar mostra o tempo, a velocidade, os corações e a distância da onça. Dos lados da trilha há esquilos, passarinhos e borboletas. A seguir vêm alguns acertos e, depois, a abertura e as telas do jogo.
+**Situação:** em construção. Já dá para jogar do início à captura, todo em pixel art (estilo HD-2D), dos bichos à floresta e aos obstáculos: a trilha é sorteada a cada partida, a velocidade cresce sem parar, e há galhos, laguinhos, moitas e coelhos que cruzam a trilha. O cervo tem três corações: cada batida apaga um, deixa o cervo tonto e aproxima a onça, que aparece logo atrás dele. A partida acaba na terceira batida ou quando a onça o alcança; correr na grama também a aproxima. O melhor tempo fica salvo no navegador. O placar mostra o tempo, a velocidade, os corações e a distância da onça. Dos lados da trilha há esquilos, passarinhos e borboletas. A seguir vêm a abertura e as telas do jogo.
 
 **Teclas:** setas para os lados desviam; espaço ou seta para cima pula; Enter joga de novo depois da captura.
 
@@ -16,7 +16,6 @@ O projeto é estático, sem PHP e sem instalação de pacotes, mas precisa de um
 ## Modos de teste
 
 - `?semente=7` no endereço repete a mesma pista (não vale recorde).
-- `?gravar` resume cada partida em números (batidas, teclas, quadros lentos) e mostra o botão "Copiar dados" na captura. Nada é enviado.
 
 ## Testes
 

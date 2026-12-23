@@ -12,6 +12,7 @@ const ACOES = {
 
 export function criarControles(alvo = window) {
     const apertadas = new Set();
+    const tocadas = new Set();           // desde a última leitura: o toque mais curto que um quadro também conta
     let pular = false;
     let recomecar = false;
 
@@ -25,11 +26,13 @@ export function criarControles(alvo = window) {
         if (acao === 'pulo' && !evento.repeat) pular = true;
         if (acao === 'recomecar' && !evento.repeat) recomecar = true;
         apertadas.add(acao);
+        tocadas.add(acao);
     });
     alvo.addEventListener('keyup', evento => apertadas.delete(ACOES[evento.code]));
     // Ao trocar de janela, o keyup não chega: solta tudo.
     alvo.addEventListener('blur', () => {
         apertadas.clear();
+        tocadas.clear();
         pular = false;
         recomecar = false;
     });
@@ -37,11 +40,13 @@ export function criarControles(alvo = window) {
     return {
         // direcao: -1 esquerda, 0, 1 direita. pular e recomecar: verdadeiros uma vez por toque.
         ler() {
+            const vale = acao => Number(apertadas.has(acao) || tocadas.has(acao));
             const comandos = {
-                direcao: Number(apertadas.has('direita')) - Number(apertadas.has('esquerda')),
+                direcao: vale('direita') - vale('esquerda'),
                 pular,
                 recomecar,
             };
+            tocadas.clear();
             pular = false;
             recomecar = false;
             return comandos;

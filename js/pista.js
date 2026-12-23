@@ -127,7 +127,7 @@ export function criarPista(semente) {
     // Libera a memória do que já ficou para trás.
     function descartarAntesDe(s) {
         const quantas = Math.min(Math.floor(s / PASSO) - primeira, amostras.length - 2);
-        if (quantas <= 0) return;
+        if (!(quantas > 0)) return;     // também com distância inválida (NaN)
         amostras.splice(0, quantas);
         primeira += quantas;
     }

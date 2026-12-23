@@ -2,7 +2,6 @@
 
 import { criarCena } from './cena.js';
 import { criarControles } from './controles.js';
-import { criarGravador, ligarBotaoDeCopiar } from './gravador.js';
 import { criarObstaculos } from './obstaculos.js';
 import { criarPartida } from './partida.js';
 import { criarPista } from './pista.js';
@@ -20,18 +19,12 @@ function iniciar() {
     const cena = criarCena(document.querySelector('#jogo'));
     const placar = criarPlacar(document, novaPartida);
     const recorde = criarRecorde();
-    // ?gravar: modo de teste que resume as partidas em números.
-    const gravador = endereco.has('gravar') ? criarGravador() : null;
-    const limparBotao = gravador && ligarBotaoDeCopiar(document, gravador);
     let partida;
-    let pista;
 
     function novaPartida() {
         const semente = escolherSemente();
         const obstaculos = criarObstaculos(semente);
-        pista = criarPista(semente);
-        gravador?.iniciar(semente);
-        limparBotao?.();
+        const pista = criarPista(semente);
         recorde.novo = false;
         partida = criarPartida(pista, obstaculos);
         cena.comecar(pista, obstaculos);
@@ -50,7 +43,6 @@ function iniciar() {
         anterior = agora;
         const jaCapturado = partida.capturado;
         partida.avancar(comandos, dt);
-        if (!jaCapturado) gravador?.anotar(partida, comandos, pista, dt);
         // Pista repetida pelo endereço dá para decorar: não vale recorde.
         if (partida.capturado && !jaCapturado && !sementeFixa) recorde.registrar(partida.tempo);
         cena.desenhar(partida, dt);
@@ -67,4 +59,5 @@ setTimeout(() => {
         document.querySelector('#erro').hidden = false;
     }
     document.querySelector('#carregando').hidden = true;
+    document.querySelector('#falha').hidden = true;      // um erro de fora do jogo durante a carga (uma extensão, por exemplo) não o cobre
 }, 50);

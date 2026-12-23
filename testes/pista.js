@@ -50,6 +50,14 @@ export default function registrar({ teste, igual }) {
         }
     });
 
+    teste('pista: descartar com distância inválida não muda nada', () => {
+        const [inteira, descartada] = [criarPista(3), criarPista(3)];
+        descartada.ponto(500);
+        descartada.descartarAntesDe(100);
+        descartada.descartarAntesDe(NaN);
+        for (const s of [100, 300, 900]) igual(descartada.ponto(s), inteira.ponto(s), `${s} m:`);
+    });
+
     teste('pista: distância inválida dá erro em vez de travar', () => {
         for (const s of [Infinity, NaN]) {
             let erro;

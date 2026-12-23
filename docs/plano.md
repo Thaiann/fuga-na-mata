@@ -120,7 +120,7 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 4E: pendências de lógica e robustez.**
+- [x] **Etapa 4E: pendências de lógica e robustez.** Entregou os itens abaixo corrigidos: toque curto que conta, aviso quando o jogo não carrega, recorde adulterado ignorado e tempo de pousar depois do laguinho, sem o modo `?gravar`. Pedido: corrigir as pendências de lógica antes de seguir.
   - Itens: toque curto na seta que se perde; "Carregando…" para sempre se um arquivo falhar; recorde absurdo aceito; retirar o modo `?gravar` inteiro (o usuário não precisa mais dele); `descartarAntesDe(NaN)` sem validação; folga de pouso depois do laguinho; teste que aceita até 0,8 s no mato para escapar; dados pessoais em `docs/fechar-etapa.md`.
   - Pronto quando: cada defeito corrigido tem um teste que o pega; nada do `?gravar` sobra no jogo; os testes passam.
   - Teto: no máximo 3 tentativas para o mesmo erro.

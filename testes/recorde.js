@@ -26,6 +26,18 @@ export default function registrar({ teste, igual }) {
         }
     });
 
+    teste('recorde: acima de 10 minutos é adulterado e não conta, e o jogo nunca salva mais que isso', () => {
+        for (const [valor, melhor] of [['600', 600], ['601', 0], ['999999999', 0], [String(Number.MAX_SAFE_INTEGER), 0]]) {
+            igual(criarRecorde(() => criarGaveta(valor)).melhor, melhor, `"${valor}":`);
+        }
+        const gaveta = criarGaveta('999999999');
+        const recorde = criarRecorde(() => gaveta);
+        recorde.registrar(45);
+        igual([recorde.melhor, recorde.novo, criarRecorde(() => gaveta).melhor], [45, true, 45], 'por cima do adulterado:');
+        recorde.registrar(700);
+        igual([recorde.melhor, criarRecorde(() => gaveta).melhor], [600, 600], 'partida de mais de 10 minutos:');
+    });
+
     teste('recorde: os das dificuldades antigas não contam mais', () => {
         for (const antiga of ['fuga-na-mata:recorde', 'fuga-na-mata:recorde-2']) {
             igual(criarRecorde(() => criarGaveta('247', antiga)).melhor, 0, antiga);

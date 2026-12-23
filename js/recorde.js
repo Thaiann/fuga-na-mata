@@ -3,11 +3,14 @@
 // Segundos inteiros, como o placar mostra. O número no fim muda quando a dificuldade muda e o recorde recomeça do zero.
 export const CHAVE = 'fuga-na-mata:recorde-3';
 
+// Segundos. A velocidade cresce sem parar, e ninguém chega perto de 10 minutos: mais que isso foi adulterado.
+export const RECORDE_MAXIMO = 600;
+
 export function criarRecorde(abrirGaveta = () => window.localStorage) {
     function lerSalvo() {
         try {
             const salvo = Number(abrirGaveta().getItem(CHAVE));
-            return Number.isSafeInteger(salvo) && salvo > 0 ? salvo : 0;
+            return Number.isInteger(salvo) && salvo > 0 && salvo <= RECORDE_MAXIMO ? salvo : 0;
         } catch {
             return 0;
         }
@@ -16,7 +19,7 @@ export function criarRecorde(abrirGaveta = () => window.localStorage) {
     const recorde = { melhor: lerSalvo(), novo: false, registrar };
 
     function registrar(tempo) {
-        const segundos = Math.floor(tempo);
+        const segundos = Math.min(RECORDE_MAXIMO, Math.floor(tempo));
         recorde.melhor = Math.max(recorde.melhor, lerSalvo());       // outra aba pode ter salvado um maior
         recorde.novo = segundos > recorde.melhor;
         if (!recorde.novo) return;

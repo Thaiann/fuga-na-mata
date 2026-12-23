@@ -8,7 +8,7 @@ import { distanciaAos, velocidadeDaTrilha } from '../js/ritmo.js';
 
 const QUADROS = [1 / 60, 1 / 30, 1 / 144, 0.05];         // irregulares
 const REACAO = 0.25;
-const MATO_MAXIMO = 0.8;                 // segundos: "pisar no mato por um instante"
+const MATO_MAXIMO = 0.45;                // segundos: "pisar no mato por um instante" (docs/decisoes.md); o pior caso medido é 0,39
 const TRECHOS = [[100, 700], [1500, 2100], [3500, 4100], [6000, 6600], ...[150, 240].map(t => [distanciaAos(t), distanciaAos(t + 7)])];
 
 const agrupar = lista => [...Map.groupBy(lista, ({ s }) => s).values()];

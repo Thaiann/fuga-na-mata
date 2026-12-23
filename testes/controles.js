@@ -23,6 +23,19 @@ export default function registrar({ teste, igual }) {
         igual(controles.ler().direcao, 1);
     });
 
+    teste('controles: o toque na seta mais curto que um quadro vale por um quadro', () => {
+        const { alvo, tecla, controles } = montar();
+        for (const [code, direcao] of [['ArrowLeft', -1], ['ArrowRight', 1]]) {
+            tecla('keydown', code);
+            tecla('keyup', code);
+            igual([controles.ler().direcao, controles.ler().direcao], [direcao, 0], code);
+        }
+        tecla('keydown', 'ArrowLeft');
+        tecla('keyup', 'ArrowLeft');
+        alvo.dispatchEvent(new Event('blur'));
+        igual(controles.ler().direcao, 0, 'trocou de janela logo depois:');
+    });
+
     teste('controles: espaço e seta para cima pulam uma vez por toque', () => {
         for (const code of ['Space', 'ArrowUp']) {
             const { tecla, controles } = montar();
