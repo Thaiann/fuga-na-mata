@@ -281,5 +281,8 @@ export function criarFloresta(renderizador) {
         }
     }
 
-    return { grupo, cervoVisto, atualizar, animar, limpar };
+    // Uma árvore só, fora dos canteiros, para a tela inicial.
+    const criarArvoreSolta = () => new Mesh(...modelos[0].figura);
+
+    return { grupo, cervoVisto, atualizar, animar, limpar, criarArvoreSolta };
 }

@@ -2,9 +2,9 @@
 
 Jogo de corrida em 3D para navegador, inspirado no estilo do clássico Top Gear, do Super Nintendo. Você controla um cervo que foge de uma onça por uma trilha na floresta, desviando de obstáculos e pulando. O objetivo é fugir pelo maior tempo possível.
 
-**Situação:** em construção. Já dá para jogar do início à captura, todo em pixel art (estilo HD-2D), dos bichos à floresta e aos obstáculos: a trilha é sorteada a cada partida, a velocidade cresce sem parar, e há galhos, laguinhos, moitas e coelhos que cruzam a trilha. O cervo tem três corações: cada batida apaga um, deixa o cervo tonto e aproxima a onça, que aparece logo atrás dele. A partida acaba na terceira batida ou quando a onça o alcança; correr na grama também a aproxima. O melhor tempo fica salvo no navegador. O placar mostra o tempo, a velocidade, os corações e a distância da onça. Dos lados da trilha há esquilos, passarinhos e borboletas. A seguir vêm a abertura e as telas do jogo.
+**Situação:** em construção. Já dá para jogar do início à captura, todo em pixel art (estilo HD-2D), dos bichos à floresta e aos obstáculos: a trilha é sorteada a cada partida, a velocidade cresce sem parar, e há galhos, laguinhos, moitas e coelhos que cruzam a trilha. O cervo tem três corações: cada batida apaga um, deixa o cervo tonto e aproxima a onça, que aparece logo atrás dele. A partida acaba na terceira batida ou quando a onça o alcança; correr na grama também a aproxima. O melhor tempo fica salvo no navegador. O placar mostra o tempo, a velocidade, os corações e a distância da onça. Dos lados da trilha há esquilos, passarinhos e borboletas. Já tem tela inicial animada (o cervo bebendo num laguinho, com a onça à espreita) e pausa. A seguir vem a cena do susto que começa a corrida.
 
-**Teclas:** setas para os lados desviam; espaço ou seta para cima pula; Enter joga de novo depois da captura.
+**Teclas:** setas para os lados desviam; espaço ou seta para cima pula; P pausa e continua; Enter começa e joga de novo depois da captura.
 
 ## Como rodar
 

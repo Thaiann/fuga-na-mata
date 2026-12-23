@@ -17,7 +17,7 @@ body {
 }
 
 /* Fundo escuro: o texto se lê sobre o céu, a trilha ou o mato. */
-.titulo, .ajuda, .placar {
+.placar {
     position: fixed;
     box-sizing: border-box;
     margin: 0;
@@ -27,10 +27,163 @@ body {
     background: rgb(0 0 0 / 60%);
 }
 
+/* Tela inicial: o nome no alto e o botão embaixo, com a cena do laguinho livre no meio. */
+.inicio {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: clamp(12px, 5dvh, 48px) 16px clamp(12px, 4dvh, 36px);
+    text-align: center;
+}
+
 .titulo {
+    margin: 0;
+    line-height: 0;
+}
+
+.titulo svg {
+    width: min(92vw, 62dvh, 480px);
+    overflow: visible;
+    fill: none;
+    stroke-width: 25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.titulo .fundo {
+    stroke: #2a1408;
+    stroke-width: 43;
+}
+
+.titulo .fundo.fino {
+    stroke-width: 21;
+}
+
+.titulo .galhada {
+    stroke: #f0cf98;
+    stroke-width: 9;
+}
+
+.titulo .brilho {
+    stroke: rgb(255 255 255 / 55%);
+    stroke-width: 4;
+}
+
+/* As palavras balançam de leve, cada uma no seu tempo. */
+.palavra {
+    animation: balancar 2.6s ease-in-out infinite alternate;
+}
+
+.palavra:nth-of-type(2) {
+    animation-duration: 1.9s;
+}
+
+.palavra:nth-of-type(3) {
+    animation-duration: 3.1s;
+}
+
+@keyframes balancar {
+    from { translate: 0 -3px; }
+    to { translate: 0 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .palavra {
+        animation: none;
+    }
+}
+
+.convite {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+}
+
+.convite p {
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgb(0 0 0 / 60%);
+}
+
+.recorde-inicio {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.convite .botao {
+    min-width: 200px;
+    font-size: 1.5rem;
+}
+
+.ajuda span {
+    white-space: nowrap;
+}
+
+.convite .ajuda span + span::before {
+    content: "· ";
+}
+
+/* Sem o jogo, a tela inicial não pode receber o foco por baixo do aviso. */
+body:has(.erro:not([hidden])) .inicio {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    .convite .ajuda span {
+        display: block;
+    }
+
+    .convite .ajuda span + span::before {
+        content: none;
+    }
+}
+
+.pausar {
+    position: fixed;
     top: 12px;
     left: 12px;
-    font-size: 1.25rem;
+    width: 48px;
+    height: 48px;
+    padding: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: rgb(0 0 0 / 60%);
+    cursor: pointer;
+}
+
+.pausar:hover {
+    background: rgb(0 0 0 / 80%);
+}
+
+.pausar svg {
+    display: block;
+    fill: #fff;
+}
+
+.contagem {
+    position: fixed;
+    box-sizing: border-box;
+    inset: 0;
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    margin: 0;
+    padding-top: 14dvh;                  /* no céu: o cervo e a trilha ficam à vista */
+    font-size: 8rem;
+    line-height: 1.2;
+    font-weight: 900;
+    pointer-events: none;
+    -webkit-text-stroke: 0.12em #16351f;
+    paint-order: stroke fill;
+}
+
+/* Vale mais que o display de cada parte. */
+[hidden] {
+    display: none !important;
 }
 
 .placar {
@@ -101,7 +254,7 @@ body {
 }
 
 /* No céu: a onça alcançando o cervo continua à vista. */
-.captura {
+.aviso {
     position: fixed;
     top: max(12px, calc(46dvh - 230px));
     left: 50%;
@@ -115,11 +268,22 @@ body {
     transform: translateX(-50%);
 }
 
-.captura[hidden] {
-    display: none;
+.pausa {
+    display: grid;
+    gap: 12px;
+    width: 320px;
 }
 
-.captura h2 {
+.aviso .ajuda {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.pausa .ajuda span {
+    display: block;
+}
+
+.aviso h2 {
     margin: 0;
     font-size: 1.75rem;
 }
@@ -138,7 +302,9 @@ body {
     color: #ffc94d;
 }
 
-.captura button {
+/* Alto o bastante para o dedo. */
+.botao {
+    min-height: 48px;
     padding: 12px 20px;
     border: 0;
     border-radius: 8px;
@@ -149,18 +315,27 @@ body {
     cursor: pointer;
 }
 
-.captura button:hover {
+.botao:hover {
     background: #ffd87a;
 }
 
-.captura button:focus-visible {
+.discreto {
+    color: #fff;
+    background: rgb(255 255 255 / 20%);
+}
+
+.discreto:hover {
+    background: rgb(255 255 255 / 32%);
+}
+
+.botao:focus-visible, .pausar:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 3px;
 }
 
 /* Tela estreita: o aviso desce para baixo do placar, que ficaria tapado, e encolhe para não cobrir o cervo. */
 @media (max-width: 700px) and (min-height: 480px) {
-    .captura {
+    .aviso {
         top: max(146px, calc(46dvh - 230px));
         padding: 12px 24px 16px;
     }
@@ -174,15 +349,6 @@ body {
     }
 }
 
-.ajuda {
-    bottom: 12px;
-    left: 50%;
-    width: max-content;
-    max-width: calc(100% - 24px);
-    text-align: center;
-    transform: translateX(-50%);
-}
-
 .erro {
     position: fixed;
     inset: 0;
@@ -192,10 +358,6 @@ body {
     padding: 24px;
     text-align: center;
     background: #14506a;
-}
-
-.erro[hidden] {
-    display: none;
 }
 
 /* Enquanto as texturas e os bichos são criados (~2 s). */
@@ -209,8 +371,4 @@ body {
     color: #fff;
     font-size: 1.5rem;
     font-weight: 700;
-}
-
-.carregando[hidden] {
-    display: none;
 }

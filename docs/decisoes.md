@@ -149,3 +149,13 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **O laguinho também garante a folga de pouso (0,35 s), mas só quando a fileira seguinte vem perto demais;** o galho e o bicho continuam somando a folga sempre. Porquê: quem pula o laguinho ainda está no ar, e o ritmo já aprovado não afrouxa.
 - **Recorde salvo acima de 10 minutos conta como nenhum.** Porquê: a velocidade cresce sem parar, e ninguém chega perto disso; só um número adulterado passa.
 - **Se um arquivo do jogo faltar ou tiver erro, um aviso pede para recarregar a página.** Porquê: o "Carregando…" ficava para sempre. O código do aviso mora no `index.html`, para funcionar mesmo sem os arquivos.
+
+## Telas (etapa 5, 23/12/2026)
+
+- **Etapa 5 dividida em 5 (telas) e 5A (o susto).** Porquê: são duas entregas independentes, e o usuário testa uma de cada vez.
+- **A tela inicial é uma cena viva: o cervo bebe num laguinho, e a onça espreita atrás de uma moita e de uma árvore.** Porquê: ideia do usuário; o susto da 5A parte dela. Quando o cervo levanta a cabeça, a onça se abaixa: é a graça da cena.
+- **A cena fica na própria pista, onde o cervo larga.** Porquê: não há nada a carregar ao clicar em "Jogar", e a 5A pode seguir dela para a corrida sem trocar de cenário.
+- **O título é um letreiro de desenho animado, com letras traçadas em código:** "FUGA" com as pintas da onça e "MATA" com os chifres do cervo. Porquê: pedido do usuário, e nenhuma fonte de terceiros entra no projeto.
+- **A pausa volta com uma contagem 3-2-1, e trocar de janela também pausa.** Porquê: o jogo é rápido demais para voltar de repente.
+- **A ajuda das teclas aparece no início e na pausa, e não mais na corrida.** Porquê: libera a tela enquanto se joga.
+- **Na captura, nenhum botão vem selecionado.** Porquê: quem ainda aperta o pulo recomeçaria sem querer; Enter recomeça.

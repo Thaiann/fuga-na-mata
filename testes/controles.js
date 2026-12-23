@@ -55,6 +55,15 @@ export default function registrar({ teste, igual }) {
         }
     });
 
+    teste('controles: P pausa uma vez por toque, também com um botão focado', () => {
+        const alvo = document.createElement('div');
+        const jogo = criarControles(alvo);
+        const botao = alvo.appendChild(document.createElement('button'));
+        botao.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', bubbles: true }));
+        botao.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyP', bubbles: true, repeat: true }));
+        igual([jogo.ler().pausar, jogo.ler().pausar], [true, false]);
+    });
+
     teste('controles: num botão focado, Enter e espaço acionam o botão, não o jogo', () => {
         const alvo = document.createElement('div');
         const jogo = criarControles(alvo);
@@ -64,7 +73,7 @@ export default function registrar({ teste, igual }) {
             botao.dispatchEvent(evento);
             igual(evento.defaultPrevented, false, code);
         }
-        igual(jogo.ler(), { direcao: 0, pular: false, recomecar: false });
+        igual(jogo.ler(), { direcao: 0, pular: false, recomecar: false, pausar: false });
     });
 
     teste('controles: trocar de janela solta as teclas', () => {
@@ -73,7 +82,7 @@ export default function registrar({ teste, igual }) {
         tecla('keydown', 'Space');
         tecla('keydown', 'Enter');
         alvo.dispatchEvent(new Event('blur'));
-        igual(controles.ler(), { direcao: 0, pular: false, recomecar: false });
+        igual(controles.ler(), { direcao: 0, pular: false, recomecar: false, pausar: false });
     });
 
     teste('controles: só as teclas do jogo são tomadas do navegador', () => {

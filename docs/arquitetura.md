@@ -2,17 +2,20 @@
 
 Arquivo novo entra aqui, com uma linha.
 
-- `index.html`: página do jogo: a área do desenho, o placar, a ajuda das teclas, o aviso de carregando, o aviso de captura e os avisos de quando o 3D não abre ou um arquivo do jogo não carrega.
+- `index.html`: página do jogo: a área do desenho, a tela inicial (com o letreiro do título, desenhado em SVG), o placar, a pausa, a contagem, o aviso de carregando, o aviso de captura e os avisos de quando o 3D não abre ou um arquivo do jogo não carrega.
 - `css/jogo.css`: estilos da página.
 - `js/`: o jogo. A lógica (pista, movimento, obstáculos e partida) não conhece o desenho; a cena e o placar só a leem.
   - `js/principal.js`: cria cada partida (e a próxima, no "jogar de novo") e roda um quadro por vez. `?semente=123` no endereço repete a mesma pista.
+  - `js/fluxo.js`: em que tela o jogo está (início, corrida, pausa, contagem, captura) e o que leva de uma a outra. Só lógica.
+  - `js/telas.js`: mostra a tela do `fluxo.js` na página e liga os botões dela.
+  - `js/abertura.js`: a cena da tela inicial: lugares, câmera e o vaivém do cervo e da onça. Só números, sem desenho.
   - `js/ritmo.js`: quanto a corrida acelera e aperta com a distância: velocidade, aperto (retas e intervalos menores), alcance da visão e escala das curvas.
   - `js/pista.js`: pista sorteada sem fim (centro da trilha, curvas e morros).
   - `js/movimento.js`: corrida, desvio, puxão da curva, lentidão fora da trilha e pulo. Os números de ajuste ficam no topo.
   - `js/obstaculos.js`: sorteio das fileiras de galhos, laguinhos, moitas e bichos que cruzam, sempre com passagem.
   - `js/partida.js`: regras: tempo, batida, corações, tontura, distância da onça, captura e o andar dos bichos. Os números de ajuste ficam no topo.
   - `js/recorde.js`: melhor tempo, salvo no navegador (`localStorage`).
-  - `js/controles.js`: teclas viram comandos (`direcao`, `pular` e `recomecar`); o toque do celular entra aqui no futuro.
+  - `js/controles.js`: teclas viram comandos (`direcao`, `pular`, `recomecar` e `pausar`); o toque do celular entra aqui no futuro.
   - `js/cena.js`: desenho em 3D no estilo HD-2D: horizonte, luz, chão em pedaços, obstáculos, câmera e bichos.
   - `js/hd2d.js`: o estilo HD-2D: modelo 3D que vira pixel art (animado, para os bichos; parado, para a floresta), e a lente (desfoque, brilho, cores e bordas).
   - `js/nitidez.js`: a resolução do desenho, que cai se os quadros demorarem e volta quando se firmam.
@@ -20,7 +23,7 @@ Arquivo novo entra aqui, com uma linha.
   - `js/floresta.js`: a floresta em pixel art: fotografa os modelos do `bosque.js` e põe árvores, moitas, pedras, capim, flores e bichinhos ao longo da pista. As quantidades e distâncias ficam no topo.
   - `js/texturas.js`: texturas desenhadas em código (grama, terra, casca, folhas, laguinho, céu).
   - `js/modelagem.js`: peças comuns dos bichos: corpo arredondado com ossos, tubos, olhos e pose das pernas.
-  - `js/cervo.js` e `js/onca.js`: os modelos e as poses (correr, pular; o cervo também fica tonto).
+  - `js/cervo.js` e `js/onca.js`: os modelos e as poses (correr, pular; o cervo também fica tonto e bebe água; a onça se ajeita para o bote).
   - `js/perseguicao.js`: onde a onça aparece conforme a distância e o salto dela sobre os obstáculos. Só números, sem desenho.
   - `js/placar.js`: o que fica por cima do desenho: tempo, velocidade, corações, recorde, medidor da onça e aviso de captura.
   - `js/obstaculos-desenhados.js`: o desenho do galho, do laguinho, da moita e do coelho, em pixel art, do tamanho que bate em `js/obstaculos.js`.
@@ -30,6 +33,8 @@ Arquivo novo entra aqui, com uma linha.
 - `testes.html`: mini executor de testes, sem dependências. Carrega os arquivos de `testes/` que estão na lista `ARQUIVOS`.
 - `testes/`: um arquivo de testes por assunto.
   - `testes/pista.js`, `testes/movimento.js` e `testes/controles.js`: a lógica.
+  - `testes/fluxo.js`: as telas pelo teclado e pelos botões do `index.html`, e a contagem.
+  - `testes/abertura.js`: a onça se esconde a tempo, os dois cabem em qualquer tela e nada da cena sobra na corrida.
   - `testes/ritmo.js`: o que se enxerga à frente, e retas e intervalos que encurtam.
   - `testes/obstaculos.js`: sorteio e passagem, com um jogador simulado que corre dezenas de pistas sem bater.
   - `testes/partida.js`: regras da partida e o placar.

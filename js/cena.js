@@ -2,9 +2,10 @@
 // Lê a partida, nunca muda as regras dela.
 
 import {
-    BufferAttribute, BufferGeometry, DirectionalLight, Fog, HemisphereLight, Mesh, PCFShadowMap, PerspectiveCamera,
+    BufferAttribute, BufferGeometry, DirectionalLight, Fog, Group, HemisphereLight, Mesh, PCFShadowMap, PerspectiveCamera,
     Scene, Vector3, WebGLRenderer,
 } from '../bibliotecas/three/three.module.js';
+import { ARVORE, cameraDaAbertura, CERVO, encenar, ENFEITES, ONCA } from './abertura.js';
 import { criarHorizonte, materialDoChao } from './bosque.js';
 import { criarModeloDoCervo } from './cervo.js';
 import { criarLente, criarSprite } from './hd2d.js';
@@ -183,6 +184,7 @@ export function criarCena(canvas) {
     let pista;
     let obstaculos;
     let preparada = false;
+    let enfeites = null;                 // o laguinho, a moita e a árvore da tela inicial, enquanto ela aparece
 
     // Troca de pista: a cena (e o WebGL) continua a mesma de uma partida para outra.
     function comecar(novaPista, novosObstaculos) {
@@ -194,9 +196,31 @@ export function criarCena(canvas) {
         pedacos.clear();
         obstaculosDesenhados.clear();
         floresta.limpar(novaPista);
+        porEnfeites(false);
         [pista, obstaculos] = [novaPista, novosObstaculos];
         abertura = 0;
         onca.esconder();
+    }
+
+    function porEnfeites(mostrar) {
+        if (mostrar === Boolean(enfeites)) return;
+        spriteDoCervo.mostrar(false);    // a câmera corta: a foto dele é refeita já neste quadro, e não no próximo da animação
+        spriteDoCervo.mostrar(true);
+        if (enfeites) {
+            cena.remove(enfeites);       // as formas e os materiais são os da pista: não se apagam
+            enfeites = null;
+            return;
+        }
+        enfeites = new Group();
+        const arvore = floresta.criarArvoreSolta();
+        arvore.scale.setScalar(ARVORE.tamanho);
+        arvore.position.copy(lugarNoChao(pista, ARVORE.s, ARVORE.lateral, 0.15));
+        enfeites.add(arvore, ...ENFEITES.map(enfeite => {
+            const desenhado = fabrica.criar(enfeite, pista.ponto(enfeite.s));
+            desenhado.position.y = lugarNoChao(pista, enfeite.s, enfeite.lateral).y;
+            return desenhado;
+        }));
+        cena.add(enfeites);
     }
 
     function atualizarNevoa(visao) {
@@ -261,7 +285,11 @@ export function criarCena(canvas) {
             frente.z + Math.sin(frente.rumo) * lateral * 0.7,
         );
         abertura = abrirAngulo(abertura, cervo.velocidade, dt);
-        camera.fov = anguloBase + abertura;
+        aplicarCamera(anguloBase + abertura);
+    }
+
+    function aplicarCamera(angulo) {
+        camera.fov = angulo;
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
         horizonte.position.set(camera.position.x, camera.position.y - 6, camera.position.z);
@@ -314,6 +342,26 @@ export function criarCena(canvas) {
         }));
     }
 
+    // A tela inicial: a câmera de lado, o cervo no laguinho e a onça à espreita.
+    function atualizarAbertura() {
+        const { s, lateral, altura, alvo, angulo } = cameraDaAbertura(camera.aspect);
+        const [olho, meio] = [lugarNoChao(pista, s, lateral), lugarNoChao(pista, alvo.s, alvo.lateral)];
+        camera.position.set(olho.x, olho.y + altura, olho.z);
+        camera.lookAt(meio.x, meio.y + alvo.altura, meio.z);
+        aplicarCamera(angulo);
+
+        const calmo = menosMovimento.matches;
+        const cenaAgora = encenar(tempo, calmo);
+        const parado = { fase: 0, correndo: 0, voo: 0, subida: 0 };
+        spriteDoCervo.atualizar(renderizador, cena, camera, {
+            lugar: lugarNoChao(pista, CERVO.s, CERVO.lateral), rumo: CERVO.rumo, altura: 0, tempo,
+        }, agora => cervoDesenhado.posar({ ...parado, tempo: agora, tonto: 0, calmo, bebendo: cenaAgora.bebendo }));
+        spriteDaOnca.mostrar(true);
+        spriteDaOnca.atualizar(renderizador, cena, camera, {
+            lugar: lugarNoChao(pista, ONCA.s, ONCA.lateral), rumo: ONCA.rumo, altura: cenaAgora.altura, tempo,
+        }, agora => oncaDesenhada.posar({ ...parado, tempo: agora, rebolado: cenaAgora.rebolado }));
+    }
+
     function ajustarTamanho() {
         const [largura, altura] = nitidez.tamanho(canvas.clientWidth || 1, canvas.clientHeight || 1);
         renderizador.setSize(largura, altura, false);
@@ -324,7 +372,8 @@ export function criarCena(canvas) {
         anguloBase = Math.min(ANGULO_EM_PE, Math.max(ANGULO, vertical));
     }
 
-    function desenhar(partida, dt) {
+    // naAbertura: a tela inicial, antes de a partida andar.
+    function desenhar(partida, dt, naAbertura = false) {
         const { cervo, distancia } = partida;
         const chao = pista.ponto(cervo.s);
         const visao = visaoEm(cervo.s);
@@ -336,22 +385,30 @@ export function criarCena(canvas) {
         floresta.atualizar(cervo.s, visao, pista, (...onde) => lugarNoChao(pista, ...onde));
         if (!menosMovimento.matches) floresta.animar(tempo);
         atualizarObstaculos(cervo.s, visao);
-        onca.atualizar(cervo, distancia, obstaculos, dt);
-        atualizarCamera(cervo, chao, dt);
+        porEnfeites(naAbertura);
         atualizarSol(chao, chao.rumo);
-        atualizarBichos(partida, chao, dt);
-        floresta.cervoVisto.copy(naTrilha(chao, cervo.lateral)).setY(chao.y + cervo.altura + 1).applyMatrix4(camera.matrixWorldInverse);
+        if (naAbertura) {
+            atualizarAbertura();
+        } else {
+            onca.atualizar(cervo, distancia, obstaculos, dt);
+            atualizarCamera(cervo, chao, dt);
+            atualizarBichos(partida, chao, dt);
+        }
+        const lateral = naAbertura ? CERVO.lateral : cervo.lateral;
+        floresta.cervoVisto.copy(naTrilha(chao, lateral)).setY(chao.y + cervo.altura + 1).applyMatrix4(camera.matrixWorldInverse);
         const foco = camera.position.distanceTo(spriteDoCervo.figura.position);
         if (!preparada) {
             // Tudo o que só aparece mais tarde é desenhado uma vez aqui: a placa se prepara, e a corrida não trava.
             preparada = true;
             const amostras = fabrica.criarAmostras(chao);
             cena.add(...amostras);
-            spriteDaOnca.mostrar(true);
-            Object.assign(onca, { s: cervo.s, lateral: cervo.lateral });
-            desenharOnca();
+            if (!naAbertura) {
+                spriteDaOnca.mostrar(true);
+                Object.assign(onca, { s: cervo.s, lateral: cervo.lateral });
+                desenharOnca();
+            }
             lente.desenhar(cena, camera, foco);
-            spriteDaOnca.mostrar(onca.visivel);
+            if (!naAbertura) spriteDaOnca.mostrar(onca.visivel);
             cena.remove(...amostras);
         }
         lente.desenhar(cena, camera, foco);

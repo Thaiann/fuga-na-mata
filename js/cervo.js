@@ -140,8 +140,9 @@ export function criarModeloDoCervo() {
         { quadril: osso[`coxa${nome}`], joelho: osso[`canela${nome}`], pe: osso[`peTras${nome}`], dianteira: false, lado },
     ]);
 
+    // bebendo, de 0 a 1: focinho na água e patas da frente abertas.
     // calmo: menos balanço, para quem pede menos movimento no sistema. correndo, voo e tonto vão de 0 a 1; subida, de 1 (saindo do chão) a -1 (caindo). tempo em segundos.
-    function posar({ tempo, fase, correndo, voo, subida, tonto, calmo = false }) {
+    function posar({ tempo, fase, correndo, voo, subida, tonto, calmo = false, bebendo = 0 }) {
         const galope = correndo * (1 - voo);
         const onda = Math.sin(fase);
         const forca = tonto * (calmo ? 0.25 : 1);
@@ -157,6 +158,8 @@ export function criarModeloDoCervo() {
             forca * 0.25 * Math.cos(tempo * 5),
             zonzo * 0.35,
         );
+        if (bebendo) beber(tempo, bebendo, calmo);
+        else pernas.forEach(({ quadril }) => { quadril.rotation.z = 0; });
         osso.rabo.rotation.set(0.1 + galope * 0.2 * Math.cos(fase), 0, Math.sin(tempo * 9) * 0.12);
         orelhas.forEach((orelha, i) => {
             orelha.rotation.x = 0.1 + correndo * 0.35;
@@ -168,6 +171,18 @@ export function criarModeloDoCervo() {
         });
         estrelas.visible = tonto > 0;
         estrelas.rotation.y = calmo ? 0 : tempo * 5;
+    }
+
+    function beber(tempo, bebendo, calmo) {
+        const gole = calmo ? 0 : Math.sin(tempo * 6) * 0.03;
+        osso.corpo.position.y -= 0.12 * bebendo;
+        osso.corpo.rotation.x -= 0.22 * bebendo;
+        osso.pescoco.rotation.x -= (1.75 + gole) * bebendo;
+        osso.cabeca.rotation.x += (0.95 - gole) * bebendo;
+        for (const { quadril, dianteira, lado } of pernas) {
+            quadril.rotation.x += (dianteira ? 0.42 : 0.2) * bebendo;
+            quadril.rotation.z = dianteira ? lado * 0.2 * bebendo : 0;
+        }
     }
 
     return { grupo, posar };

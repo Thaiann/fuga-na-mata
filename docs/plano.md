@@ -6,7 +6,7 @@ O que o usuário já pediu:
 
 - **Estilo:** corrida como no Top Gear (Super Nintendo), com a câmera atrás do personagem e a pista vindo na direção do jogador.
 - **História:** o jogador controla um animal (um cervo) que foge de outro (uma onça) por uma trilha livre na floresta.
-- **Abertura:** os dois começam parados, um ao lado do outro. O cervo percebe a onça, se assusta e dispara; a onça corre atrás. Tom de comédia.
+- **Abertura:** o cervo bebe num laguinho, e a onça espreita atrás dele, meio escondida (mudou na etapa 5). O cervo percebe a onça, se assusta e dispara; a onça corre atrás. Tom de comédia.
 - **Controles:** setas para esquerda e direita, e um botão de pulo.
 - **Obstáculos na trilha:** galhos, laguinhos, animais cruzando e coisas do gênero, para desviar ou pular.
 - **Velocidade:** aumenta quanto mais o cervo corre, sem nunca estabilizar: as partidas são rápidas, e a dificuldade sempre vence no fim (mudou na etapa 3D).
@@ -128,10 +128,28 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: entra.
   - `/code-review`: não.
   - Prova visual: só do aviso de erro ao carregar.
-- [ ] **Etapa 5: abertura e telas.** Susto inicial em tom de comédia e as telas do jogo, já com botões que funcionam no toque.
-  - Pronto quando: funcionam o susto inicial, o início, a pausa, a captura e o "jogar de novo", no teclado e no toque.
+- [x] **Etapa 5: telas.** Entregou a tela inicial com a cena do laguinho e o letreiro de cartoon, a pausa com contagem e os botões que funcionam no toque. Pedido: telas de início, pausa e captura, com botões que funcionam no toque (dividida em 5 e 5A com ok do usuário).
+  - Itens: tela inicial com o nome do jogo no alto e uma cena animada (o cervo bebe num laguinho e a onça espreita atrás dele, meio escondida por uma moita e uma árvore, ideia do usuário), recorde, ajuda das teclas e "Jogar"; pausa no P, no botão da tela e ao trocar de janela, com contagem 3-2-1 na volta; botões do tamanho do dedo.
+  - Pronto quando: a cena do laguinho aparece animada; dá para iniciar, pausar, continuar, recomeçar e jogar de novo, no teclado e no toque simulado; o tempo não anda na pausa; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 5A: o susto.** Pedido: ao clicar em "Jogar", o cervo repara na onça, se assusta e dispara, e ela corre atrás, em tom de comédia, a partir da cena do laguinho.
+  - Itens: a câmera vai da cena até atrás do cervo; o tempo e os obstáculos só começam aí; tecla ou toque pula a cena; o "jogar de novo" vai direto para a corrida; com "menos movimento" no sistema, um corte simples no lugar do giro da câmera.
+  - Pronto quando: a cena passa inteira e pode ser pulada; a corrida começa sem tranco; o usuário aprovou a cena; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 5A2: placar com o charme do jogo.** Pedido: deixar mais bonita a parte da tela que mostra a vida e o tempo, simples demais perto do resto (pedido do usuário). Vem antes da 5B porque ela arruma a tela do celular em volta do placar.
+  - Itens (ideias iniciais, a confirmar no plano curto): plaquinha de madeira com folhas; corações em pixel art, que se partem na batida; tempo no estilo das letras do título, com destaque ao passar do recorde; a distância da onça como uma trilha, com a carinha dela chegando perto da do cervo; botão de pausa e cartões de pausa e captura no mesmo estilo.
+  - Só visual: as regras do jogo não mudam.
+  - Pronto quando: o placar novo mostra tudo o que o atual mostra e se lê bem durante a corrida; o usuário jogou e aprovou; os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: P (trabalho) / M (uso do plano).
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
