@@ -600,3 +600,19 @@ body:has(.aviso:not([hidden])) .cara-da-onca {
     font-size: 1.5rem;
     font-weight: 700;
 }
+
+/* Só com ?medir no endereço (js/medidor.js). Não segura o dedo: o jogo continua embaixo. */
+.medidor-de-fluidez {
+    position: fixed;
+    bottom: 8px;
+    left: 8px;
+    box-sizing: border-box;
+    max-width: calc(100cqw - 16px);
+    margin: 0;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgb(0 0 0 / .65);
+    font: 11px/1.4 ui-monospace, Consolas, monospace;
+    white-space: pre-wrap;
+    pointer-events: none;
+}

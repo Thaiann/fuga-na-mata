@@ -205,3 +205,9 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **No celular, o jogo fica sempre em pé.** Porquê: pedido do usuário. O navegador não deixa travar a tela (no iPhone, de jeito nenhum); por isso, com o celular deitado, a página gira ao contrário. Tablet e computador ficam como estão.
 - **Virar o celular durante a corrida pausa o jogo.** Porquê: mesmo com o jogo em pé, o navegador leva um instante para virar a tela.
 - **Num celular pequeno, os cartões de pausa e captura ficam mais baixos.** Porquê: não cobrir o cervo nem o placar.
+
+## Publicação (etapa 5C, 23/12/2026)
+
+- **Cada arquivo do jogo é pedido com a versão dele (`?v=`), pelo mapa de importação do `index.html`.** Porquê: o github.io guarda os arquivos por 10 minutos, e o navegador misturaria novos e antigos depois de uma atualização. A versão sai do conteúdo: só o que mudou é baixado de novo. Resta um caso raro: página antiga ainda guardada pedindo um arquivo que o navegador não tinha. Navegador antigo, sem o mapa, abre o jogo do mesmo jeito, só sem essa proteção.
+- **O medidor (`?medir`) mostra a fluidez na tela, sem salvar nem enviar nada.** Porquê: o desempenho no celular só se sabe no aparelho de verdade.
+- **O histórico do Git vai para o GitHub como está.** Porquê: só tem um caminho de pasta, sem senha nem e-mail pessoal.

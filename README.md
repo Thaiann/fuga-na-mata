@@ -18,6 +18,7 @@ O projeto é estático, sem PHP e sem instalação de pacotes, mas precisa de um
 ## Modos de teste
 
 - `?semente=7` no endereço repete a mesma pista (não vale recorde).
+- `?medir` mostra a fluidez na tela: quadros por segundo, engasgos e nitidez. Nada é enviado.
 
 ## Testes
 

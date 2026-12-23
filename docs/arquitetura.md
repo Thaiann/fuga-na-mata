@@ -22,6 +22,7 @@ Arquivo novo entra aqui, com uma linha.
   - `js/cena.js`: desenho em 3D no estilo HD-2D: horizonte, luz, chão em pedaços, obstáculos, câmera e bichos.
   - `js/hd2d.js`: o estilo HD-2D: modelo 3D que vira pixel art (animado, para os bichos; parado, para a floresta), e a lente (desfoque, brilho, cores e bordas).
   - `js/nitidez.js`: a resolução do desenho, que cai se os quadros demorarem e volta quando se firmam.
+  - `js/medidor.js`: com `?medir` no endereço, mostra a fluidez na tela (quadros por segundo, engasgos, processador e nitidez). Nada é salvo nem enviado.
   - `js/bosque.js`: o material do chão, o horizonte (serra e céu) e os modelos 3D das plantas e pedras.
   - `js/floresta.js`: a floresta em pixel art: fotografa os modelos do `bosque.js` e põe árvores, moitas, pedras, capim, flores e bichinhos ao longo da pista. As quantidades e distâncias ficam no topo.
   - `js/texturas.js`: texturas desenhadas em código (grama, terra, casca, folhas, laguinho, céu).
@@ -47,6 +48,8 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/carregamento.js`: o aviso quando um arquivo do jogo falta ou tem erro.
   - `testes/onca.js`: a onça aparece, some, salta e pousa.
   - `testes/nitidez.js`: a nitidez cai, volta e não oscila, em monitores e computadores diferentes, e não fica presa quando a carga ou o limite de quadros muda.
+  - `testes/medidor.js`: as contas do medidor de fluidez.
+  - `testes/versao.js`: a versão de cada arquivo no `index.html` está em dia, e nenhum arquivo do jogo ficou sem ela.
   - `testes/testador-etapa-2.js`: casos difíceis achados pelo testador (pulo no mato, pista de 40 km, reação atrasada).
   - `testes/testador-etapa-3a.js`: escapar das moitas de qualquer ponto da trilha com 250 ms de reação, e 50 km com quadros irregulares.
   - `testes/testador-etapa-3b.js`: passar de uma fileira à outra em qualquer velocidade, saindo de pulo ou de batida, e fileiras em ordem, sem sobreposição.
@@ -61,3 +64,4 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão nem obstáculos entre partidas; a onça já está pronta quando aparece; o ângulo abre igual em 60 e 144 Hz; o chão passa da névoa em tela 21:9 (a aparência é da prova visual).
 - `ferramentas/`: scripts de apoio.
   - `ferramentas/rodar-testes.ps1`: abre o `testes.html` no Chrome sem janela e mostra o resultado (0 = ok, 1 = falhou, 2 = não deu para rodar).
+  - `ferramentas/trocar-versao.ps1`: escreve no `index.html` a versão (`?v=`) de cada arquivo do jogo. Rode depois de mexer em `js/`, `css/` ou `bibliotecas/`; se esquecer, o `testes/versao.js` acusa.

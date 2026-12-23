@@ -77,5 +77,5 @@ export function criarNitidez(aoMudar) {
         avaliar(uteis.reduce((soma, tempo) => soma + tempo) / uteis.length);
     }
 
-    return { tamanho, anotar };
+    return { tamanho, anotar, get fator() { return fator; } };
 }

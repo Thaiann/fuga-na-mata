@@ -6,7 +6,7 @@
     <meta name="description" content="Jogo de corrida em 3D: um cervo foge de uma onça por uma trilha na floresta.">
     <title>Fuga na Mata</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="css/jogo.css">
+    <link rel="stylesheet" href="css/jogo.css?v=7bffaede">
     <script>
         // Fica na página, e não num arquivo: precisa funcionar mesmo se os arquivos do jogo não chegarem.
         // Um deles faltando ou com erro impede o jogo de começar, e o "Carregando…" ficaria para sempre.
@@ -22,7 +22,42 @@
             else mostrar();
         }, true);
     </script>
-    <script type="module" src="js/principal.js"></script>
+    <!-- A versão ("?v=") de cada arquivo, para o navegador não misturar novos e antigos. Quem escreve é o ferramentas/trocar-versao.ps1. -->
+    <script type="importmap">
+    { "imports": {
+        "./bibliotecas/three/three.core.js": "./bibliotecas/three/three.core.js?v=d1b39908",
+        "./bibliotecas/three/three.module.js": "./bibliotecas/three/three.module.js?v=39285d39",
+        "./js/abertura.js": "./js/abertura.js?v=d12953e2",
+        "./js/bichinhos.js": "./js/bichinhos.js?v=7a7e62d2",
+        "./js/bosque.js": "./js/bosque.js?v=5f9d67a9",
+        "./js/cena.js": "./js/cena.js?v=86aa6380",
+        "./js/cervo.js": "./js/cervo.js?v=05119b4d",
+        "./js/controles.js": "./js/controles.js?v=2068885a",
+        "./js/desenhos-do-placar.js": "./js/desenhos-do-placar.js?v=c57d53d9",
+        "./js/floresta.js": "./js/floresta.js?v=7607f6a3",
+        "./js/fluxo.js": "./js/fluxo.js?v=9376c5e0",
+        "./js/hd2d.js": "./js/hd2d.js?v=0308977a",
+        "./js/medidor.js": "./js/medidor.js?v=46f2b740",
+        "./js/modelagem.js": "./js/modelagem.js?v=b3f667d4",
+        "./js/movimento.js": "./js/movimento.js?v=0cd3a233",
+        "./js/nitidez.js": "./js/nitidez.js?v=7ae29975",
+        "./js/obstaculos.js": "./js/obstaculos.js?v=391424c3",
+        "./js/obstaculos-desenhados.js": "./js/obstaculos-desenhados.js?v=4a64114b",
+        "./js/onca.js": "./js/onca.js?v=4ce944d3",
+        "./js/orientacao.js": "./js/orientacao.js?v=38c63e8c",
+        "./js/partida.js": "./js/partida.js?v=090c0d3d",
+        "./js/perseguicao.js": "./js/perseguicao.js?v=0ecf9630",
+        "./js/pista.js": "./js/pista.js?v=1d7b7ec2",
+        "./js/placar.js": "./js/placar.js?v=33a1f8fb",
+        "./js/recorde.js": "./js/recorde.js?v=064ca667",
+        "./js/respingo.js": "./js/respingo.js?v=cef29a51",
+        "./js/ritmo.js": "./js/ritmo.js?v=99fe3503",
+        "./js/telas.js": "./js/telas.js?v=8ab6e514",
+        "./js/texturas.js": "./js/texturas.js?v=aeb7f77c",
+        "./js/toque.js": "./js/toque.js?v=2b6d72f1"
+    } }
+    </script>
+    <script type="module" src="js/principal.js?v=650a614d"></script>
 </head>
 <body>
     <canvas id="jogo" role="img" aria-label="Um cervo e uma onça numa trilha na floresta"></canvas>

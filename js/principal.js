@@ -4,6 +4,7 @@ import { DISPARADA, forcaDasSetas } from './abertura.js';
 import { criarCena } from './cena.js';
 import { criarControles } from './controles.js';
 import { criarFluxo } from './fluxo.js';
+import { criarMedidor } from './medidor.js';
 import { criarObstaculos } from './obstaculos.js';
 import { criarOrientacao } from './orientacao.js';
 import { criarPartida } from './partida.js';
@@ -26,6 +27,7 @@ function iniciar() {
     const placar = criarPlacar(document, fluxo.recomecar);
     const telas = criarTelas(document, fluxo);
     const recorde = criarRecorde();
+    const medidor = endereco.has('medir') ? criarMedidor(document, cena) : null;       // ?medir mostra a fluidez na tela
     const menosMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
     let partida;
 
@@ -59,6 +61,7 @@ function iniciar() {
 
     let anterior;
     cena.renderizador.setAnimationLoop(agora => {
+        const inicio = performance.now();
         const comandos = controles.ler();
         const dt = (agora - (anterior ?? agora)) / 1000;
         anterior = agora;
@@ -80,6 +83,7 @@ function iniciar() {
         cena.desenhar(partida, congelado ? 0 : dt, tempoDoSusto());
         placar.atualizar(partida, recorde, !sementeFixa);
         telas.atualizar(recorde.melhor);
+        medidor?.anotar(tela === 'corrida' && antes === 'corrida', dt, performance.now() - inicio, agora);
     });
 }
 

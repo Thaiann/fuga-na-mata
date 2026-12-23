@@ -473,5 +473,5 @@ export function criarCena(canvas) {
         obstaculos.descartarAntesDe(cervo.s - Math.max(ATRAS_OBSTACULOS, rastroDaOnca(cervo.s)));
     }
 
-    return { ajustarTamanho, camera, comecar, desenhar, renderizador };
+    return { ajustarTamanho, camera, comecar, desenhar, nitidez, renderizador };
 }

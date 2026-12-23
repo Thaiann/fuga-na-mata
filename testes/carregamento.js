@@ -6,7 +6,7 @@ const endereco = arquivo => new URL(`js/${arquivo}`, location.href).href;
 // Abre o index.html com outro arquivo no lugar do js/principal.js e diz o que ficou na tela.
 async function abrir(arquivo, mudar = html => html) {
     const original = await (await fetch('index.html')).text();
-    const html = mudar(original.replace('"js/principal.js"', () => `"${arquivo}"`));
+    const html = mudar(original.replace(/"js\/principal\.js[^"]*"/, () => `"${arquivo}"`));
     if (html === original) throw new Error('o index.html não chama mais o js/principal.js');
     const quadro = document.createElement('iframe');
     quadro.hidden = true;
