@@ -144,7 +144,7 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: não entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 5A2: placar com o charme do jogo.** Pedido: deixar mais bonita a parte da tela que mostra a vida e o tempo, simples demais perto do resto (pedido do usuário). Vem antes da 5B porque ela arruma a tela do celular em volta do placar.
+- [x] **Etapa 5A2: placar com o charme do jogo.** Entregou a plaquinha de madeira, os algarismos do título, os corações que se partem e a trilha com a onça chegando no cervo, os metros num balão em cima dela, sem a velocidade; pausa, cartões e botões no mesmo estilo. Pedido: deixar mais bonita a parte da tela que mostra a vida e o tempo, simples demais perto do resto (pedido do usuário). Vem antes da 5B porque ela arruma a tela do celular em volta do placar.
   - Itens (ideias iniciais, a confirmar no plano curto): plaquinha de madeira com folhas; corações em pixel art, que se partem na batida; tempo no estilo das letras do título, com destaque ao passar do recorde; a distância da onça como uma trilha, com a carinha dela chegando perto da do cervo; botão de pausa e cartões de pausa e captura no mesmo estilo.
   - Só visual: as regras do jogo não mudam.
   - Pronto quando: o placar novo mostra tudo o que o atual mostra e se lê bem durante a corrida; o usuário jogou e aprovou; os testes passam, e o console fica sem erros em 375 e 1280 px.

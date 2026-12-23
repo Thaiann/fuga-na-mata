@@ -73,7 +73,7 @@ function iniciar() {
         }
         const congelado = tela === 'pausa' || tela === 'contagem';
         cena.desenhar(partida, congelado ? 0 : dt, tempoDoSusto());
-        placar.atualizar(partida, recorde);
+        placar.atualizar(partida, recorde, !sementeFixa);
         telas.atualizar(recorde.melhor);
     });
 }

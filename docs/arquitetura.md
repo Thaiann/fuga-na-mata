@@ -26,7 +26,8 @@ Arquivo novo entra aqui, com uma linha.
   - `js/modelagem.js`: peças comuns dos bichos: corpo arredondado com ossos, tubos, olhos e pose das pernas.
   - `js/cervo.js` e `js/onca.js`: os modelos e as poses (correr, pular; o cervo também fica tonto, bebe água e se assusta; a onça se ajeita para o bote, mergulha e se sacode).
   - `js/perseguicao.js`: onde a onça aparece conforme a distância e o salto dela sobre os obstáculos. Só números, sem desenho.
-  - `js/placar.js`: o que fica por cima do desenho: tempo, velocidade, corações, recorde, medidor da onça e aviso de captura.
+  - `js/placar.js`: o que fica por cima do desenho: tempo, corações, recorde, medidor da onça e aviso de captura.
+  - `js/desenhos-do-placar.js`: os algarismos do tempo, no traço do título, e os corações e as carinhas em pixel art, tudo em SVG.
   - `js/obstaculos-desenhados.js`: o desenho do galho, do laguinho, da moita e do coelho, em pixel art, do tamanho que bate em `js/obstaculos.js`.
   - `js/bichinhos.js`: os modelos e as poses do coelho, do esquilo, do passarinho e da borboleta, fotografados na abertura.
 - Páginas de conferência, fora do jogo: `modelos.html` (`js/modelos.js`, `css/modelos.css`), para ver os bichos de perto, e `estilo.html` (`js/estilo.js`), um passeio pela floresta do jogo, sem obstáculos nem onça.

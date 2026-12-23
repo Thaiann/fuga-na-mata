@@ -128,10 +128,10 @@ export default function registrar({ teste, igual }) {
         igual(partida.cervo.noAr, true);
     });
 
-    teste('placar: mostra tempo, velocidade, corações, distância, perigo e captura, e some ao recomeçar', () => {
+    teste('placar: mostra tempo, corações, distância, perigo e captura, e some ao recomeçar', () => {
         igual([0, 9.99, 60, 754].map(formatarTempo), ['0:00', '0:09', '1:00', '12:34']);
         const raiz = document.createElement('div');
-        raiz.innerHTML = `<p id="tempo"></p><p id="velocidade"></p><div id="vidas"><i></i><i></i><i></i></div><p id="recorde" hidden></p><p id="metros"></p><div id="medidor"><div id="barra"></div></div>
+        raiz.innerHTML = `<p id="tempo"></p><div id="vidas"><i></i><i></i><i></i></div><p id="recorde" hidden></p><p id="metros"></p><div id="medidor"></div>
             <section id="captura" hidden><b id="tempo-final"></b><p id="recorde-final" hidden></p><button id="de-novo"></button></section>`;
         let cliques = 0;
         const placar = criarPlacar(raiz, () => cliques++);
@@ -140,37 +140,89 @@ export default function registrar({ teste, igual }) {
             raiz.querySelector('#captura').hidden, raiz.querySelector('#tempo-final').textContent,
         ];
         const recorde = { melhor: 0, novo: false };
-        const cervo = { velocidade: 73 };
         const [melhor, melhorFinal] = ['#recorde', '#recorde-final'].map(seletor => raiz.querySelector(seletor));
-        placar.atualizar({ tempo: 5, distancia: 30, vidas: 3, capturado: false, cervo: { velocidade: 44 } }, recorde);
-        igual(raiz.querySelector('#velocidade').textContent, '44 m/s');
+        placar.atualizar({ tempo: 5, distancia: 30, vidas: 3, capturado: false }, recorde);
+        igual(raiz.querySelector('#tempo').getAttribute('aria-label'), 'Tempo: 0:05');
         const vidas = () => [raiz.querySelectorAll('#vidas .perdido').length, raiz.querySelector('#vidas').getAttribute('aria-label')];
         igual(vidas(), [0, 'Corações: 3 de 3']);
         const amarelo = () => raiz.querySelector('#medidor').classList.contains('alerta');
         igual(amarelo(), false, 'três corações:');
         igual(melhor.hidden, true, 'sem recorde:');
         igual(ler().slice(0, 3), ['30 m', false, true]);
-        placar.atualizar({ tempo: 61, distancia: 12, vidas: 2, capturado: false, cervo }, recorde);
+        placar.atualizar({ tempo: 61, distancia: 12, vidas: 2, capturado: false }, recorde);
         igual(ler().slice(0, 3), ['12 m', true, true]);
         igual(vidas(), [1, 'Corações: 2 de 3']);
-        placar.atualizar({ tempo: 61, distancia: 13, vidas: 2, capturado: false, cervo }, recorde);
+        placar.atualizar({ tempo: 61, distancia: 13, vidas: 2, capturado: false }, recorde);
         igual([amarelo(), ler()[1]], [true, false], 'dois corações e a onça a mais de uma batida:');
-        placar.atualizar({ tempo: 61, distancia: 30, vidas: 1, capturado: false, cervo }, recorde);
+        placar.atualizar({ tempo: 61, distancia: 30, vidas: 1, capturado: false }, recorde);
         igual(ler().slice(0, 3), ['30 m', true, true], 'último coração:');
         igual(amarelo(), false, 'último coração, sem amarelo:');
         Object.assign(recorde, { melhor: 62, novo: true });
-        placar.atualizar({ tempo: 62, distancia: 0, vidas: 0, capturado: true, cervo }, recorde);
+        placar.atualizar({ tempo: 62, distancia: 0, vidas: 0, capturado: true }, recorde);
         igual([melhor.textContent, melhorFinal.textContent, melhorFinal.hidden], ['Recorde 1:02', 'Novo recorde!', false]);
         igual(ler(), ['0 m', true, false, '1:02']);
         raiz.querySelector('#de-novo').click();
         recorde.novo = false;
-        placar.atualizar({ tempo: 0, distancia: 30, vidas: 3, capturado: false, cervo }, recorde);
+        placar.atualizar({ tempo: 0, distancia: 30, vidas: 3, capturado: false }, recorde);
         igual([cliques, ...ler().slice(0, 3)], [1, '30 m', false, true]);
         igual(vidas()[0], 0, 'corações de volta:');
-        placar.atualizar({ tempo: 9, distancia: 0, vidas: 2, capturado: true, cervo }, recorde);
-        placar.atualizar({ tempo: 0, distancia: 30, vidas: 3, capturado: false, cervo }, recorde);
+        placar.atualizar({ tempo: 9, distancia: 0, vidas: 2, capturado: true }, recorde);
+        placar.atualizar({ tempo: 0, distancia: 30, vidas: 3, capturado: false }, recorde);
         igual([amarelo(), ler()[1]], [false, false], 'partida nova depois da captura com dois corações:');
-        placar.atualizar({ tempo: 20, distancia: 0, vidas: 1, capturado: true, cervo }, recorde);
+        placar.atualizar({ tempo: 20, distancia: 0, vidas: 1, capturado: true }, recorde);
         igual(melhorFinal.textContent, 'Recorde: 1:02', 'sem bater o recorde:');
+    });
+
+    // O placar da página de verdade, e um jeito curto de atualizá-lo.
+    async function placarDaPagina() {
+        const pagina = new DOMParser().parseFromString(await (await fetch('index.html')).text(), 'text/html');
+        const placar = criarPlacar(pagina, () => {});
+        const mostrar = (partida, recorde, vale) => placar.atualizar({ tempo: 0, distancia: 30, vidas: 3, capturado: false, ...partida }, recorde, vale);
+        return { buscar: seletor => pagina.querySelector(seletor), mostrar };
+    }
+
+    teste('placar: passar do recorde destaca o tempo, continua na captura e some na partida seguinte', async () => {
+        const { buscar, mostrar } = await placarDaPagina();
+        const ver = () => [buscar('#tempo').classList.contains('recorde-batido'), buscar('#recorde').textContent];
+        const recorde = { melhor: 60, novo: false };
+        mostrar({ tempo: 60.9 }, recorde);
+        igual(ver(), [false, 'Recorde 1:00'], 'empate:');
+        mostrar({ tempo: 61 }, recorde);
+        igual(ver(), [true, 'Novo recorde!'], 'passou:');
+        Object.assign(recorde, { melhor: 65, novo: true });
+        mostrar({ tempo: 65, capturado: true }, recorde);
+        igual(ver(), [true, 'Novo recorde!'], 'captura:');
+        recorde.novo = false;
+        mostrar({}, recorde);
+        igual(ver(), [false, 'Recorde 1:05'], 'partida nova:');
+    });
+
+    teste('placar: sem recorde salvo, com pista repetida ou com um maior salvo em outra aba, nada de novo recorde', async () => {
+        const { buscar, mostrar } = await placarDaPagina();
+        const ver = () => [buscar('#tempo').classList.contains('recorde-batido'), buscar('#recorde').textContent];
+        mostrar({ tempo: 50 }, { melhor: 0, novo: false });
+        igual([ver()[0], buscar('#recorde').hidden], [false, true], 'primeira partida:');
+        mostrar({ tempo: 50, capturado: true }, { melhor: 50, novo: true });
+        igual(ver(), [false, 'Recorde 0:50'], 'primeira captura:');
+        mostrar({ tempo: 70 }, { melhor: 50, novo: false }, false);
+        igual(ver(), [false, 'Recorde 0:50'], 'pista repetida:');
+        mostrar({ tempo: 70 }, { melhor: 50, novo: false });
+        mostrar({ tempo: 71, capturado: true }, { melhor: 90, novo: false });
+        igual(ver(), [false, 'Recorde 1:30'], 'outra aba:');
+    });
+
+    teste('placar: a onça anda na trilha conforme a distância, e os desenhos estão todos lá', async () => {
+        const { buscar, mostrar } = await placarDaPagina();
+        const posicoes = [30, 15, 0].map(distancia => {
+            mostrar({ distancia }, { melhor: 0, novo: false });
+            return Number(buscar('#medidor').style.getPropertyValue('--distancia'));
+        });
+        igual(posicoes, [1, 0.5, 0]);
+        for (const desenho of buscar('#placar').querySelectorAll('[data-desenho]')) igual(desenho.querySelectorAll('path').length > 2, true, desenho.dataset.desenho);
+        for (const [tempo, letras] of [[83, 4], [754, 5]]) {
+            mostrar({ tempo }, { melhor: 0, novo: false });
+            igual(buscar('#tempo').querySelectorAll('.cor path').length, letras, `${tempo} s:`);
+        }
+        igual(buscar('#tempo').innerHTML.includes('undefined'), false);
     });
 }

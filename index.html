@@ -102,26 +102,27 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
     </button>
     <div class="placar" id="placar" hidden>
-        <p class="tempo" id="tempo">0:00</p>
-        <div class="corrida">
-            <p id="velocidade">0 m/s</p>
+        <svg class="raminho" viewBox="-40 -40 80 60" aria-hidden="true"><use href="#raminho"/></svg>
+        <div class="linha">
+            <div class="tempo" id="tempo" role="img" aria-label="Tempo: 0:00"></div>
             <div class="vidas" id="vidas" role="img" aria-label="Corações: 3 de 3">
-                <svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 2.6 11.6A6.2 6.2 0 0 1 12 3.6a6.2 6.2 0 0 1 9.4 8Z"/></svg>
-                <svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 2.6 11.6A6.2 6.2 0 0 1 12 3.6a6.2 6.2 0 0 1 9.4 8Z"/></svg>
-                <svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 2.6 11.6A6.2 6.2 0 0 1 12 3.6a6.2 6.2 0 0 1 9.4 8Z"/></svg>
+                <svg data-desenho="coracao" aria-hidden="true"></svg>
+                <svg data-desenho="coracao" aria-hidden="true"></svg>
+                <svg data-desenho="coracao" aria-hidden="true"></svg>
             </div>
         </div>
-        <p id="recorde" hidden></p>
-        <p class="onca">Onça a <span id="metros">30 m</span></p>
+        <p class="recorde" id="recorde" hidden></p>
         <div class="medidor" id="medidor" role="meter" aria-label="Distância da onça, em metros" aria-valuemin="0">
-            <div class="barra" id="barra"></div>
+            <div class="barra"></div>
+            <svg class="cara-da-onca" data-desenho="onca" aria-hidden="true"></svg>
+            <span class="balao" id="metros">30 m</span>
+            <svg class="cara-do-cervo" data-desenho="cervo" aria-hidden="true"></svg>
         </div>
     </div>
     <section class="aviso pausa" id="pausa" role="dialog" aria-labelledby="titulo-da-pausa" hidden>
         <h2 id="titulo-da-pausa">Pausa</h2>
         <button type="button" class="botao" id="continuar">Continuar</button>
         <button type="button" class="botao discreto" id="recomecar">Recomeçar</button>
-        <p class="ajuda"><span>Setas para os lados desviam</span> <span>Espaço ou seta para cima pula</span> <span>P continua</span></p>
     </section>
     <p class="contagem" id="contagem" role="status" hidden></p>
     <div aria-live="assertive">

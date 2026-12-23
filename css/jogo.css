@@ -16,15 +16,26 @@ body {
     height: 100dvh;
 }
 
-/* Fundo escuro: o texto se lê sobre o céu, a trilha ou o mato. */
+/* Madeira: a plaquinha do placar, os cartões, o botão de pausa e as frases da tela inicial. */
+.placar, .aviso, .pausar, .convite p {
+    border: 3px solid #2a1408;
+    border-radius: 10px;
+    color: #fff6dc;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='64' fill='none' stroke='%235a3014' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M0 9q45 7 90 0t90 0M20 24q30-5 62 0M112 25q30 6 68 0M0 40q30 5 56 0 14-9 30 0 40 6 94 0M62 41q8-4 16 0-8 5-16 0M10 55q50-5 90 0M128 54q20 4 40 0'/%3E%3C/svg%3E"),
+        linear-gradient(#93592b, #774219);
+    box-shadow: inset 0 2px 0 rgb(255 214 150 / 40%), inset 0 -3px 0 rgb(42 20 8 / 35%), 0 3px 0 #2a1408;
+}
+
 .placar {
     position: fixed;
+    top: 12px;
+    right: 12px;
     box-sizing: border-box;
-    margin: 0;
-    padding: 6px 12px;
-    border-radius: 8px;
+    width: 184px;
+    padding: 6px 12px 8px;
+    line-height: 1.25;
     pointer-events: none;
-    background: rgb(0 0 0 / 60%);
 }
 
 /* Tela inicial: o nome no alto e o botão embaixo, com a cena do laguinho livre no meio. */
@@ -105,8 +116,6 @@ body {
 .convite p {
     margin: 0;
     padding: 6px 12px;
-    border-radius: 8px;
-    background: rgb(0 0 0 / 60%);
 }
 
 .recorde-inicio {
@@ -148,20 +157,17 @@ body:has(.erro:not([hidden])) .inicio {
     left: 12px;
     width: 48px;
     height: 48px;
-    padding: 12px;
-    border: 0;
-    border-radius: 8px;
-    background: rgb(0 0 0 / 60%);
+    padding: 9px;
     cursor: pointer;
 }
 
-.pausar:hover {
-    background: rgb(0 0 0 / 80%);
+.pausar:hover, .botao:hover {
+    filter: brightness(1.12);
 }
 
 .pausar svg {
     display: block;
-    fill: #fff;
+    fill: #fff6dc;
 }
 
 .contagem {
@@ -177,7 +183,8 @@ body:has(.erro:not([hidden])) .inicio {
     line-height: 1.2;
     font-weight: 900;
     pointer-events: none;
-    -webkit-text-stroke: 0.12em #16351f;
+    color: #ffc93f;
+    -webkit-text-stroke: 0.12em #2a1408;
     paint-order: stroke fill;
 }
 
@@ -186,62 +193,186 @@ body:has(.erro:not([hidden])) .inicio {
     display: none !important;
 }
 
-.placar {
-    top: 12px;
-    right: 12px;
-    width: 160px;
-}
-
 .placar p {
     margin: 0;
 }
 
-.tempo {
-    font-size: 1.75rem;
-    font-weight: 700;
-    line-height: 1.1;
+.raminho {
+    position: absolute;
+    top: -13px;
+    left: -19px;
+    width: 40px;
+    rotate: -20deg;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-.tempo, #velocidade, #recorde, #metros, #tempo-final, #recorde-final {
-    font-variant-numeric: tabular-nums;
-}
-
-.corrida {
+.linha {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+#recorde, #metros, #tempo-final, #recorde-final {
+    font-variant-numeric: tabular-nums;
+}
+
+.tempo {
+    min-width: 0;
+}
+
+.tempo svg {
+    display: block;
+    height: 36px;
+    max-width: 100%;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tempo .fundo {
+    stroke: #2a1408;
+    stroke-width: 38;
+}
+
+.tempo .cor {
+    stroke: #fff6dc;
+    stroke-width: 19;
+}
+
+.recorde-batido .cor {
+    stroke: url(#ouro);
+}
+
+.recorde-batido {
+    animation: pulinho 0.5s ease-out;
+}
+
+@keyframes pulinho {
+    40% { transform: translateY(-7px) scale(1.12); }
+}
+
+.recorde {
+    font-size: 0.875rem;
+}
+
+.novo {
+    font-weight: 700;
+    color: #ffe25e;
 }
 
 .vidas {
     display: flex;
-    gap: 3px;
+    flex-shrink: 0;
+    gap: 2px;
 }
 
 .vidas svg {
-    width: 18px;
-    fill: #ff5a6e;
-    stroke: #fff;
-    stroke-width: 2;
+    width: 22px;
+    overflow: visible;
 }
 
-/* Só o contorno: a diferença não depende da cor. */
-.vidas .perdido {
-    fill: none;
-    opacity: 0.55;
+.vidas svg, .medidor svg {
+    display: block;
+    shape-rendering: crispEdges;
 }
 
+/* A batida parte o coração em dois; sobra só o contorno, então a diferença não depende da cor. */
+.perdido .metade {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: partir-para-a-esquerda 0.7s ease-in;
+}
+
+.perdido .metade:last-child {
+    animation-name: partir-para-a-direita;
+}
+
+@keyframes partir-para-a-esquerda {
+    from { opacity: 1; }
+    30% { opacity: 1; transform: translate(-1.5px, -1px) rotate(-8deg); }
+    to { opacity: 0; transform: translate(-4px, 9px) rotate(-40deg); }
+}
+
+@keyframes partir-para-a-direita {
+    from { opacity: 1; }
+    30% { opacity: 1; transform: translate(1.5px, -1px) rotate(8deg); }
+    to { opacity: 0; transform: translate(4px, 9px) rotate(40deg); }
+}
+
+/* A trilha: o cervo espera na ponta direita, e a onça vem da esquerda. A faixa colorida é o que falta para ela chegar,
+   e o balão em cima dela conta os metros. */
 .medidor {
-    height: 10px;
-    margin: 6px 0 4px;
-    overflow: hidden;
-    border-radius: 5px;
-    background: rgb(255 255 255 / 25%);
+    --distancia: 1;
+    --onca: calc((100% - 52px) * (1 - var(--distancia)));
+    position: relative;
+    height: 46px;
+}
+
+.medidor::before, .barra {
+    position: absolute;
+    bottom: 5px;
+    right: 8px;
+    left: 0;
+    box-sizing: border-box;
+    height: 12px;
+    border: 2px solid #2a1408;
+    border-radius: 6px;
+    background: #d9a35f;
+    content: "";
 }
 
 .barra {
-    height: 100%;
+    left: calc(var(--onca) + 12px + 20px * (1 - var(--distancia)));       /* a 0 m, some atrás do cervo */
     background: #7be06a;
-    transition: width 0.2s;
+    transition: left 0.2s;
+}
+
+.medidor svg {
+    position: absolute;
+    bottom: 0;
+    width: 26px;
+}
+
+.cara-da-onca {
+    left: var(--onca);
+    transition: left 0.2s;
+}
+
+.cara-do-cervo {
+    right: 0;
+}
+
+.balao {
+    position: absolute;
+    top: 0;
+    left: max(18px, var(--onca) + 13px);       /* longe, não encosta na borda da plaquinha */
+    padding: 0 5px;
+    border: 2px solid #2a1408;
+    border-radius: 7px;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    line-height: 15px;
+    white-space: nowrap;
+    color: #2a1408;
+    background: #fff6dc;
+    transform: translateX(-50%);
+    transition: left 0.2s;
+}
+
+/* O bico do balão. */
+.balao::after {
+    position: absolute;
+    top: 100%;
+    left: calc(50% - 5px);
+    border: 5px solid transparent;
+    border-top-color: #2a1408;
+    border-bottom: 0;
+    content: "";
 }
 
 .alerta .barra {
@@ -250,7 +381,35 @@ body:has(.erro:not([hidden])) .inicio {
 
 /* Depois do amarelo: com os dois, vale o vermelho. */
 .perigo .barra {
-    background: #ff6b5e;
+    background: #ff4b3e;
+}
+
+.perigo .balao {
+    color: #fff;
+    background: #c4202f;
+}
+
+/* A onça pulsa como um coração quando a próxima batida captura; com um cartão aberto, para. */
+.perigo .cara-da-onca {
+    animation: pulsar 0.5s ease-in-out infinite;
+}
+
+body:has(.aviso:not([hidden])) .cara-da-onca {
+    animation: none;
+}
+
+@keyframes pulsar {
+    40% { transform: scale(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recorde-batido, .perdido .metade, .perdido .metade:last-child, .perigo .cara-da-onca {
+        animation: none;
+    }
+
+    .barra, .cara-da-onca, .balao {
+        transition: none;
+    }
 }
 
 /* No céu: a onça alcançando o cervo continua à vista. */
@@ -264,7 +423,6 @@ body:has(.erro:not([hidden])) .inicio {
     padding: 24px 32px;
     border-radius: 16px;
     text-align: center;
-    background: rgb(0 0 0 / 80%);
     transform: translateX(-50%);
 }
 
@@ -274,18 +432,12 @@ body:has(.erro:not([hidden])) .inicio {
     width: 320px;
 }
 
-.aviso .ajuda {
-    margin: 0;
-    font-size: 1rem;
-}
-
-.pausa .ajuda span {
-    display: block;
-}
-
 .aviso h2 {
     margin: 0;
     font-size: 1.75rem;
+    font-weight: 900;
+    -webkit-text-stroke: 0.2em #2a1408;
+    paint-order: stroke fill;
 }
 
 .captura p {
@@ -297,35 +449,22 @@ body:has(.erro:not([hidden])) .inicio {
     margin-top: -12px;
 }
 
-.recorde-final.novo {
-    font-weight: 700;
-    color: #ffc94d;
-}
-
 /* Alto o bastante para o dedo. */
 .botao {
     min-height: 48px;
     padding: 12px 20px;
-    border: 0;
-    border-radius: 8px;
+    border: 3px solid #2a1408;
+    border-radius: 12px;
     font: inherit;
-    font-weight: 700;
-    color: #2b1a05;
-    background: #ffc94d;
+    font-weight: 800;
+    color: #2a1408;
+    background: linear-gradient(#ffe25e, #ff9a2b);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 55%), 0 3px 0 #2a1408;
     cursor: pointer;
 }
 
-.botao:hover {
-    background: #ffd87a;
-}
-
 .discreto {
-    color: #fff;
-    background: rgb(255 255 255 / 20%);
-}
-
-.discreto:hover {
-    background: rgb(255 255 255 / 32%);
+    background: linear-gradient(#f3dcae, #d3a468);
 }
 
 .botao:focus-visible, .pausar:focus-visible {

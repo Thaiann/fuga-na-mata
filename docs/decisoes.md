@@ -87,7 +87,7 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **A onça aparece com 22 m ou menos no medidor (eram 18).** Porquê: sumia ~1,5 s depois da primeira batida; agora fica de 5 a 8 s (mais, se a primeira batida vier depois de 1min30).
 - **O salto da onça é medido em segundos (~0,4 s; mais, com o cervo lento depois da batida).** Porquê: medido em metros, virava um tranco em alta velocidade.
 - **O recorde recomeçou do zero.** Porquê: o antigo era de um jogo mais fácil. Ele fica guardado com outro nome no navegador, sem uso.
-- **A velocidade do cervo aparece no placar, em m/s.** Porquê: pedido do usuário, para acompanhar o crescimento.
+- **A velocidade do cervo aparece no placar, em m/s (saiu na 5A2).** Porquê: pedido do usuário, para acompanhar o crescimento.
 
 ## Vida do cervo (etapa 3E, 22/12/2026)
 
@@ -157,7 +157,7 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **A cena fica na própria pista, onde o cervo larga.** Porquê: não há nada a carregar ao clicar em "Jogar", e a 5A pode seguir dela para a corrida sem trocar de cenário.
 - **O título é um letreiro de desenho animado, com letras traçadas em código:** "FUGA" com as pintas da onça e "MATA" com os chifres do cervo, folhas estampadas e raminhos com as frutinhas da moita (desde a 5A: só o degradê parecia chapado). Porquê: pedido do usuário, e nenhuma fonte de terceiros entra no projeto.
 - **A pausa volta com uma contagem 3-2-1, e trocar de janela também pausa.** Porquê: o jogo é rápido demais para voltar de repente.
-- **A ajuda das teclas aparece no início e na pausa, e não mais na corrida.** Porquê: libera a tela enquanto se joga.
+- **A ajuda das teclas aparece só na tela inicial (até a 5A2, também na pausa).** Porquê: libera a tela enquanto se joga; o usuário pediu para tirá-la da pausa.
 - **Na captura, nenhum botão vem selecionado.** Porquê: quem ainda aperta o pulo recomeçaria sem querer; Enter recomeça.
 
 ## O susto (etapa 5A, 23/12/2026)
@@ -170,3 +170,11 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **Pausar antes da disparada (ou trocar de janela) volta direto para a corrida, com a contagem.** Porquê: retomar a cena no meio não teria graça.
 - **"Jogar de novo" e "Recomeçar" não repetem a cena.** Porquê: as partidas são rápidas.
 - **Com "menos movimento" no sistema, a câmera corta para a corrida na disparada, e as setas já valem inteiras.** Porquê: acessibilidade; sem o giro, não há o que esperar. O tchibum não aparece.
+
+## Placar (etapa 5A2, 23/12/2026)
+
+- **Placar, cartões, botão de pausa e frases da tela inicial são plaquinhas de madeira com o contorno escuro do título.** Porquê: o usuário achou o placar simples demais perto do resto.
+- **A velocidade saiu do placar.** Porquê: pedido do usuário ao aprovar o plano.
+- **A distância da onça é uma trilha: a carinha dela chega perto da do cervo, e a faixa colorida é o que falta.** Verde, amarelo e vermelho seguem as regras da 3E. Os metros vão num balão que anda em cima da onça; no vermelho, o balão também fica vermelho, e ela pulsa. Porquê: conta a história da fuga num olhar, sem depender só da cor; o usuário não gostou da frase "Onça a 30 m", e o número junto da onça dispensa ler o placar.
+- **O tempo fica dourado e dá um pulinho ao passar do recorde.** Sem recorde salvo, ou com `?semente=`, não há destaque. Porquê: não anunciar um recorde que não vale.
+- **Com "menos movimento" no sistema, nada pula nem se parte: só troca.** Porquê: acessibilidade.
