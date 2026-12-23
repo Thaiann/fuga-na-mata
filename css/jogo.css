@@ -201,3 +201,20 @@ body {
 .erro[hidden] {
     display: none;
 }
+
+/* Enquanto as texturas e os bichos são criados (~2 s). */
+.carregando {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    background: #16351f;
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.carregando[hidden] {
+    display: none;
+}

@@ -19,7 +19,8 @@ const limitar = (valor, limite) => Math.max(-limite, Math.min(limite, valor));
 function comCena(fazer) {
     const cena = criarCena(document.createElement('canvas'));
     let visto;
-    cena.renderizador.render = (grafo, camera) => { visto = [grafo, camera]; };
+    // Os outros desenhos do quadro (os sprites e a lente) não têm névoa.
+    cena.renderizador.render = (grafo, camera) => { if (grafo.fog) visto = [grafo, camera]; };
     try {
         cena.ajustarTamanho();
         fazer(cena, () => visto);
@@ -76,7 +77,7 @@ export default function registrar({ teste, igual }) {
                 let [antes, maior] = [null, 0];
                 for (let i = 0; i < 480; i++) {
                     cena.desenhar({ cervo, distancia: 10 }, QUADRO);
-                    const onca = visto()[0].children.filter(({ type }) => type === 'Group')[1];
+                    const onca = visto()[0].children.find(({ name }) => name === 'onca');
                     if (antes !== null) maior = Math.max(maior, antes - onca.position.y);
                     antes = onca.position.y;
                     cervo.s += velocidadeDaTrilha(cervo.s) * QUADRO;
@@ -100,13 +101,13 @@ export default function registrar({ teste, igual }) {
                 grafo.updateMatrixWorld(true);
                 const { far } = grafo.fog;
                 igual(far >= 150 && far / cervo.velocidade >= 1.1 - 1e-9 && camera.far > far, true, `névoa aos ${segundos} s:`);
-                const chao = grafo.children.filter(({ material }) => material?.vertexColors);
+                const chao = grafo.children.filter(({ name }) => name === 'chao');
                 for (let d = 0; d <= far; d += far / 20) {
                     const { x, y, z } = pista.ponto(s + d);
                     const raio = new Raycaster(new Vector3(x, y + 50, z), new Vector3(0, -1, 0));
                     igual(raio.intersectObjects(chao).length > 0, true, `sem chão a ${d} m, aos ${segundos} s:`);
                 }
-                const desenhados = grafo.children.filter(({ type }) => type === 'Group').length - 2;       // menos cervo e onça
+                const desenhados = grafo.children.filter(({ name }) => name === 'obstaculo').length;
                 igual(desenhados >= obstaculos.entre(s, s + far).length, true, `obstáculos aos ${segundos} s:`);
             }
         });
@@ -196,10 +197,10 @@ export default function registrar({ teste, igual }) {
             for (const { s, altura, tipo } of criarObstaculos(semente).entre(200, distanciaAos(240))) {
                 if (tipo !== 'galho') continue;
                 galhos++;
-                // Da câmera (6 m atrás e 4 m acima do cervo) ao topo do galho, 0,5 s antes de chegar nele.
+                // Da câmera (11 m atrás e 5,2 m acima do cervo) ao topo do galho, 0,5 s antes de chegar nele.
                 const cervo = s - velocidadeDaTrilha(s) * 0.5;
-                const olho = cervo - 6;
-                const alturaDoOlho = Math.max(pista.ponto(olho).y, pista.ponto(cervo).y) + 4;
+                const olho = cervo - 11;
+                const alturaDoOlho = Math.max(pista.ponto(olho).y, pista.ponto(cervo).y) + 5.2;
                 const topo = pista.ponto(s).y + altura;
                 for (let x = olho + 2; x < s - 1; x += 2) {
                     if (pista.ponto(x).y <= alturaDoOlho + (topo - alturaDoOlho) * (x - olho) / (s - olho)) continue;

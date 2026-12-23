@@ -75,7 +75,7 @@ Números provisórios: o usuário jogou, achou que melhorou e decidiu acertar o 
 
 ## Dificuldade pelos dados das partidas (etapa 3D, 22/12/2026)
 
-Substitui os números de velocidade e de visão da 3C. Números no topo de `js/ritmo.js`, `js/pista.js`, `js/obstaculos.js` e `js/onca-provisoria.js` (a onça).
+Substitui os números de velocidade e de visão da 3C. Números no topo de `js/ritmo.js`, `js/pista.js`, `js/obstaculos.js` e `js/perseguicao.js` (a onça).
 
 - **A velocidade cresce de forma exponencial no tempo e nunca estabiliza:** ~73 m/s em 1 minuto, ~94 em 1min30, ~121 em 2, ~201 em 3. Porquê: o usuário quer partidas rápidas, com o aperto dos 3 minutos já em 1min30; antes, a velocidade quase parava de subir depois disso. No código ela sobe em linha reta com a distância, que dá o mesmo resultado e deixa o sorteio saber a velocidade de cada trecho.
 - **A força da curva não muda.** Porquê: as partidas gravadas mostraram a curva em boa parte das batidas, e para o usuário é dela que vem a dificuldade boa. A proposta de suavizá-la foi recusada.
@@ -98,3 +98,16 @@ Substitui os números de velocidade e de visão da 3C. Números no topo de `js/r
 - **O medidor é verde com três corações, amarelo com dois e vermelho com um só, ou com a onça a 12 m ou menos.** Porquê: o usuário pediu o amarelo; o vermelho quer dizer "a próxima batida captura" e vale mais que ele.
 - **Fora da trilha, a onça se aproxima 4 m por segundo (eram 3), sem tirar coração:** da distância máxima, chega em 7,5 s, e não em 10. Porquê: o usuário pediu um pouco mais de penalidade na grama; a lentidão, de metade da velocidade, continua igual.
 - **O recorde recomeçou do zero.** Porquê: o antigo era de um jogo mais fácil.
+
+## Estilo do jogo (etapa 4, 23/12/2026)
+
+- **Visual HD-2D, inspirado no Dragon Quest III HD-2D Remake:** só os bichos são pixel art com contorno; o cenário é 3D detalhado, com sombra, brilho, névoa, bordas escuras e desfoque de miniatura. Porquê: escolha do usuário; o filtro de pixel na tela inteira foi reprovado. Tudo é criado em código, sem arte de terceiros.
+- **Os bichos são modelos 3D desenhados pequenos (120 pontos, 14 vezes por segundo) e mostrados como sprite.** Porquê: dá o aspecto de pixel art em qualquer ângulo e pose, sem desenhar quadro a quadro. O corpo e os chifres do modelo fazem a sombra.
+- **Só o cervo fica tonto.** Porquê: decisão do usuário; a onça nunca bate, ela salta os obstáculos.
+- **Câmera a 11 m (eram 6), com ângulo de 46 graus (eram 68).** Porquê: é o que dá o ar de maquete. O obstáculo longe aparece ~1,6 vez maior que antes; regras, névoa e velocidade não mudaram.
+- **Pouco desfoque ao longe no jogo.** Porquê: os obstáculos precisam aparecer a tempo.
+- **Alvo de ~60 quadros por segundo no computador do usuário (vídeo integrado).** O desenho tem um teto de ~850 mil pontos, e a nitidez cai sozinha se os quadros demorarem e volta aos poucos quando eles se firmam. Porquê: a primeira versão do estilo ficou lenta no computador dele.
+- **Aviso de "Carregando…" na abertura (~2 s no computador do usuário).** Porquê: texturas e bichos são calculados em código antes do primeiro quadro; sem o aviso, pareceria travado.
+- **As pernas têm um ritmo máximo.** Porquê: seguindo a velocidade, virariam um borrão.
+- **Com "menos movimento" ligado no sistema, a tontura balança menos e as estrelinhas não giram.** Porquê: acessibilidade.
+- **Etapa 4 dividida em 4 e 4B (floresta e obstáculos, antiga 6), antes da abertura.** Porquê: o usuário quis o estilo no jogo todo, e a floresta é a maior parte dele.

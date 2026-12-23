@@ -1,12 +1,17 @@
-// Desenho em 3D: céu, luz, trilha, chão, obstáculos, câmera e cervo. Lê a partida, nunca muda as regras dela.
+// Desenho em 3D, no estilo HD-2D: horizonte, luz, trilha, chão, obstáculos, câmera e bichos.
+// Lê a partida, nunca muda as regras dela.
 
 import {
-    BufferAttribute, BufferGeometry, Color, DirectionalLight, Fog, HemisphereLight, Mesh,
-    MeshLambertMaterial, PerspectiveCamera, Scene, WebGLRenderer,
+    BufferAttribute, BufferGeometry, DirectionalLight, Fog, HemisphereLight, Mesh, PCFShadowMap, PerspectiveCamera,
+    Scene, Vector3, WebGLRenderer,
 } from '../bibliotecas/three/three.module.js';
-import { criarCervoProvisorio } from './cervo-provisorio.js';
+import { criarHorizonte, materialDoChao } from './bosque.js';
+import { criarModeloDoCervo } from './cervo.js';
+import { criarLente, criarSprite } from './hd2d.js';
+import { criarNitidez } from './nitidez.js';
 import { criarFabricaDeObstaculos } from './obstaculos-provisorios.js';
-import { criarOncaProvisoria, rastroDaOnca } from './onca-provisoria.js';
+import { criarModeloDaOnca } from './onca.js';
+import { criarPerseguicao, rastroDaOnca } from './perseguicao.js';
 import { MEIA_LARGURA, PASSO } from './pista.js';
 import { VELOCIDADE_INICIAL, visaoEm } from './ritmo.js';
 
@@ -17,105 +22,135 @@ const VISAO = 512;                       // até onde a pista é desenhada, no m
 const ALEM_DA_NEVOA = 200;               // e sempre isto a mais que a névoa
 const COMECO_DA_NEVOA = 0.43;            // parte da distância em que ela começa
 const FOLGA_OBSTACULOS = 40;             // surgem já escondidos pela névoa
-const ATRAS_OBSTACULOS = 12;             // logo atrás da câmera
+const ATRAS_OBSTACULOS = 18;             // logo atrás da câmera
 const PASSOS_POR_PEDACO = 32;
 const PEDACO = PASSOS_POR_PEDACO * PASSO;
 const ATRAS = 240;                       // o que é mantido atrás do cervo
 const PASSOS_POR_FAIXA = 4;              // faixas claras e escuras, como no Top Gear
-const CEU = 0x8fd3f5;
+const NEVOA = 0xb5dce4;
+const HORIZONTE = 900;                   // até onde a câmera enxerga: a serra começa a 370 m, e o céu fica a 640
+const SERRA = 370;
 
-// Câmera perto do cervo; o ângulo abre com a velocidade.
-const CAMERA_ATRAS = 6;
-const CAMERA_ALTURA = 4;                 // mais baixa, os chifres tapam as pedras à frente
-const ANGULO = 68;                       // graus, na vertical
-const ANGULO_EM_PE = 85;                 // o máximo em tela em pé, antes da velocidade
-const ANGULO_VELOCIDADE = 0.24;          // a mais, por m/s ganho desde a largada
-const ANGULO_GANHO_MAXIMO = 18;
-const RECUO_DA_ONCA = 2.2;               // metros a mais para trás, com a onça na tela
+// Câmera mais longe e com ângulo fechado, como numa maquete; o ângulo abre com a velocidade.
+const CAMERA_ATRAS = 11;
+const CAMERA_ALTURA = 5.2;               // mais baixa, os chifres tapam as pedras à frente
+const ANGULO = 46;                       // graus, na vertical
+const ANGULO_EM_PE = 74;                 // o máximo em tela em pé, antes da velocidade
+const ANGULO_VELOCIDADE = 0.2;           // a mais, por m/s ganho desde a largada
+const ANGULO_GANHO_MAXIMO = 14;
+const RECUO_DA_ONCA = 1.8;               // metros a mais para trás, com a onça na tela
 const SUAVIZAR_ANGULO = 0.06;            // parte do caminho andada por quadro
+const FUNDO_MACIO = 0.15;                // pouco desfoque longe: os obstáculos precisam aparecer
+
+const SOL = new Vector3(-26, 38, 10);    // de onde vem a luz, em relação ao cervo
+const SOMBRA = { alcance: 34, pontos: 1024 };
+
+// As pernas seguem a velocidade só até certo ponto: além dele, virariam um borrão.
+const PASSADAS = { minimo: 1.4, maximo: 3.1, porVelocidade: 0.035 };     // por segundo
 
 // Colunas do chão, do centro para fora. Até PERTO, a linha é perpendicular à trilha;
 // depois segue o eixo x, para o chão não dobrar sobre si mesmo nas curvas.
-const BORDA = MEIA_LARGURA + 0.6;
 const PERTO = 12;
 const COLINA = 200;                      // onde a colina para de subir
 const LONGE = 900;
-const COLUNAS = [-LONGE, -COLINA, -80, -35, -PERTO, -BORDA, -MEIA_LARGURA, MEIA_LARGURA, BORDA, PERTO, 35, 80, COLINA, LONGE];
-
-const cor = hexadecimal => new Color(hexadecimal);
-const CORES = [
-    { trilha: cor(0xd9a566), borda: cor(0xf4e4b8), mato: cor(0x5cb544) },
-    { trilha: cor(0xcf995a), borda: cor(0x9c6b38), mato: cor(0x4fa63b) },
-];
+const METADE = [2.5, MEIA_LARGURA, 8, PERTO, 18, 26, 35, 50, 80, 120, COLINA, LONGE];
+const COLUNAS = [...METADE.map(x => -x).reverse(), 0, ...METADE];
+const TEXTURA = 8;                       // metros de cada repetição da textura
+const VOLTA_DA_TEXTURA = 32;             // múltiplo dela: a conta fica pequena, e a precisão não cai longe da largada
 
 function vertice(linha, coluna, s) {
     const distancia = Math.abs(coluna);
     const lado = Math.sign(coluna);
     const perto = lado * Math.min(distancia, PERTO);
     const longe = Math.max(0, distancia - PERTO);
-    const colina = Math.min(1, longe / (COLINA - PERTO)) ** 1.3 * 24 * (0.7 + 0.3 * Math.sin(s * 0.021 + lado));
-    return [
+    const colina = Math.min(1, longe / (COLINA - PERTO)) ** 1.3 * 8 * (0.7 + 0.3 * Math.sin(s * 0.021 + lado))
+        + Math.sin(s * 0.05 + coluna * 0.08) * Math.min(1, longe / 25) * 1.1;
+    return new Vector3(
         linha.x + Math.cos(linha.rumo) * perto + lado * longe,
         linha.y + colina,
         linha.z + Math.sin(linha.rumo) * perto,
-    ];
+    );
 }
 
 function criarPedaco(pista, numero, material) {
     const inicio = numero * PEDACO;
     const origem = pista.ponto(inicio);
-    const posicoes = [];
-    const cores = [];
+    const [baseX, baseZ] = [origem.x, origem.z].map(valor => Math.floor(valor / VOLTA_DA_TEXTURA) * VOLTA_DA_TEXTURA);
+    const listas = { position: [], normal: [], uv: [], trilha: [], faixa: [] };
     const indices = [];
 
-    for (let i = 0; i < PASSOS_POR_PEDACO; i++) {
-        const [s1, s2] = [inicio + i * PASSO, inicio + (i + 1) * PASSO];
-        const [linha1, linha2] = [pista.ponto(s1), pista.ponto(s2)];
-        const paleta = CORES[Math.floor(i / PASSOS_POR_FAIXA) % 2];
-        for (let c = 0; c < COLUNAS.length - 1; c++) {
-            const meio = Math.abs(COLUNAS[c] + COLUNAS[c + 1]) / 2;
-            const tinta = meio < MEIA_LARGURA ? paleta.trilha : meio < BORDA ? paleta.borda : paleta.mato;
-            const base = posicoes.length / 3;
-            for (const [x, y, z] of [
-                vertice(linha1, COLUNAS[c], s1), vertice(linha1, COLUNAS[c + 1], s1),
-                vertice(linha2, COLUNAS[c + 1], s2), vertice(linha2, COLUNAS[c], s2),
-            ]) {
-                // Relativo à origem do pedaço: a precisão não cai nas partidas longas.
-                posicoes.push(x - origem.x, y - origem.y, z - origem.z);
-                cores.push(tinta.r, tinta.g, tinta.b);
-            }
-            indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
-        }
-    }
+    // Uma linha a mais de cada lado: a luz do chão continua igual de um pedaço para o outro.
+    const linhas = Array.from({ length: PASSOS_POR_PEDACO + 3 }, (_, i) => {
+        const s = inicio + (i - 1) * PASSO;
+        const linha = pista.ponto(Math.max(0, s));
+        return COLUNAS.map(coluna => vertice(linha, coluna, s));
+    });
+    const [aoLado, aFrente] = [new Vector3(), new Vector3()];
+    for (let i = 0; i <= PASSOS_POR_PEDACO; i++) COLUNAS.forEach((coluna, c) => {
+        const linha = linhas[i + 1];
+        const lugar = linha[c];
+        aoLado.subVectors(linha[Math.min(c + 1, COLUNAS.length - 1)], linha[Math.max(c - 1, 0)]);
+        aFrente.subVectors(linhas[i + 2][c], linhas[i][c]);
+        // Relativo à origem do pedaço: a precisão não cai nas partidas longas.
+        listas.position.push(lugar.x - origem.x, lugar.y - origem.y, lugar.z - origem.z);
+        listas.normal.push(...aoLado.cross(aFrente).normalize());
+        listas.uv.push((lugar.x - baseX) / TEXTURA, (lugar.z - baseZ) / TEXTURA);
+        listas.trilha.push(Math.abs(coluna));
+        listas.faixa.push(Math.floor(i / PASSOS_POR_FAIXA) % 2);
+        if (!i || !c) return;
+        const b = i * COLUNAS.length + c;
+        const a = b - COLUNAS.length;
+        indices.push(a - 1, a, b, a - 1, b, b - 1);
+    });
 
     const geometria = new BufferGeometry();
-    geometria.setAttribute('position', new BufferAttribute(new Float32Array(posicoes), 3));
-    geometria.setAttribute('color', new BufferAttribute(new Float32Array(cores), 3));
+    for (const [nome, lista] of Object.entries(listas)) {
+        geometria.setAttribute(nome, new BufferAttribute(new Float32Array(lista), lista.length / listas.trilha.length));
+    }
     geometria.setIndex(indices);
-    geometria.computeVertexNormals();
     const malha = new Mesh(geometria, material);
+    malha.name = 'chao';
     malha.position.set(origem.x, origem.y, origem.z);
+    malha.receiveShadow = true;
+    malha.renderOrder = 4;               // depois dos obstáculos: o que eles cobrem não é pintado duas vezes
     return malha;
 }
 
 export function criarCena(canvas) {
-    const renderizador = new WebGLRenderer({ canvas, antialias: true });
+    const renderizador = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    renderizador.shadowMap.enabled = true;
+    renderizador.shadowMap.type = PCFShadowMap;
+    renderizador.info.autoReset = false;       // conta todos os desenhos do quadro, não só o último
     const cena = new Scene();
-    cena.background = cor(CEU);
-    cena.fog = new Fog(CEU);             // as distâncias mudam a cada quadro
-    cena.add(new HemisphereLight(0xe8f7ff, 0x6b8f4a, 2.2));
-    const sol = new DirectionalLight(0xfff2d0, 2);
-    sol.position.set(0.5, 1, 0.4);
-    cena.add(sol);
+    cena.fog = new Fog(NEVOA);           // as distâncias mudam a cada quadro
+    cena.add(new HemisphereLight(0xd6ecff, 0x7d8f52, 2.1));
+    const sol = new DirectionalLight(0xffe2ae, 4.2);
+    sol.castShadow = true;
+    sol.shadow.mapSize.setScalar(SOMBRA.pontos);
+    Object.assign(sol.shadow.camera, {
+        left: -SOMBRA.alcance, right: SOMBRA.alcance, top: SOMBRA.alcance, bottom: -SOMBRA.alcance, near: 1, far: 130,
+    });
+    sol.shadow.bias = -0.0006;
+    sol.shadow.normalBias = 0.05;
+    const horizonte = criarHorizonte(NEVOA);
+    cena.add(sol, sol.target, horizonte);
 
-    const camera = new PerspectiveCamera(ANGULO, 1, 0.1, 600);
+    const camera = new PerspectiveCamera(ANGULO, 1, 0.5, HORIZONTE);
+    const lente = criarLente(renderizador, FUNDO_MACIO);
+    const nitidez = criarNitidez(() => ajustarTamanho());
     let anguloBase = ANGULO;
     let abertura = 0;                    // graus somados pela velocidade
-    const cervoDesenhado = criarCervoProvisorio();
-    const oncaDesenhada = criarOncaProvisoria();
-    cena.add(cervoDesenhado.grupo, oncaDesenhada.grupo);
 
-    const materialChao = new MeshLambertMaterial({ vertexColors: true });
+    const [cervoDesenhado, oncaDesenhada] = [criarModeloDoCervo(), criarModeloDaOnca()];
+    const [spriteDoCervo, spriteDaOnca] = [criarSprite(cervoDesenhado), criarSprite(oncaDesenhada)];
+    cena.add(spriteDoCervo.figura, spriteDaOnca.figura);
+    [cervoDesenhado.grupo.name, oncaDesenhada.grupo.name] = ['cervo', 'onca'];
+    const onca = criarPerseguicao();
+    const menosMovimento = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let tempo = 0;
+    let fase = 0;                        // das pernas, em radianos
+
+    const materialChao = materialDoChao(MEIA_LARGURA, 0.45);
     const pedacos = new Map();
     const fabrica = criarFabricaDeObstaculos();
     const obstaculosDesenhados = new Map();
@@ -133,13 +168,16 @@ export function criarCena(canvas) {
         obstaculosDesenhados.clear();
         [pista, obstaculos] = [novaPista, novosObstaculos];
         abertura = 0;
-        oncaDesenhada.esconder();
+        onca.esconder();
     }
 
     function atualizarNevoa(visao) {
         cena.fog.near = visao * COMECO_DA_NEVOA;
         cena.fog.far = visao;
-        camera.far = Math.max(600, visao + ALEM_DA_NEVOA);       // vale no updateProjectionMatrix da câmera
+        // Nas partidas longas a névoa passa da serra: o horizonte cresce junto.
+        const escala = Math.max(1, (visao + ALEM_DA_NEVOA) / SERRA);
+        horizonte.scale.setScalar(escala);
+        camera.far = HORIZONTE * escala;
     }
 
     function atualizarObstaculos(s, visao) {
@@ -180,8 +218,8 @@ export function criarCena(canvas) {
     }
 
     function atualizarCamera(cervo, chao) {
-        const atras = pista.ponto(cervo.s - CAMERA_ATRAS - RECUO_DA_ONCA * oncaDesenhada.presenca());
-        const frente = pista.ponto(cervo.s + 14);
+        const atras = pista.ponto(cervo.s - CAMERA_ATRAS - RECUO_DA_ONCA * onca.presenca());
+        const frente = pista.ponto(cervo.s + 12);
         const lateral = cervo.lateral * 0.8;
         camera.position.set(
             atras.x + Math.cos(atras.rumo) * lateral,
@@ -190,35 +228,86 @@ export function criarCena(canvas) {
         );
         camera.lookAt(
             frente.x + Math.cos(frente.rumo) * lateral * 0.7,
-            frente.y + 1.2,
+            frente.y + 1.5,
             frente.z + Math.sin(frente.rumo) * lateral * 0.7,
         );
         const ganho = Math.max(0, cervo.velocidade - VELOCIDADE_INICIAL) * ANGULO_VELOCIDADE;
         abertura += (Math.min(ANGULO_GANHO_MAXIMO, ganho) - abertura) * SUAVIZAR_ANGULO;
         camera.fov = anguloBase + abertura;
         camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        horizonte.position.set(camera.position.x, camera.position.y - 6, camera.position.z);
+    }
+
+    // A luz acompanha o cervo aos saltos de um ponto da sombra: sem isso, a borda dela tremeria.
+    const [paraOLado, paraCima] = [new Vector3(), new Vector3()];
+    paraOLado.crossVectors(new Vector3(0, 1, 0), SOL).normalize();
+    paraCima.crossVectors(SOL, paraOLado).normalize();
+    function atualizarSol(lugar, rumo) {
+        const ponto = 2 * SOMBRA.alcance / SOMBRA.pontos;
+        const alvo = sol.target.position.set(lugar.x + Math.sin(rumo) * 18, lugar.y, lugar.z - Math.cos(rumo) * 18);
+        for (const eixo of [paraOLado, paraCima]) {
+            const valor = alvo.dot(eixo);
+            alvo.addScaledVector(eixo, Math.round(valor / ponto) * ponto - valor);
+        }
+        sol.position.copy(alvo).add(SOL);
+    }
+
+    const naTrilha = (ponto, lateral) => new Vector3(
+        ponto.x + Math.cos(ponto.rumo) * lateral, ponto.y, ponto.z + Math.sin(ponto.rumo) * lateral,
+    );
+
+    function atualizarBichos(partida, chao, dt) {
+        const { cervo } = partida;
+        const andando = Math.min(1, cervo.velocidade / 12) * (partida.capturado ? 0 : 1);
+        const passadas = Math.min(PASSADAS.maximo, PASSADAS.minimo + cervo.velocidade * PASSADAS.porVelocidade);
+        fase += dt * passadas * Math.PI * 2 * andando;
+        const calmo = menosMovimento.matches;
+        const desvio = Math.atan2(cervo.velocidadeLateral, Math.max(cervo.velocidade, 8));
+        spriteDoCervo.atualizar(renderizador, cena, camera, {
+            lugar: naTrilha(chao, cervo.lateral), rumo: -(chao.rumo + desvio), inclinacao: Math.atan(chao.inclinacao), altura: cervo.altura, tempo,
+        }, agora => cervoDesenhado.posar({
+            tempo: agora, fase, correndo: andando, calmo,
+            voo: Math.min(1, cervo.altura * 2.5), subida: Math.max(-1, Math.min(1, cervo.velocidadeVertical / 9)),
+            tonto: Math.min(1, cervo.tonto * 3),
+        }));
+
+        spriteDaOnca.mostrar(onca.visivel);
+        if (!onca.visivel) return;
+        const ponto = pista.ponto(onca.s);
+        spriteDaOnca.atualizar(renderizador, cena, camera, {
+            lugar: naTrilha(ponto, onca.lateral), rumo: -ponto.rumo, inclinacao: Math.atan(ponto.inclinacao), altura: onca.altura, tempo,
+        }, agora => oncaDesenhada.posar({
+            tempo: agora, fase: fase + 1.3, correndo: onca.corrida,
+            voo: Math.min(1, onca.altura * 1.5), subida: Math.max(-1, Math.min(1, onca.subindo / 8)),
+        }));
     }
 
     function ajustarTamanho() {
-        const [largura, altura] = [canvas.clientWidth || 1, canvas.clientHeight || 1];
-        renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        const [largura, altura] = nitidez.tamanho(canvas.clientWidth || 1, canvas.clientHeight || 1);
         renderizador.setSize(largura, altura, false);
+        lente.ajustarTamanho(largura, altura);
         camera.aspect = largura / altura;
         // Tela em pé: abre o ângulo vertical para a trilha inteira caber na largura.
         const vertical = 2 * Math.atan(Math.tan(Math.PI / 7.5) / camera.aspect) * 180 / Math.PI;
         anguloBase = Math.min(ANGULO_EM_PE, Math.max(ANGULO, vertical));
     }
 
-    function desenhar({ cervo, distancia }, dt) {
+    function desenhar(partida, dt) {
+        const { cervo, distancia } = partida;
         const chao = pista.ponto(cervo.s);
         const visao = visaoEm(cervo.s);
+        renderizador.info.reset();
+        nitidez.anotar(dt);
+        tempo += dt;
         atualizarNevoa(visao);
         atualizarChao(cervo.s, visao);
         atualizarObstaculos(cervo.s, visao);
-        cervoDesenhado.atualizar(cervo, chao);
-        oncaDesenhada.atualizar(cervo, distancia, pista, obstaculos, dt);
+        onca.atualizar(cervo, distancia, obstaculos, dt);
         atualizarCamera(cervo, chao);
-        renderizador.render(cena, camera);
+        atualizarSol(chao, chao.rumo);
+        atualizarBichos(partida, chao, dt);
+        lente.desenhar(cena, camera, camera.position.distanceTo(spriteDoCervo.figura.position));
         pista.descartarAntesDe(cervo.s - ATRAS - PEDACO);
         obstaculos.descartarAntesDe(cervo.s - Math.max(ATRAS_OBSTACULOS, rastroDaOnca(cervo.s)));
     }

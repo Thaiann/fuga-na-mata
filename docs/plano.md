@@ -82,8 +82,19 @@ Etapa nova só entra aqui com o ok do usuário.
   - Testador: entra.
   - `/code-review`: não.
   - Prova visual: sim.
-- [ ] **Etapa 4: cervo e onça.** Modelos e animações criados em código.
-  - Pronto quando: os dois têm modelo próprio e animação de correr, pular e ficar tonto.
+- [x] **Etapa 4: cervo, onça e estilo HD-2D no jogo.** Entregou os dois em pixel art, com o cenário, a luz, a lente e a câmera do novo estilo, fluido no PC do usuário. Pedido: modelos e animações criados em código, e o visual do Dragon Quest III HD-2D Remake (escolha do usuário): bichos em pixel art num cenário 3D detalhado, com luz, sombra e lente de miniatura.
+  - Pronto quando:
+    - os dois têm modelo próprio e animação de correr e pular, e o cervo, também de ficar tonto (a onça não bate em nada);
+    - o jogo roda a cerca de 60 quadros por segundo no PC do usuário, na janela que ele usa;
+    - o usuário jogou e aprovou;
+    - os testes passam, e o console fica sem erros em 375 e 1280 px.
+  - Teto: no máximo 3 tentativas para o mesmo erro.
+  - Tamanho: M (trabalho) / M (uso do plano).
+  - Testador: não entra.
+  - `/code-review`: não.
+  - Prova visual: sim.
+- [ ] **Etapa 4B: floresta e obstáculos.** Cenário dos lados da trilha e obstáculos com a arte final, no estilo HD-2D (era a etapa 6; veio para antes da abertura com o ok do usuário).
+  - Pronto quando: árvores, mato, flores, bichos e obstáculos finais aparecem na pista sorteada, a cerca de 60 quadros por segundo no PC do usuário; os testes passam, e o console fica sem erros em 375 e 1280 px.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).
   - Testador: não entra.
@@ -91,13 +102,6 @@ Etapa nova só entra aqui com o ok do usuário.
   - Prova visual: sim.
 - [ ] **Etapa 5: abertura e telas.** Susto inicial em tom de comédia e as telas do jogo.
   - Pronto quando: funcionam o susto inicial, o início, a pausa, a captura e o "jogar de novo".
-  - Teto: no máximo 3 tentativas para o mesmo erro.
-  - Tamanho: M (trabalho) / M (uso do plano).
-  - Testador: não entra.
-  - `/code-review`: não.
-  - Prova visual: sim.
-- [ ] **Etapa 6: floresta.** Cenário dos lados da trilha e obstáculos com a arte final.
-  - Pronto quando: árvores, mato, bichos e obstáculos finais aparecem sem travar.
   - Teto: no máximo 3 tentativas para o mesmo erro.
   - Tamanho: M (trabalho) / M (uso do plano).
   - Testador: não entra.

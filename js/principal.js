@@ -40,6 +40,7 @@ function iniciar() {
     novaPartida();
     cena.ajustarTamanho();
     window.addEventListener('resize', cena.ajustarTamanho);
+    cena.desenhar(partida, 0);           // o primeiro desenho é demorado: fica antes de o tempo contar
 
     let anterior;
     cena.renderizador.setAnimationLoop(agora => {
@@ -57,9 +58,13 @@ function iniciar() {
     });
 }
 
-try {
-    iniciar();
-} catch (erro) {
-    console.error(erro);
-    document.querySelector('#erro').hidden = false;
-}
+// Espera um instante, para o aviso de "Carregando" aparecer: a preparação ocupa a página por ~2 s.
+setTimeout(() => {
+    try {
+        iniciar();
+    } catch (erro) {
+        console.error(erro);
+        document.querySelector('#erro').hidden = false;
+    }
+    document.querySelector('#carregando').hidden = true;
+}, 50);

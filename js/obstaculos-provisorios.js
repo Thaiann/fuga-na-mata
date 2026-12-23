@@ -1,4 +1,4 @@
-// Obstáculos provisórios, de formas simples. A arte final vem na etapa 6.
+// Obstáculos provisórios, de formas simples. A arte final vem na etapa 4B.
 
 import {
     BoxGeometry, CircleGeometry, CylinderGeometry, DodecahedronGeometry, Group, Mesh, MeshLambertMaterial,
@@ -26,6 +26,7 @@ export function criarFabricaDeObstaculos() {
         const malha = new Mesh(geometria, material);
         malha.position.set(...posicao);
         malha.scale.set(...escala);
+        malha.castShadow = malha.receiveShadow = true;
         grupo.add(malha);
         return malha;
     };
@@ -71,6 +72,7 @@ export function criarFabricaDeObstaculos() {
 
     function criar(obstaculo, ponto) {
         const grupo = new Group();
+        grupo.name = 'obstaculo';
         grupo.rotation.order = 'YXZ';
         grupo.rotation.set(Math.atan(ponto.inclinacao), -ponto.rumo, 0);
         posicionar(grupo, obstaculo, ponto);

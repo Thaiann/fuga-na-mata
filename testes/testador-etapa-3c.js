@@ -1,7 +1,7 @@
 // Testes escritos pelo subagente testador na etapa 3C: bicho sempre evitável, e a onça ao lado das pedras.
 
 import { criarObstaculos } from '../js/obstaculos.js';
-import { saltoDaOnca } from '../js/onca-provisoria.js';
+import { saltoDaOnca } from '../js/perseguicao.js';
 import { criarPartida, encosta } from '../js/partida.js';
 import { criarPista } from '../js/pista.js';
 import { distanciaAos, velocidadeDaTrilha } from '../js/ritmo.js';

@@ -24,7 +24,7 @@ export default function registrar({ teste, igual }) {
                 }
                 const { memory, render } = cena.renderizador.info;
                 igual(render.triangles > 1000, true, 'triângulos:');
-                igual(memory.geometries < 40, true, `${memory.geometries} geometrias:`);
+                igual(memory.geometries < 75, true, `${memory.geometries} geometrias:`);
                 igual(render.calls < 120, true, `${render.calls} desenhos por quadro:`);
             }
         } finally {
