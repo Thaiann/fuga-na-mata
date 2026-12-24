@@ -73,6 +73,6 @@ Arquivo novo entra aqui, com uma linha.
   - `testes/obstaculos-desenhados.js`: o que está pintado tem a largura e a altura que batem, e o salto do coelho vai para a frente nos dois sentidos.
   - `testes/cena.js`: a cena 3D abre e não acumula pedaços de chão nem obstáculos entre partidas; a onça já está pronta quando aparece; o ângulo abre igual em 60 e 144 Hz; o chão passa da névoa em tela 21:9 (a aparência é da prova visual).
 - `ferramentas/`: scripts de apoio.
-  - `ferramentas/rodar-testes.ps1`: abre o `testes.html` no Chrome sem janela e mostra o resultado (0 = ok, 1 = falhou, 2 = não deu para rodar).
+  - `ferramentas/rodar-testes.ps1`: abre o `testes.html` no Chrome sem janela, um arquivo de testes por página, até 4 ao mesmo tempo, e mostra o resultado (0 = ok, 1 = falhou, 2 = não deu para rodar).
   - `ferramentas/trocar-versao.ps1`: escreve no `index.html` a versão (`?v=`) de cada arquivo do jogo. Rode depois de mexer em `js/`, `css/` ou `bibliotecas/`; se esquecer, o `testes/versao.js` acusa.
 - `docs/imagens/`: as imagens do `README.md`, tiradas do jogo.

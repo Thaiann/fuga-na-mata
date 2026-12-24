@@ -38,11 +38,7 @@ async function gravar(segundos, tocar) {
 }
 
 async function renderizar(ctx) {
-    // O rodar-testes.ps1 usa um relógio acelerado, que não espera a gravação, mas para enquanto um arquivo é pedido.
-    let pronta = false;
-    const espera = ctx.startRendering().finally(() => { pronta = true; });
-    while (!pronta) await fetch('testes.html', { method: 'HEAD', cache: 'no-store' });
-    const gravacao = await espera;
+    const gravacao = await ctx.startRendering();
     return [0, 1].map(canal => gravacao.getChannelData(canal));
 }
 

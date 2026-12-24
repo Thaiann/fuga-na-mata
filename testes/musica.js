@@ -36,13 +36,10 @@ function criarAudio(segundos) {
     return audio;
 }
 
-// Como no testes/som.js: o relógio acelerado só espera enquanto um arquivo é pedido.
-// Grava todos ao mesmo tempo, para caber no limite do rodar-testes.ps1.
+// Grava todos ao mesmo tempo, para terminar antes.
 async function gravar(audios) {
-    let pronta = false;
-    const espera = Promise.all(audios.map(({ offline }) => offline.startRendering())).finally(() => { pronta = true; });
-    while (!pronta) await fetch('testes.html', { method: 'HEAD', cache: 'no-store' });
-    return (await espera).map(gravacao => gravacao.getChannelData(0));
+    const gravacoes = await Promise.all(audios.map(({ offline }) => offline.startRendering()));
+    return gravacoes.map(gravacao => gravacao.getChannelData(0));
 }
 
 const medir = (amostras, de, ate) => {
