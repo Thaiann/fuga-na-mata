@@ -3,13 +3,13 @@
 # Usado pelo hook Stop global, pelo /fechar-etapa e a mao:  powershell -File ferramentas/rodar-testes.ps1
 # So um arquivo de testes/ (com ou sem .js):  powershell -File ferramentas/rodar-testes.ps1 -So exemplo
 # Sem -So, a bateria se divide: cada arquivo da lista ARQUIVOS roda na propria pagina, ate $JUNTOS ao mesmo tempo, e o script soma.
-# Teto de tempo (-Teto, em segundos; padrao 105: a bateria leva mais de 1 minuto, e o hook Stop para aos 120): passou dele, encerra o navegador e diz em qual teste parou.
+# Teto de tempo (-Teto, em segundos; padrao 180: a bateria leva mais de 1 minuto, e o hook Stop para aos 240): passou dele, encerra o navegador e diz em qual teste parou.
 # -Endereco e de uso interno: a bateria passa as partes o servidor que ela ja abriu.
 # Codigo de saida: 0 = tudo verde; 1 = teste falhou, a pagina quebrou ou passou do teto;
 # 2 = nao deu para rodar (sem Chrome, o WAMP desligado / Apache sem o alias, o PHP atual nao abriu, ou o arquivo do -So nao existe).
 # Arquivo so em ASCII de proposito: o PowerShell 5.1 le .ps1 sem BOM como ANSI.
 
-param([string]$So = '', [int]$Teto = 105, [string]$Endereco = '')
+param([string]$So = '', [int]$Teto = 180, [string]$Endereco = '')
 
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
